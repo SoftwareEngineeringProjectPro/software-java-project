@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Reviews — Lumière</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{primary:'#715b3e',gold:{DEFAULT:'#C9A84C',dark:'#A07830'},cream:'#fbf9f4'},fontFamily:{serif:['Playfair Display','serif'],sans:['Inter','sans-serif']}}}}</script>
+    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+</head>
+<body>
+<div class="layout-admin">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><h1>Lumière</h1><p>Restaurant Management</p></div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+            <a th:href="@{/admin/tables}"><span class="material-symbols-outlined">table_restaurant</span>Tables</a>
+            <a th:href="@{/admin/menu}"><span class="material-symbols-outlined">menu_book</span>Menu</a>
+            <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span>Orders</a>
+            <a th:href="@{/admin/reviews}" class="active"><span class="material-symbols-outlined">star</span>Reviews</a>
+            <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span>Kitchen</a>
+            <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span>Waiter Panel</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
+                <span class="material-symbols-outlined">logout</span>Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h2>Customer Reviews</h2>
+                <p class="text-sm text-gray-500" th:text="${reviews.size()} + ' reviews · Avg: ' + ${#numbers.formatDecimal(avgRating, 1, 1)} + '/5'">0 reviews</p>
+            </div>
+        </div>
+
+        <div th:if="${successMsg}" class="alert alert-success"><span class="material-symbols-outlined">check_circle</span><span th:text="${successMsg}"></span></div>
+
+        <!-- Average rating card -->
+        <div class="card mb-6" style="max-width:400px;">
+            <div class="card-body text-center">
+                <div class="font-serif text-5xl font-bold" style="color:#715b3e;" th:text="${#numbers.formatDecimal(avgRating, 1, 1)}">0.0</div>
+                <div class="flex justify-center gap-1 my-2">
+                    <span th:each="i : ${#numbers.sequence(1,5)}" class="material-symbols-outlined"
+                          th:style="${i <= avgRating} ? 'color:#C9A84C;' : 'color:#e5e7eb;'">star</span>
+                </div>
+                <div class="text-sm text-gray-500" th:text="${reviews.size()} + ' total reviews'">0 reviews</div>
+                <div class="text-sm mt-1" style="color:#715b3e;"
+                     th:text="${unanswered} + ' awaiting response'">0 awaiting response</div>
+            </div>
+        </div>
+
+        <!-- Reviews list -->
+        <div class="flex flex-col gap-4">
+            <div th:each="review : ${reviews}" class="card">
+                <div class="card-body">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <!-- Stars -->
+                            <div class="flex gap-1 mb-1">
+                                <span th:each="i : ${#numbers.sequence(1,5)}" class="material-symbols-outlined text-base"
+                                      th:style="${i <= review.rating} ? 'color:#C9A84C;' : 'color:#e5e7eb;'">star</span>
+                            </div>
+                            <!-- Tags -->
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                <span th:each="tag : ${review.tagList}"
+                                      class="badge badge-occupied text-xs" th:text="${tag}">Tag</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-400"
+                                  th:text="${review.createdAtLocal != null ? #temporals.format(review.createdAtLocal, 'dd MMM yyyy') : ''}">Date</span>
+                            <span th:if="${review.flagged}" class="badge badge-cancelled">Flagged</span>
+                            <form th:action="@{/admin/reviews/{id}/flag(id=${review.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-outline btn-sm"
+                                        th:text="${review.flagged} ? 'Unflag' : 'Flag'">Flag</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Review text -->
+                    <p class="text-sm text-gray-700 mb-3" th:text="${review.reviewText}"></p>
+
+                    <!-- Table info -->
+                    <p class="text-xs text-gray-400 mb-3"
+                       th:text="'Table #' + ${review.table?.tableNumber}">Table</p>
+
+                    <!-- Admin response -->
+                    <div th:if="${review.adminResponse != null}"
+                         class="p-3 rounded-lg mb-3"
+                         style="background:#fbf9f4;border-left:3px solid #C9A84C;">
+                        <p class="text-xs font-semibold mb-1" style="color:#715b3e;">Admin Response</p>
+                        <p class="text-sm text-gray-700" th:text="${review.adminResponse}"></p>
+                    </div>
+
+                    <!-- Respond form -->
+                    <form th:action="@{/admin/reviews/{id}/respond(id=${review.id})}" method="post" class="flex gap-2">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="text" name="response" class="form-control text-sm"
+                               placeholder="Write a response..."
+                               th:value="${review.adminResponse}"/>
+                        <button type="submit" class="btn btn-gold btn-sm" style="white-space:nowrap;">
+                            <span class="material-symbols-outlined">send</span>
+                            <span th:text="${review.adminResponse != null} ? 'Update' : 'Reply'">Reply</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(reviews)}" class="text-center py-16 text-gray-400">
+                <span class="material-symbols-outlined text-5xl block mb-3">star_border</span>
+                No reviews yet.
+            </div>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>
