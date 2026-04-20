@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Leave a Review — Lumière</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&family=Noto+Serif:wght@700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#715b3e",
+                        "secondary": "#585f6c",
+                        "on-surface": "#1b1c19",
+                        "on-surface-variant": "#4d453c",
+                        "surface": "#fbf9f4",
+                        "surface-container-low": "#f5f3ee",
+                        "surface-container": "#f0eee9",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#d1c4b9"
+                    },
+                    fontFamily: {
+                        "headline": ["Noto Serif", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "serif": ["Playfair Display", "serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .star-filled { font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        .premium-gradient { background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%); }
+        .inner-glow { box-shadow: inset 0 1px 1px rgba(255,255,255,0.4); }
+        body { background-color: #fbf9f4; font-family: 'Inter', sans-serif; }
+
+        /* Star rating CSS trick */
+        .star-btn { color: #d1c4b9; cursor: pointer; font-size: 2.5rem; transition: color 0.15s; }
+        .star-btn.active { color: #8B7355; }
+        .star-btn:hover { color: #8B7355; }
+    </style>
+</head>
+<body class="text-on-surface min-h-screen">
+
+<!-- Ambient background glow -->
+<div class="fixed top-40 -left-20 w-64 h-64 bg-[#C9A84C]/5 rounded-full blur-[100px] -z-10"></div>
+<div class="fixed bottom-20 -right-20 w-80 h-80 bg-[#715b3e]/5 rounded-full blur-[120px] -z-10"></div>
+
+<!-- Fixed Header -->
+<header class="fixed top-0 w-full z-50 flex items-center justify-between px-6 py-4 h-20 bg-[#fbf9f4]/90 backdrop-blur-md shadow-[0_20px_40px_rgba(45,41,38,0.03)]">
+    <div class="flex items-center gap-3">
+        <a th:href="@{/customer/menu(token=${sessionToken})}"
+           class="p-2 text-[#8B7355] hover:opacity-70 active:scale-95 transition-all duration-300 no-underline">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <h1 class="font-serif text-[1.75rem] font-bold tracking-tight text-[#2D2926]">Review</h1>
+    </div>
+    <div class="w-10"></div>
+</header>
+
+<main class="pt-28 pb-36 px-6 max-w-2xl mx-auto">
+
+    <!-- Points Earned Banner (shown after order placement) -->
+    <div th:if="${pointsEarned != null}"
+         class="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl"
+         style="background:#d1fae5;border:1px solid #6ee7b7;">
+        <span class="material-symbols-outlined text-green-700" style="font-size:20px;">stars</span>
+        <p class="text-sm font-semibold text-green-800">
+            <span th:text="${pointsEarned}">0</span> puan kazandın! Puanlarını sepette indirime çevirebilirsin.
+        </p>
+    </div>
+
+    <!-- ===== SUCCESS STATE ===== -->
+    <div th:if="${submitted}" class="flex flex-col items-center justify-center py-12 text-center">
+        <div class="w-24 h-24 rounded-full premium-gradient inner-glow flex items-center justify-center mb-6 shadow-[0_20px_40px_rgba(160,120,48,0.3)]">
+            <span class="material-symbols-outlined text-5xl text-white star-filled">check_circle</span>
+        </div>
+        <h2 class="font-serif text-3xl text-[#715b3e] mb-3">Thank You!</h2>
+        <p class="text-on-surface-variant text-sm mb-10 max-w-xs">Your review has been submitted. We truly appreciate your feedback.</p>
+        <a th:href="@{/customer/menu(token=${sessionToken})}"
+           class="premium-gradient inner-glow text-white px-10 py-4 rounded-xl font-semibold no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform">
+            Back to Menu
+        </a>
+    </div>
+
+    <!-- ===== CONTENT (not submitted) ===== -->
+    <div th:unless="${submitted}">
+
+        <!-- Hero Branding -->
+        <section class="text-center mb-10">
+            <h2 class="font-serif text-[#8B7355] text-lg tracking-[0.2em] uppercase mb-3">Lumière</h2>
+            <p class="font-headline text-3xl text-on-surface leading-tight">Rate Your Experience</p>
+        </section>
+
+        <!-- NO ORDER STATE -->
+        <div th:if="${noOrder}" class="flex flex-col items-center text-center py-8">
+            <div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center mb-5">
+                <span class="material-symbols-outlined text-3xl text-on-surface-variant">receipt_long</span>
+            </div>
+            <h3 class="font-serif text-xl text-[#715b3e] mb-2">No completed order found</h3>
+            <p class="text-on-surface-variant text-sm mb-8 max-w-xs">Please place and complete an order before leaving a review.</p>
+            <a th:href="@{/customer/menu(token=${sessionToken})}"
+               class="premium-gradient text-white px-8 py-3 rounded-xl font-semibold text-sm no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform">
+                Browse Menu
+            </a>
+        </div>
+
+        <!-- REVIEW FORM -->
+        <form th:unless="${noOrder}" th:action="@{/customer/review}" method="post" id="reviewForm">
+            <input type="hidden" name="token" th:value="${sessionToken}"/>
+            <input type="hidden" name="orderId" th:value="${orderId}"/>
+            <input type="hidden" name="rating" id="ratingInput" value="0"/>
+
+            <!-- Star Rating -->
+            <section class="flex justify-center gap-3 mb-12">
+                <span class="material-symbols-outlined star-btn text-5xl" data-value="1">star</span>
+                <span class="material-symbols-outlined star-btn text-5xl" data-value="2">star</span>
+                <span class="material-symbols-outlined star-btn text-5xl" data-value="3">star</span>
+                <span class="material-symbols-outlined star-btn text-5xl" data-value="4">star</span>
+                <span class="material-symbols-outlined star-btn text-5xl" data-value="5">star</span>
+            </section>
+
+            <!-- Tags -->
+            <section class="mb-10">
+                <p class="text-center text-secondary text-sm font-medium tracking-widest uppercase mb-6">What did you enjoy?</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button type="button" class="tag-btn px-6 py-2.5 rounded-full border border-[#d1c4b9]/30 bg-surface-container-lowest text-primary text-sm font-medium transition-all hover:bg-surface-container" data-tag="Taste">Taste</button>
+                    <button type="button" class="tag-btn px-6 py-2.5 rounded-full border border-[#d1c4b9]/30 bg-surface-container-lowest text-primary text-sm font-medium transition-all hover:bg-surface-container" data-tag="Service">Service</button>
+                    <button type="button" class="tag-btn px-6 py-2.5 rounded-full border border-[#d1c4b9]/30 bg-surface-container-lowest text-primary text-sm font-medium transition-all hover:bg-surface-container" data-tag="Ambiance">Ambiance</button>
+                    <button type="button" class="tag-btn px-6 py-2.5 rounded-full border border-[#d1c4b9]/30 bg-surface-container-lowest text-primary text-sm font-medium transition-all hover:bg-surface-container" data-tag="Speed">Speed</button>
+                    <button type="button" class="tag-btn px-6 py-2.5 rounded-full border border-[#d1c4b9]/30 bg-surface-container-lowest text-primary text-sm font-medium transition-all hover:bg-surface-container" data-tag="Value">Value</button>
+                </div>
+                <input type="hidden" name="tags" id="tagsInput"/>
+            </section>
+
+            <!-- Feedback Textarea -->
+            <section class="mb-12">
+                <div class="relative group">
+                    <textarea name="reviewText" rows="6"
+                              class="w-full p-6 rounded-xl bg-surface-container-lowest border-none shadow-[0_10px_30px_rgba(45,41,38,0.05)] focus:ring-1 focus:ring-primary/20 text-on-surface-variant placeholder:text-[#7f756b] placeholder:opacity-50 resize-none transition-all duration-300 outline-none"
+                              placeholder="Tell us about your experience at Lumière..."></textarea>
+                    <div class="absolute inset-0 rounded-xl pointer-events-none border border-black/[0.03]"></div>
+                </div>
+            </section>
+
+            <!-- Validation Error -->
+            <div th:if="${errorMsg}" class="mb-6 p-4 rounded-xl bg-red-50 text-red-600 text-sm flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">error</span>
+                <span th:text="${errorMsg}"></span>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===== PUBLIC REVIEWS SECTION ===== -->
+    <div th:if="${publicReviews != null and !#lists.isEmpty(publicReviews)}" class="mt-12 mb-4">
+
+        <!-- Section Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <p class="text-[10px] tracking-[0.2em] uppercase text-on-surface-variant font-medium mb-1">Misafir Yorumları</p>
+                <h3 class="font-serif text-2xl text-[#2D2926]">Ne Dediler?</h3>
+            </div>
+            <!-- Average Rating Badge -->
+            <div th:if="${averageRating != null}"
+                 class="flex flex-col items-center px-4 py-2 rounded-2xl"
+                 style="background:linear-gradient(135deg,#C9A84C,#A07830);">
+                <span class="text-2xl font-bold text-white" th:text="${#numbers.formatDecimal(averageRating,1,1)}">4.5</span>
+                <div class="flex gap-0.5 mt-0.5">
+                    <span class="material-symbols-outlined text-white star-filled" style="font-size:12px;">star</span>
+                    <span class="material-symbols-outlined text-white star-filled" style="font-size:12px;">star</span>
+                    <span class="material-symbols-outlined text-white star-filled" style="font-size:12px;">star</span>
+                    <span class="material-symbols-outlined text-white star-filled" style="font-size:12px;">star</span>
+                    <span class="material-symbols-outlined text-white star-filled" style="font-size:12px;">star</span>
+                </div>
+                <p class="text-[10px] text-white/80 mt-0.5">Ortalama</p>
+            </div>
+        </div>
+
+        <!-- Review Cards -->
+        <div class="space-y-4">
+            <div th:each="rev : ${publicReviews}"
+                 class="bg-white rounded-2xl p-5 shadow-[0_10px_30px_rgba(45,41,38,0.04)]">
+
+                <!-- Stars + Date Row -->
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex gap-0.5">
+                        <th:block th:each="i : ${#numbers.sequence(1,5)}">
+                            <span class="material-symbols-outlined"
+                                  th:classappend="${i <= rev.rating} ? 'star-filled' : ''"
+                                  th:style="${i <= rev.rating} ? 'color:#C9A84C;font-size:16px;' : 'color:#d1c4b9;font-size:16px;'">star</span>
+                        </th:block>
+                    </div>
+                    <p class="text-[10px] text-on-surface-variant"
+                       th:text="${rev.createdAtLocal != null} ? ${#temporals.format(rev.createdAtLocal, 'dd MMM yyyy')} : ''"></p>
+                </div>
+
+                <!-- Tags -->
+                <div th:if="${!rev.tagList.isEmpty()}"
+                     class="flex flex-wrap gap-1.5 mb-3">
+                    <span th:each="tag : ${rev.tagList}"
+                          class="text-[10px] px-2.5 py-1 rounded-full font-medium"
+                          style="background:#f5f3ee;color:#715b3e;"
+                          th:text="${tag}">Lezzet</span>
+                </div>
+
+                <!-- Review Text -->
+                <p class="text-sm text-on-surface-variant leading-relaxed" th:text="${rev.reviewText}">Harika bir deneyimdi.</p>
+
+                <!-- Admin Response -->
+                <div th:if="${rev.adminResponse != null and !rev.adminResponse.isBlank()}"
+                     class="mt-3 pt-3 border-t border-[#f0eee9]">
+                    <div class="flex items-start gap-2">
+                        <span class="material-symbols-outlined text-[#715b3e] flex-shrink-0" style="font-size:16px;margin-top:1px;">storefront</span>
+                        <div>
+                            <p class="text-[10px] font-semibold text-[#715b3e] uppercase tracking-wide mb-1">Lumière Yanıtı</p>
+                            <p class="text-xs text-[#4d453c] leading-relaxed" th:text="${rev.adminResponse}">Teşekkür ederiz!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Fixed Submit Button (only when form is visible) -->
+<div th:unless="${submitted or noOrder}"
+     class="fixed bottom-24 left-0 w-full px-6 flex justify-center z-50">
+    <button type="submit" form="reviewForm"
+            class="w-full max-w-md premium-gradient inner-glow text-white font-semibold py-5 px-8 rounded-xl shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-all duration-300 text-base border-none cursor-pointer">
+        Submit Review
+    </button>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center pt-3 pb-6 px-4 bg-[#e4e2dd]/90 backdrop-blur-2xl rounded-t-[24px] z-50 shadow-[0_-20px_40px_rgba(45,41,38,0.05)]">
+    <a th:href="@{/customer/menu(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity" style="text-decoration:none;">
+        <span class="material-symbols-outlined">menu_book</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;">Menu</span>
+    </a>
+    <a th:href="@{/customer/cart(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity" style="text-decoration:none;">
+        <span class="material-symbols-outlined">shopping_bag</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;">Cart</span>
+    </a>
+    <a th:href="@{/customer/review(token=${sessionToken})}" class="flex flex-col items-center text-[#715b3e]" style="text-decoration:none;">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">star</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;font-weight:600;">Review</span>
+    </a>
+    <a th:href="@{/customer/account(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity" style="text-decoration:none;">
+        <span class="material-symbols-outlined">person</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;">Account</span>
+    </a>
+</nav>
+
+<script>
+    // ── Star Rating ──
+    let currentRating = 0;
+    const stars = document.querySelectorAll('.star-btn');
+    const ratingInput = document.getElementById('ratingInput');
+
+    function setStars(value) {
+        stars.forEach((s, i) => {
+            if (i < value) {
+                s.classList.add('active', 'star-filled');
+                s.style.fontVariationSettings = "'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 24";
+            } else {
+                s.classList.remove('active', 'star-filled');
+                s.style.fontVariationSettings = "'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24";
+            }
+        });
+    }
+
+    stars.forEach((star, idx) => {
+        star.addEventListener('click', () => {
+            currentRating = idx + 1;
+            if (ratingInput) ratingInput.value = currentRating;
+            setStars(currentRating);
+        });
+        star.addEventListener('mouseenter', () => setStars(idx + 1));
+        star.addEventListener('mouseleave', () => setStars(currentRating));
+    });
+
+    // ── Tag Selection ──
+    const selectedTags = new Set();
+    document.querySelectorAll('.tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tag = btn.dataset.tag;
+            if (selectedTags.has(tag)) {
+                selectedTags.delete(tag);
+                btn.classList.remove('bg-[#fcdeba]/30', 'border-[#8B7355]/20', 'font-semibold');
+                btn.classList.add('bg-surface-container-lowest', 'font-medium');
+            } else {
+                selectedTags.add(tag);
+                btn.classList.add('bg-[#fcdeba]/30', 'border-[#8B7355]/20', 'font-semibold');
+                btn.classList.remove('bg-surface-container-lowest', 'font-medium');
+            }
+            const ti = document.getElementById('tagsInput');
+            if (ti) ti.value = [...selectedTags].join(',');
+        });
+    });
+
+    // ── Form Validation ──
+    const form = document.getElementById('reviewForm');
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            if (currentRating === 0) {
+                e.preventDefault();
+                alert('Please select a star rating before submitting.');
+            }
+        });
+    }
+</script>
+</body>
+</html>
