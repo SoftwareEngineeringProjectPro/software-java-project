@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Handles customer account registration, login, and logout.
@@ -35,8 +36,14 @@ public class CustomerAuthController {
                             @RequestParam(required = false) String redirect,
                             HttpSession session,
                             Model model) {
-        if (session.getAttribute(SESSION_KEY) != null) {
-            return "redirect:/customer/account?token=" + token;
+        // Do NOT auto-redirect when already logged in — other customers at the same
+        // table must be able to switch to their own account on the same device.
+        // Instead, pass the currently-signed-in customer so the template can show
+        // a "switch account" banner above the form.
+        UUID existingId = (UUID) session.getAttribute(SESSION_KEY);
+        if (existingId != null) {
+            customerAccountService.findById(existingId)
+                    .ifPresent(acc -> model.addAttribute("currentCustomer", acc));
         }
         model.addAttribute("sessionToken", token);
         model.addAttribute("redirect", redirect);
