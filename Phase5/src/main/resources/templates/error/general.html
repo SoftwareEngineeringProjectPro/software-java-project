@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Error — Lumière</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+</head>
+<body class="bg-[#fbf9f4] min-h-screen flex items-center justify-center">
+<div class="text-center px-6 max-w-md mx-auto">
+    <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+         style="background:#fee2e2;">
+        <span class="material-symbols-outlined text-4xl" style="color:#b91a24;">error</span>
+    </div>
+    <h1 class="font-serif text-3xl font-bold text-[#715b3e] mb-2"
+        th:text="${errorTitle} ?: 'Something went wrong'">Something went wrong</h1>
+    <p class="text-gray-500 text-sm mb-4"
+       th:text="${errorMessage} ?: 'An unexpected error occurred.'">An unexpected error occurred.</p>
+    <p th:if="${errorType}" class="text-xs text-gray-400 font-mono mb-6"
+       th:text="'Error: ' + ${errorType}"></p>
+    <div class="flex gap-3 justify-center">
+        <a href="/admin/dashboard"
+           class="px-6 py-3 rounded-xl text-sm font-semibold text-white"
+           style="background:linear-gradient(135deg,#C9A84C,#A07830);">
+            Go to Dashboard
+        </a>
+        <button onclick="history.back()"
+                class="px-6 py-3 rounded-xl text-sm font-semibold text-[#715b3e] border border-[#715b3e]">
+            Go Back
+        </button>
+    </div>
+</div>
+</body>
+</html>

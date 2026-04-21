@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Invalid QR — Lumière</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        .material-symbols-outlined{font-family:'Material Symbols Outlined';font-style:normal;display:inline-block;vertical-align:middle;}
+        body{font-family:'Inter',sans-serif;background:#fbf9f4;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+        .card{background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(113,91,62,.12);padding:3rem 2rem;text-align:center;max-width:380px;width:100%;}
+        .icon-wrap{width:80px;height:80px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+        h1{font-family:'Playfair Display',serif;font-size:1.75rem;color:#715b3e;margin-bottom:.75rem;}
+        p{color:#6b7280;font-size:.9rem;line-height:1.6;margin-bottom:2rem;}
+        .hint{background:#f5f3ee;border-radius:12px;padding:1rem;font-size:.8rem;color:#715b3e;display:flex;align-items:center;gap:.5rem;}
+        .hint .material-symbols-outlined{font-size:18px;flex-shrink:0;}
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="icon-wrap">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#b91a24;">qr_code_scanner</span>
+    </div>
+    <h1>Invalid QR Code</h1>
+    <p>This QR code is no longer valid or has been replaced. Please scan the QR code at your table again.</p>
+    <div class="hint">
+        <span class="material-symbols-outlined">info</span>
+        <span>Look for the QR code card on your table and scan it with your phone camera.</span>
+    </div>
+</div>
+</body>
+</html>
