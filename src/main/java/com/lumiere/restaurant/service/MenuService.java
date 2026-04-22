@@ -2,8 +2,10 @@ package com.lumiere.restaurant.service;
 
 import com.lumiere.restaurant.domain.dao.CategoryDao;
 import com.lumiere.restaurant.domain.dao.MenuItemDao;
+import com.lumiere.restaurant.domain.dao.MenuItemExtraDao;
 import com.lumiere.restaurant.domain.entity.Category;
 import com.lumiere.restaurant.domain.entity.MenuItem;
+import com.lumiere.restaurant.domain.entity.MenuItemExtra;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,22 +14,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Business service for {@link MenuItem} management.
- *
- * <p>Handles item CRUD, availability toggling, and search.
- * Validates availability before allowing items to be ordered.
- */
 @Service
 @Transactional(readOnly = true)
 public class MenuService extends AbstractCrudService<MenuItem> {
 
     private final MenuItemDao menuItemDao;
     private final CategoryDao categoryDao;
+    private final MenuItemExtraDao menuItemExtraDao;
 
-    public MenuService(MenuItemDao menuItemDao, CategoryDao categoryDao) {
+    public MenuService(MenuItemDao menuItemDao, CategoryDao categoryDao, MenuItemExtraDao menuItemExtraDao) {
         this.menuItemDao = menuItemDao;
         this.categoryDao = categoryDao;
+        this.menuItemExtraDao = menuItemExtraDao;
     }
 
     @Override
@@ -52,33 +50,21 @@ public class MenuService extends AbstractCrudService<MenuItem> {
         menuItemDao.delete(id);
     }
 
-    /**
-     * Returns all currently available menu items (for customer browsing).
-     */
     public List<MenuItem> findAvailable() {
         return menuItemDao.findAvailable();
     }
 
-    /**
-     * Returns available items for a specific category (for customer category filter).
-     */
     public List<MenuItem> findAvailableByCategory(UUID categoryId) {
         Category category = categoryDao.findById(categoryId)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Category not found: " + categoryId));
         return menuItemDao.findAvailableByCategory(category);
     }
 
-    /**
-     * Searches available items by name or description keyword.
-     */
     public List<MenuItem> search(String keyword) {
         if (keyword == null || keyword.isBlank()) return findAvailable();
         return menuItemDao.searchByKeyword(keyword.trim());
     }
 
-    /**
-     * Creates and saves a new menu item.
-     */
     @Transactional
     public MenuItem createItem(UUID categoryId, String name, String description,
                                BigDecimal price, String imageUrl,
@@ -92,10 +78,6 @@ public class MenuService extends AbstractCrudService<MenuItem> {
         return menuItemDao.save(item);
     }
 
-    /**
-     * Toggles the availability flag on a menu item.
-     * Unavailable items are not shown to customers.
-     */
     @Transactional
     public MenuItem toggleAvailability(UUID itemId) {
         MenuItem item = findByIdOrThrow(itemId);
@@ -111,5 +93,23 @@ public class MenuService extends AbstractCrudService<MenuItem> {
 
     public long countAvailable() {
         return menuItemDao.countAvailable();
+    }
+
+    // ── Extras ────────────────────────────────────────────────────────────────
+
+    public List<MenuItemExtra> getExtrasForItem(UUID itemId) {
+        MenuItem item = findByIdOrThrow(itemId);
+        return menuItemExtraDao.findByMenuItem(item);
+    }
+
+    @Transactional
+    public MenuItemExtra addExtra(UUID itemId, String name, String description, BigDecimal priceSurcharge) {
+        MenuItem item = findByIdOrThrow(itemId);
+        return menuItemExtraDao.save(new MenuItemExtra(item, name, description, priceSurcharge));
+    }
+
+    @Transactional
+    public void removeExtra(UUID extraId) {
+        menuItemExtraDao.delete(extraId);
     }
 }
