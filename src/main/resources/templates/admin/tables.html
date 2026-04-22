@@ -117,8 +117,10 @@
                 <!-- Top row: title + icons -->
                 <div class="flex items-start justify-between mb-3">
                     <div>
-                        <div class="font-serif text-2xl font-bold" style="color:#715b3e;"
-                             th:text="'Table ' + ${table.tableNumber}">Table 1</div>
+                        <a th:href="@{/admin/tables/{id}(id=${table.id})}"
+                           class="font-serif text-2xl font-bold hover:underline"
+                           style="color:#715b3e;text-decoration:none;"
+                           th:text="'Table ' + ${table.tableNumber}">Table 1</a>
                         <div class="stat-pill mt-1">
                             <span class="material-symbols-outlined">chair</span>
                             <span th:text="${table.capacity} + ' seats'">4 seats</span>

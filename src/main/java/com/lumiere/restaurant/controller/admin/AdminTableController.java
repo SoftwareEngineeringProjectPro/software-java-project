@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -47,6 +48,37 @@ public class AdminTableController {
                     return ResponseEntity.ok(sessions.get(0).getSessionToken());
                 })
                 .orElse(ResponseEntity.ok(""));
+    }
+
+    @GetMapping("/{id}")
+    public String tableDetail(@PathVariable UUID id, Model model) {
+        var tableOpt = tableService.findById(id);
+        if (tableOpt.isEmpty()) return "redirect:/admin/tables";
+
+        RestaurantTable table = tableOpt.get();
+        List<Order> allOrders = orderDao.findByTable(table);
+        List<Order> activeOrders = allOrders.stream()
+                .filter(o -> o.getStatus() != OrderStatus.CANCELLED
+                          && o.getStatus() != OrderStatus.SERVED)
+                .collect(Collectors.toList());
+        List<Order> orderHistory = allOrders.stream()
+                .filter(o -> o.getStatus() == OrderStatus.SERVED
+                          || o.getStatus() == OrderStatus.CANCELLED)
+                .collect(Collectors.toList());
+
+        // active QR session token for link display
+        var sessions = qrSessionDao.findActiveByTable(table);
+        String activeToken = sessions.isEmpty() ? null : sessions.get(0).getSessionToken();
+
+        BigDecimal billTotal = tableService.calculateBillTotal(id);
+
+        model.addAttribute("table", table);
+        model.addAttribute("activeOrders", activeOrders);
+        model.addAttribute("orderHistory", orderHistory);
+        model.addAttribute("activeToken", activeToken);
+        model.addAttribute("billTotal", billTotal);
+        model.addAttribute("activePage", "tables");
+        return "admin/table-detail";
     }
 
     @GetMapping
@@ -89,6 +121,20 @@ public class AdminTableController {
             ra.addFlashAttribute("successMsg", "QR code generated successfully.");
         } catch (Exception e) {
             ra.addFlashAttribute("errorMsg", "Failed to generate QR: " + e.getMessage());
+        }
+        return "redirect:/admin/tables";
+    }
+
+    @PostMapping("/{id}/checkout")
+    public String checkout(@PathVariable UUID id,
+                           @RequestParam(defaultValue = "0") BigDecimal discountAmount,
+                           RedirectAttributes ra) {
+        try {
+            BigDecimal net = tableService.checkout(id, discountAmount);
+            ra.addFlashAttribute("successMsg",
+                    "Ödeme tamamlandı. Net tutar: ₺" + net + ". Masa sıfırlandı.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMsg", "Ödeme işlemi başarısız: " + e.getMessage());
         }
         return "redirect:/admin/tables";
     }

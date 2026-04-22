@@ -1,11 +1,16 @@
 package com.lumiere.restaurant.service;
 
+import com.lumiere.restaurant.domain.dao.OrderDao;
 import com.lumiere.restaurant.domain.dao.TableDao;
+import com.lumiere.restaurant.domain.entity.Order;
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
+import com.lumiere.restaurant.domain.enums.OrderStatus;
 import com.lumiere.restaurant.domain.enums.TableStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,9 +26,11 @@ import java.util.UUID;
 public class TableService extends AbstractCrudService<RestaurantTable> {
 
     private final TableDao tableDao;
+    private final OrderDao orderDao;
 
-    public TableService(TableDao tableDao) {
+    public TableService(TableDao tableDao, OrderDao orderDao) {
         this.tableDao = tableDao;
+        this.orderDao = orderDao;
     }
 
     @Override
@@ -110,6 +117,52 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
 
     public Optional<RestaurantTable> findByTableNumber(Integer number) {
         return tableDao.findByTableNumber(number);
+    }
+
+    /**
+     * Completes payment for a table: marks all active orders as SERVED,
+     * applies an optional discount to the final total, and resets the table to EMPTY.
+     *
+     * @param tableId        the table UUID
+     * @param discountAmount discount to subtract from the gross total (may be zero)
+     * @return the net amount charged (gross − discount, minimum 0)
+     */
+    @Transactional
+    public BigDecimal checkout(UUID tableId, BigDecimal discountAmount) {
+        RestaurantTable table = findByIdOrThrow(tableId);
+
+        List<Order> orders = orderDao.findByTable(table);
+        BigDecimal gross = BigDecimal.ZERO;
+        for (Order o : orders) {
+            if (o.getStatus() == OrderStatus.CANCELLED) continue;
+            // mark every non-cancelled, non-served order as SERVED
+            if (o.getStatus() != OrderStatus.SERVED) {
+                o.setStatus(OrderStatus.SERVED);
+                orderDao.save(o);
+            }
+            if (o.getTotalAmount() != null) gross = gross.add(o.getTotalAmount());
+        }
+
+        BigDecimal discount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
+        BigDecimal net = gross.subtract(discount).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+
+        table.setStatus(TableStatus.EMPTY);
+        table.setWaiterCalled(false);
+        tableDao.save(table);
+
+        return net;
+    }
+
+    /**
+     * Calculates the current gross bill for a table (sum of all non-cancelled order totals).
+     */
+    public BigDecimal calculateBillTotal(UUID tableId) {
+        RestaurantTable table = findByIdOrThrow(tableId);
+        return orderDao.findByTable(table).stream()
+                .filter(o -> o.getStatus() != OrderStatus.CANCELLED)
+                .map(o -> o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
