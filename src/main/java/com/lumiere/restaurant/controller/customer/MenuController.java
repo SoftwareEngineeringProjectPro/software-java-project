@@ -80,6 +80,7 @@ public class MenuController {
         model.addAttribute("categories", categoryService.findActiveCategories());
         model.addAttribute("sessionToken", token);
         model.addAttribute("tableNumber", qrSession.getTable().getTableNumber());
+        model.addAttribute("tableName", qrSession.getTable().getDisplayName());
         model.addAttribute("selectedCategory", category);
         model.addAttribute("searchQuery", q);
         model.addAttribute("cartCount", cartCount);

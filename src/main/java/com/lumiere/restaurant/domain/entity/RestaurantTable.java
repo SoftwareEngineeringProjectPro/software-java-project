@@ -30,6 +30,9 @@ public class RestaurantTable extends BaseEntity implements StatusManageable<Tabl
     @Column(name = "table_number", nullable = false, unique = true)
     private Integer tableNumber;
 
+    @Column(name = "name", length = 60)
+    private String name;
+
     @Column(name = "qr_code_url", columnDefinition = "TEXT")
     private String qrCodeUrl;
 
@@ -43,10 +46,16 @@ public class RestaurantTable extends BaseEntity implements StatusManageable<Tabl
     @Column(name = "waiter_called", nullable = false, columnDefinition = "boolean default false")
     private Boolean waiterCalled = false;
 
-    public RestaurantTable(Integer tableNumber, Integer capacity) {
+    public RestaurantTable(Integer tableNumber, String name, Integer capacity) {
         this.tableNumber = tableNumber;
+        this.name = name;
         this.capacity = capacity;
         this.status = TableStatus.EMPTY;
+    }
+
+    /** Returns the display name; falls back to "Masa X" if name is not set. */
+    public String getDisplayName() {
+        return (name != null && !name.isBlank()) ? name : "Masa " + tableNumber;
     }
 
     /**

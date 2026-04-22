@@ -28,8 +28,14 @@
         .action-icon-del  {background:rgba(185,26,36,.1);  color:#b91a24;}  .action-icon-del:hover  {background:rgba(185,26,36,.2);}
 
         /* Table card */
-        .tcard{background:#fff;border-radius:14px;border:1px solid #e8e3da;box-shadow:0 2px 8px rgba(113,91,62,.06);padding:1.25rem;transition:box-shadow .2s,transform .2s;}
+        .tcard{position:relative;background:#fff;border-radius:14px;border:1px solid #e8e3da;box-shadow:0 2px 8px rgba(113,91,62,.06);padding:1.25rem;transition:box-shadow .2s,transform .2s,border-color .3s;}
         .tcard:hover{box-shadow:0 6px 24px rgba(113,91,62,.13);transform:translateY(-2px);}
+        .tcard.has-pending{border-color:#f97316;box-shadow:0 0 0 3px rgba(249,115,22,.15),0 2px 8px rgba(113,91,62,.06);}
+        .tcard.has-pending:hover{box-shadow:0 0 0 3px rgba(249,115,22,.2),0 6px 24px rgba(113,91,62,.13);}
+
+        /* New-order badge */
+        .new-order-badge{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;animation:badgePop 1.8s ease-in-out infinite;}
+        @keyframes badgePop{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5);}60%{box-shadow:0 0 0 7px rgba(239,68,68,0);}}
 
         /* Modal */
         .moverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px);}
@@ -44,6 +50,7 @@
 
         @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
         .animate-pulse{animation:pulse 1.5s cubic-bezier(.4,0,.6,1) infinite;}
+        @keyframes spin{to{transform:rotate(360deg);}}
     </style>
 </head>
 <body>
@@ -75,7 +82,12 @@
                 <h2>Table Management</h2>
                 <p class="text-sm text-gray-500" th:text="${tables.size()} + ' tables configured'">0 tables</p>
             </div>
-            <div class="topbar-actions">
+            <div class="topbar-actions flex items-center gap-2">
+                <button id="refreshBtn" onclick="manualRefresh()"
+                        class="btn btn-outline btn-sm flex items-center gap-1.5" title="Sayfayı yenile">
+                    <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
+                    <span id="countdown" class="text-xs font-semibold tabular-nums" style="color:#715b3e;">10</span>
+                </button>
                 <button onclick="openModal('addM')" class="btn btn-gold">
                     <span class="material-symbols-outlined">add</span>Add Table
                 </button>
@@ -107,12 +119,21 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem;">
 
             <div th:each="table : ${tables}"
+                 th:with="pendingList=${tableOrders[table.id]?.?[status.name() == 'PENDING']}"
+                 th:classappend="${pendingList != null and !#lists.isEmpty(pendingList)} ? 'has-pending' : ''"
                  class="tcard"
                  th:data-id="${table.id}"
                  th:data-num="${table.tableNumber}"
+                 th:data-name="${table.displayName}"
                  th:data-cap="${table.capacity}"
                  th:data-has-qr="${table.qrCodeUrl != null}"
                  th:data-qr-url="${table.qrCodeUrl}">
+
+                <!-- New-order badge: visible only while orders are PENDING -->
+                <div th:if="${pendingList != null and !#lists.isEmpty(pendingList)}"
+                     class="new-order-badge"
+                     th:title="'Yeni sipariş — mutfaktan onay bekleniyor'"
+                     th:text="${#lists.size(pendingList)}">1</div>
 
                 <!-- Top row: title + icons -->
                 <div class="flex items-start justify-between mb-3">
@@ -120,7 +141,7 @@
                         <a th:href="@{/admin/tables/{id}(id=${table.id})}"
                            class="font-serif text-2xl font-bold hover:underline"
                            style="color:#715b3e;text-decoration:none;"
-                           th:text="'Table ' + ${table.tableNumber}">Table 1</a>
+                           th:text="${table.displayName}">Masa 1</a>
                         <div class="stat-pill mt-1">
                             <span class="material-symbols-outlined">chair</span>
                             <span th:text="${table.capacity} + ' seats'">4 seats</span>
@@ -221,11 +242,16 @@
             <form id="addF" th:action="@{/admin/tables}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="form-group">
-                    <label class="form-label">Table Number</label>
-                    <input type="number" name="tableNumber" class="form-control" min="1" placeholder="e.g. 9" required/>
+                    <label class="form-label">Masa Adı</label>
+                    <input type="text" name="name" class="form-control" placeholder="örn. Teras 1, VIP 2, Bahçe" maxlength="60"/>
+                    <p class="text-xs text-gray-400 mt-1">Boş bırakılırsa "Masa X" olarak görünür.</p>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Seating Capacity</label>
+                    <label class="form-label">Masa Numarası <span class="text-gray-400 font-normal">(dahili sıralama)</span></label>
+                    <input type="number" name="tableNumber" class="form-control" min="1" placeholder="örn. 9" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kapasite</label>
                     <input type="number" name="capacity" class="form-control" min="1" max="30" value="4"/>
                 </div>
             </form>
@@ -304,11 +330,15 @@
             <form id="editF" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="form-group">
-                    <label class="form-label">Table Number</label>
+                    <label class="form-label">Masa Adı</label>
+                    <input id="editName" type="text" name="name" class="form-control" maxlength="60"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Masa Numarası <span class="text-gray-400 font-normal">(dahili sıralama)</span></label>
                     <input id="editNum" type="number" name="tableNumber" class="form-control" min="1" required/>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Seating Capacity</label>
+                    <label class="form-label">Kapasite</label>
                     <input id="editCap" type="number" name="capacity" class="form-control" min="1" max="30"/>
                 </div>
             </form>
@@ -360,7 +390,7 @@ function qrClick(btn){
     const num = c.dataset.num;
     const hasQr = c.dataset.hasQr === 'true';
 
-    document.getElementById('qrTitle').textContent = 'Table ' + num;
+    document.getElementById('qrTitle').textContent = c.dataset.name;
     document.getElementById('qrF').action = '/admin/tables/' + id + '/qr';
 
     const img   = document.getElementById('qrImg');
@@ -387,7 +417,7 @@ function linkClick(btn){
     const num = c.dataset.num;
     const hasQr = c.dataset.hasQr === 'true';
 
-    document.getElementById('linkTitle').textContent = 'Table ' + num;
+    document.getElementById('linkTitle').textContent = c.dataset.name;
     document.getElementById('copiedMsg').classList.add('hidden');
 
     if(!hasQr){
@@ -423,8 +453,9 @@ function copyLink(){
 /* ── Edit Modal ── */
 function editClick(btn){
     const c = card(btn);
-    document.getElementById('editTitle').textContent = 'Table ' + c.dataset.num;
+    document.getElementById('editTitle').textContent = c.dataset.name;
     document.getElementById('editF').action = '/admin/tables/' + c.dataset.id + '/edit';
+    document.getElementById('editName').value = c.dataset.name === 'Masa ' + c.dataset.num ? '' : c.dataset.name;
     document.getElementById('editNum').value = c.dataset.num;
     document.getElementById('editCap').value = c.dataset.cap;
     openModal('editM');
@@ -433,13 +464,22 @@ function editClick(btn){
 /* ── Delete Modal ── */
 function delClick(btn){
     const c = card(btn);
-    document.getElementById('delTitle').textContent = 'Table ' + c.dataset.num;
+    document.getElementById('delTitle').textContent = c.dataset.name;
     document.getElementById('delF').action = '/admin/tables/' + c.dataset.id + '/delete';
     openModal('delM');
 }
 
-/* ── Auto-refresh every 30 s for live activity tracking ── */
-setTimeout(() => location.reload(), 30000);
+/* ── Auto-refresh every 10 s ── */
+let _count = 10;
+const _cd = document.getElementById('countdown');
+const _icon = document.getElementById('refreshIcon');
+const _timer = setInterval(() => {
+    _count--;
+    if(_cd) _cd.textContent = _count;
+    if(_count <= 3 && _icon) _icon.style.animation = 'spin .6s linear infinite';
+    if(_count <= 0){ clearInterval(_timer); location.reload(); }
+}, 1000);
+function manualRefresh(){ clearInterval(_timer); location.reload(); }
 </script>
 </body>
 </html>

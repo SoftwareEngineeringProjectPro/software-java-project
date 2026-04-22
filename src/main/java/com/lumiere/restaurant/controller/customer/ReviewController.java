@@ -35,6 +35,7 @@ public class ReviewController {
         UUID lastOrderId = (UUID) session.getAttribute("lastOrderId_" + token);
         model.addAttribute("sessionToken", token);
         model.addAttribute("tableNumber", qrSession.getTable().getTableNumber());
+        model.addAttribute("tableName", qrSession.getTable().getDisplayName());
         model.addAttribute("orderId", lastOrderId);
         model.addAttribute("noOrder", lastOrderId == null);
         model.addAttribute("submitted", false);
@@ -69,6 +70,7 @@ public class ReviewController {
             session.removeAttribute("lastOrderId_" + token);
             model.addAttribute("sessionToken", token);
             model.addAttribute("tableNumber", qrSession.getTable().getTableNumber());
+        model.addAttribute("tableName", qrSession.getTable().getDisplayName());
             model.addAttribute("submitted", true);
 
             var publicReviews = reviewService.findAll().stream()
@@ -81,6 +83,7 @@ public class ReviewController {
         } catch (Exception e) {
             model.addAttribute("sessionToken", token);
             model.addAttribute("tableNumber", qrSession.getTable().getTableNumber());
+        model.addAttribute("tableName", qrSession.getTable().getDisplayName());
             model.addAttribute("orderId", orderId);
             model.addAttribute("noOrder", false);
             model.addAttribute("submitted", false);

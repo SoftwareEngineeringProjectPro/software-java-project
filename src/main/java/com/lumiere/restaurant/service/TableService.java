@@ -63,8 +63,8 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
      * @return the saved table
      */
     @Transactional
-    public RestaurantTable createTable(Integer tableNumber, Integer capacity) {
-        RestaurantTable table = new RestaurantTable(tableNumber, capacity);
+    public RestaurantTable createTable(Integer tableNumber, String name, Integer capacity) {
+        RestaurantTable table = new RestaurantTable(tableNumber, name, capacity);
         return tableDao.save(table);
     }
 
@@ -169,9 +169,10 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
      * Updates a table's number and capacity.
      */
     @Transactional
-    public RestaurantTable updateTable(UUID tableId, Integer tableNumber, Integer capacity) {
+    public RestaurantTable updateTable(UUID tableId, Integer tableNumber, String name, Integer capacity) {
         RestaurantTable table = findByIdOrThrow(tableId);
         table.setTableNumber(tableNumber);
+        table.setName(name);
         table.setCapacity(capacity);
         return tableDao.save(table);
     }

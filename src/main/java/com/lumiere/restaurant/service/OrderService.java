@@ -119,12 +119,9 @@ public class OrderService extends AbstractCrudService<Order> {
 
         Order saved = orderDao.save(order);
 
-        // Update table status to PREPARING (two-step: EMPTY→OCCUPIED→PREPARING)
+        // Update table status to OCCUPIED (order is pending, awaiting kitchen approval)
         if (table.getStatus() == TableStatus.EMPTY) {
             table.setStatus(TableStatus.OCCUPIED);
-        }
-        if (table.getStatus() == TableStatus.OCCUPIED) {
-            table.setStatus(TableStatus.PREPARING);
         }
         tableDao.save(table);
 
@@ -147,19 +144,16 @@ public class OrderService extends AbstractCrudService<Order> {
         }
         order.setStatus(newStatus);
 
-        // When order is READY, update table status to READY
-        if (newStatus == OrderStatus.READY) {
-            RestaurantTable table = order.getTable();
-            if (table != null) {
+        // Sync table status with order status
+        RestaurantTable table = order.getTable();
+        if (table != null) {
+            if (newStatus == OrderStatus.PREPARING) {
+                table.setStatus(TableStatus.PREPARING);
+                tableDao.save(table);
+            } else if (newStatus == OrderStatus.READY) {
                 table.setStatus(TableStatus.READY);
                 tableDao.save(table);
-            }
-        }
-
-        // When order is SERVED, update table status to PAYMENT
-        if (newStatus == OrderStatus.SERVED) {
-            RestaurantTable table = order.getTable();
-            if (table != null) {
+            } else if (newStatus == OrderStatus.SERVED) {
                 table.setStatus(TableStatus.PAYMENT);
                 tableDao.save(table);
             }

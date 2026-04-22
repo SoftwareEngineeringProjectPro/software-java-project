@@ -8,6 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config={theme:{extend:{colors:{primary:'#715b3e',gold:{DEFAULT:'#C9A84C',dark:'#A07830'},cream:'#fbf9f4'},fontFamily:{serif:['Playfair Display','serif'],sans:['Inter','sans-serif']}}}}</script>
     <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+    <style>@keyframes spin{to{transform:rotate(360deg);}}</style>
 </head>
 <body>
 <div class="layout-admin">
@@ -35,7 +36,12 @@
                 <h2>Waiter Panel</h2>
                 <p class="text-sm text-gray-500">Table service overview</p>
             </div>
-            <div class="topbar-actions">
+            <div class="topbar-actions flex items-center gap-2">
+                <button id="refreshBtn" onclick="manualRefresh()"
+                        class="btn btn-outline btn-sm flex items-center gap-1.5" title="Sayfayı yenile">
+                    <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
+                    <span id="countdown" class="text-xs font-semibold tabular-nums" style="color:#715b3e;">10</span>
+                </button>
                 <a th:href="@{/staff/kitchen}" class="btn btn-outline">
                     <span class="material-symbols-outlined">cooking</span>Kitchen View
                 </a>
@@ -64,7 +70,7 @@
                     <tbody>
                         <tr th:each="order : ${readyOrders}">
                             <td class="font-bold text-lg" style="color:#715b3e;"
-                                th:text="'Table #' + ${order.table.tableNumber}">T1</td>
+                                th:text="${order.table.displayName}">Masa</td>
                             <td th:text="${order.items.size()} + ' items'">0</td>
                             <td class="font-semibold"
                                 th:text="'$' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : 0, 1, 2)}">$0</td>
@@ -89,9 +95,8 @@
             <div class="card-body">
                 <div class="table-grid">
                     <div th:each="table : ${tables}" class="table-card"
-                         th:style="${table.status.name() == 'READY'} ? 'border:2px solid #22c55e;' :
-                                   ${table.status.name() == 'PREPARING'} ? 'border:2px solid #f59e0b;' : ''">
-                        <div class="table-number" th:text="'#' + ${table.tableNumber}">1</div>
+                         th:style="${table.status.name() == 'READY' ? 'border:2px solid #22c55e;' : (table.status.name() == 'PREPARING' ? 'border:2px solid #f59e0b;' : '')}">
+                        <div class="table-number" th:text="${table.displayName}">Masa</div>
                         <div class="text-xs text-gray-400 mb-2" th:text="${table.capacity} + ' seats'">4 seats</div>
                         <span class="badge mb-3"
                               th:classappend="'badge-' + ${table.status.name().toLowerCase()}"
@@ -124,7 +129,7 @@
                 </thead>
                 <tbody>
                     <tr th:each="order : ${activeOrders}">
-                        <td class="font-semibold" th:text="'Table #' + ${order.table.tableNumber}">T1</td>
+                        <td class="font-semibold" th:text="${order.table.displayName}">Masa</td>
                         <td>
                             <span class="badge"
                                   th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
@@ -147,7 +152,17 @@
 
 <script>
 // Auto-refresh every 30s
-setTimeout(() => location.reload(), 30000);
+/* ── Auto-refresh every 10 s ── */
+let _count = 10;
+const _cd = document.getElementById('countdown');
+const _icon = document.getElementById('refreshIcon');
+const _timer = setInterval(() => {
+    _count--;
+    if(_cd) _cd.textContent = _count;
+    if(_count <= 3 && _icon) _icon.style.animation = 'spin .6s linear infinite';
+    if(_count <= 0){ clearInterval(_timer); location.reload(); }
+}, 1000);
+function manualRefresh(){ clearInterval(_timer); location.reload(); }
 </script>
 </body>
 </html>

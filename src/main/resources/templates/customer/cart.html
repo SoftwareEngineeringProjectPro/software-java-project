@@ -51,7 +51,7 @@
         </a>
         <div class="text-center">
             <h1 class="font-serif font-bold text-xl tracking-tight text-[#715b3e]">My Cart</h1>
-            <p class="text-xs text-on-surface-variant mt-0.5" th:text="'Table ' + ${tableNumber}">Table 1</p>
+            <p class="text-xs text-on-surface-variant mt-0.5" th:text="${tableName}">Masa</p>
         </div>
         <div class="w-6"></div>
     </div>
@@ -200,8 +200,21 @@
                 <div class="text-right">
                     <p class="font-serif text-3xl font-bold text-[#715b3e]"
                        th:text="'₺' + ${#numbers.formatDecimal(cart.total,1,2)}">₺0.00</p>
-                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mt-1">Ödeme Bekliyor</p>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mt-1">Tahmini Tutar</p>
                 </div>
+            </div>
+        </div>
+
+        <!-- Cashier payment info -->
+        <div class="mb-6 rounded-2xl p-4 flex items-start gap-3"
+             style="background:#f0fdf4;border:1px solid #bbf7d0;">
+            <span class="material-symbols-outlined flex-shrink-0" style="color:#16a34a;font-size:20px;margin-top:1px;">point_of_sale</span>
+            <div>
+                <p class="text-sm font-semibold" style="color:#15803d;">Ödeme Kasada Yapılır</p>
+                <p class="text-xs mt-0.5" style="color:#166534;">
+                    Siparişinizi verdikten sonra garsonunuz sizi bilgilendirecektir.
+                    Ödemenizi masanıza gelecek garsonunuza veya kasada nakit ya da kartla yapabilirsiniz.
+                </p>
             </div>
         </div>
 
@@ -231,7 +244,7 @@
                 onclick="document.getElementById('notesHidden').value = document.getElementById('orderNotes').value"
                 class="w-full py-5 bg-gold-gradient text-white rounded-[24px] flex items-center justify-center font-bold shadow-inner hover:brightness-110 transition-all active:scale-[0.98] duration-200 border-none cursor-pointer text-sm gap-3">
             <span class="material-symbols-outlined">shopping_bag</span>
-            Sipariş Ver —
+            Sipariş Ver · Kasada Öde —
             <span id="orderTotal" th:text="'₺' + ${#numbers.formatDecimal(cart.total,1,2)}">₺0.00</span>
         </button>
     </form>

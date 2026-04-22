@@ -54,6 +54,7 @@ public class CartController {
         model.addAttribute("cart", cart);
         model.addAttribute("sessionToken", token);
         model.addAttribute("tableNumber", qrSession.getTable().getTableNumber());
+        model.addAttribute("tableName", qrSession.getTable().getDisplayName());
 
         // Pass customer points info if logged in
         UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY);

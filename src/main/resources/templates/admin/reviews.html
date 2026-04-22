@@ -87,7 +87,7 @@
 
                     <!-- Table info -->
                     <p class="text-xs text-gray-400 mb-3"
-                       th:text="'Table #' + ${review.table?.tableNumber}">Table</p>
+                       th:text="${review.table?.displayName}">Masa</p>
 
                     <!-- Admin response -->
                     <div th:if="${review.adminResponse != null}"

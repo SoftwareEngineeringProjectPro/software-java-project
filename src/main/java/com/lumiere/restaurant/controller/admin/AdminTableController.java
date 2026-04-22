@@ -119,13 +119,14 @@ public class AdminTableController {
 
     @PostMapping
     public String createTable(@RequestParam Integer tableNumber,
+                              @RequestParam(required = false) String name,
                               @RequestParam(defaultValue = "4") Integer capacity,
                               RedirectAttributes ra) {
         try {
-            tableService.createTable(tableNumber, capacity);
-            ra.addFlashAttribute("successMsg", "Table #" + tableNumber + " created successfully.");
+            RestaurantTable t = tableService.createTable(tableNumber, name, capacity);
+            ra.addFlashAttribute("successMsg", t.getDisplayName() + " oluşturuldu.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
         }
         return "redirect:/admin/tables";
     }
@@ -175,13 +176,14 @@ public class AdminTableController {
     @PostMapping("/{id}/edit")
     public String editTable(@PathVariable UUID id,
                             @RequestParam Integer tableNumber,
+                            @RequestParam(required = false) String name,
                             @RequestParam(defaultValue = "4") Integer capacity,
                             RedirectAttributes ra) {
         try {
-            tableService.updateTable(id, tableNumber, capacity);
-            ra.addFlashAttribute("successMsg", "Table #" + tableNumber + " updated.");
+            RestaurantTable t = tableService.updateTable(id, tableNumber, name, capacity);
+            ra.addFlashAttribute("successMsg", t.getDisplayName() + " güncellendi.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Error updating table: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Güncelleme hatası: " + e.getMessage());
         }
         return "redirect:/admin/tables";
     }

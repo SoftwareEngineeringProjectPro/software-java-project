@@ -92,7 +92,7 @@
                     <tr th:each="order : ${orders}">
                         <td class="font-mono text-xs text-gray-500"
                             th:text="${#strings.substring(order.id.toString(), 0, 8)} + '...'">abc12345</td>
-                        <td class="font-semibold" th:text="'Table #' + ${order.table.tableNumber}">Table #1</td>
+                        <td class="font-semibold" th:text="${order.table.displayName}">Masa</td>
                         <td th:text="${order.items.size()} + ' items'">0 items</td>
                         <td class="font-semibold text-primary"
                             th:text="'$' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : 0, 1, 2)}">$0.00</td>

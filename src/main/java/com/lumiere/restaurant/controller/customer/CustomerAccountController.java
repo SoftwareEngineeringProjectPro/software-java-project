@@ -56,6 +56,7 @@ public class CustomerAccountController {
 
         model.addAttribute("sessionToken", token);
         model.addAttribute("tableNumber", qrSession.getTable().getTableNumber());
+        model.addAttribute("tableName", qrSession.getTable().getDisplayName());
         model.addAttribute("tableCapacity", qrSession.getTable().getCapacity());
         model.addAttribute("sessionStart", qrSession.getCreatedAt());
         model.addAttribute("cartCount", cartCount);

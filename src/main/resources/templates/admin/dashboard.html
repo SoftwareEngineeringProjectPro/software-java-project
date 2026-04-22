@@ -155,7 +155,7 @@
                         </thead>
                         <tbody>
                             <tr th:each="order : ${activeOrders}">
-                                <td th:text="'Table #' + ${order.table.tableNumber}">Table #1</td>
+                                <td th:text="${order.table.displayName}">Masa</td>
                                 <td>
                                     <span class="badge"
                                           th:classappend="'badge-' + ${order.status.name().toLowerCase()}"

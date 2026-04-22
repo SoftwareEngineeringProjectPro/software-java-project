@@ -8,6 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config={theme:{extend:{colors:{primary:'#715b3e',gold:{DEFAULT:'#C9A84C',dark:'#A07830'},cream:'#fbf9f4'},fontFamily:{serif:['Playfair Display','serif'],sans:['Inter','sans-serif']}}}}</script>
     <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+    <style>@keyframes spin{to{transform:rotate(360deg);}}</style>
 </head>
 <body style="background:#1a1a2e;">
 
@@ -25,7 +26,13 @@
             <div class="text-lg font-bold" style="color:#fff;" id="clock">--:--</div>
             <div class="text-xs" style="color:rgba(255,255,255,0.5);">Current Time</div>
         </div>
-        <div class="flex gap-3">
+        <div class="flex gap-3 items-center">
+            <button id="refreshBtn" onclick="manualRefresh()"
+                    title="Sayfayı yenile"
+                    style="display:flex;align-items:center;gap:6px;padding:.35rem .75rem;border-radius:8px;border:1px solid rgba(201,168,76,0.4);background:rgba(201,168,76,0.1);color:#C9A84C;cursor:pointer;font-size:.8rem;font-weight:600;">
+                <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
+                <span id="countdown" style="font-variant-numeric:tabular-nums;">10</span>s
+            </button>
             <a th:href="@{/admin/dashboard}" class="btn btn-outline btn-sm" style="color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.2);">
                 <span class="material-symbols-outlined">arrow_back</span>Admin
             </a>
@@ -51,7 +58,7 @@
 
         <div th:each="order : ${pendingOrders}" class="order-ticket" style="background:#16213e;border-left-color:#f59e0b;">
             <div class="order-ticket-header">
-                <span class="table-num" style="color:#C9A84C;" th:text="'Table #' + ${order.table.tableNumber}">T1</span>
+                <span class="table-num" style="color:#C9A84C;" th:text="${order.table.displayName}">T1</span>
                 <span class="order-timer" style="background:rgba(245,158,11,0.15);color:#f59e0b;">
                     <span class="material-symbols-outlined text-xs">schedule</span>
                     <span class="timer-val" th:attr="data-created=${order.createdAt}">0m</span>
@@ -96,7 +103,7 @@
 
         <div th:each="order : ${preparingOrders}" class="order-ticket" style="background:#16213e;border-left-color:#3b82f6;">
             <div class="order-ticket-header">
-                <span class="table-num" style="color:#C9A84C;" th:text="'Table #' + ${order.table.tableNumber}">T1</span>
+                <span class="table-num" style="color:#C9A84C;" th:text="${order.table.displayName}">T1</span>
                 <span class="order-timer" style="background:rgba(59,130,246,0.15);color:#60a5fa;">
                     <span class="material-symbols-outlined text-xs">schedule</span>
                     <span class="timer-val" th:attr="data-created=${order.createdAt}">0m</span>
@@ -137,7 +144,7 @@
 
         <div th:each="order : ${readyOrders}" class="order-ticket" style="background:#16213e;border-left-color:#22c55e;">
             <div class="order-ticket-header">
-                <span class="table-num" style="color:#C9A84C;" th:text="'Table #' + ${order.table.tableNumber}">T1</span>
+                <span class="table-num" style="color:#C9A84C;" th:text="${order.table.displayName}">T1</span>
                 <span class="badge badge-empty text-xs">Ready!</span>
             </div>
             <ul class="mb-3">
@@ -200,7 +207,17 @@ document.querySelectorAll('.timer-val').forEach(el => {
 });
 
 // Auto-refresh every 30 seconds
-setTimeout(() => location.reload(), 30000);
+/* ── Auto-refresh every 10 s ── */
+let _count = 10;
+const _cd = document.getElementById('countdown');
+const _icon = document.getElementById('refreshIcon');
+const _timer = setInterval(() => {
+    _count--;
+    if(_cd) _cd.textContent = _count;
+    if(_count <= 3 && _icon) _icon.style.animation = 'spin .6s linear infinite';
+    if(_count <= 0){ clearInterval(_timer); location.reload(); }
+}, 1000);
+function manualRefresh(){ clearInterval(_timer); location.reload(); }
 </script>
 
 </body>
