@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="'Table ' + ${table.tableNumber} + ' — Lumière'">Table Detail</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{primary:'#715b3e',gold:{DEFAULT:'#C9A84C',dark:'#A07830'},cream:'#fbf9f4'},fontFamily:{serif:['Playfair Display','serif'],sans:['Inter','sans-serif']}}}}</script>
+    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+    <style>
+        .material-symbols-outlined{font-family:'Material Symbols Outlined';font-style:normal;display:inline-block;vertical-align:middle;white-space:nowrap;}
+
+        .moverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px);}
+        .mbox{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.18);width:100%;max-width:440px;margin:1rem;overflow:hidden;}
+        .mhead{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem 1rem;border-bottom:1px solid #f0ece5;}
+        .mhead h3{font-family:'Playfair Display',serif;color:#715b3e;font-size:1.1rem;margin:0;}
+        .mbody{padding:1.5rem;}
+        .mfoot{padding:1rem 1.5rem;border-top:1px solid #f0ece5;display:flex;gap:.75rem;justify-content:flex-end;}
+
+        .order-card{background:#fff;border-radius:14px;border:1px solid #e8e3da;box-shadow:0 2px 8px rgba(113,91,62,.06);padding:1.25rem;margin-bottom:1rem;}
+        .order-card-history{background:#fafaf9;border-radius:14px;border:1px solid #ede9e2;padding:1rem 1.25rem;margin-bottom:.75rem;}
+        .item-row{display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid #f5f3ee;}
+        .item-row:last-child{border-bottom:none;}
+        .stat-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .65rem;border-radius:20px;font-size:.72rem;font-weight:500;background:#f5f3ee;color:#6b7280;}
+
+        @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+        .animate-pulse{animation:pulse 1.5s cubic-bezier(.4,0,.6,1) infinite;}
+    </style>
+</head>
+<body>
+<div class="layout-admin">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo"><h1>Lumière</h1><p>Restaurant Management</p></div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+            <a th:href="@{/admin/tables}" class="active"><span class="material-symbols-outlined">table_restaurant</span>Tables</a>
+            <a th:href="@{/admin/menu}"><span class="material-symbols-outlined">menu_book</span>Menu</a>
+            <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span>Orders</a>
+            <a th:href="@{/admin/reviews}"><span class="material-symbols-outlined">star</span>Reviews</a>
+            <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span>Kitchen</a>
+            <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span>Waiter Panel</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
+                <span class="material-symbols-outlined">logout</span>Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/admin/tables}" class="btn btn-outline btn-sm">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <div>
+                    <h2 th:text="'Table ' + ${table.tableNumber}">Table Detail</h2>
+                    <p class="text-sm text-gray-500">
+                        <span th:text="${table.capacity}">4</span> seats ·
+                        <span th:text="${table.status.displayName}">Empty</span>
+                    </p>
+                </div>
+            </div>
+            <div class="topbar-actions flex gap-2">
+                <button onclick="openModal('qrM')" class="btn btn-outline btn-sm">
+                    <span class="material-symbols-outlined">qr_code</span>QR Code
+                </button>
+                <button onclick="openModal('editM')" class="btn btn-outline btn-sm">
+                    <span class="material-symbols-outlined">edit</span>Edit
+                </button>
+                <button onclick="openModal('delM')" class="btn btn-sm" style="background:#fee2e2;color:#b91a24;border:1px solid #fca5a5;">
+                    <span class="material-symbols-outlined">delete</span>Delete
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash messages -->
+        <div th:if="${successMsg}" class="alert alert-success mb-4">
+            <span class="material-symbols-outlined">check_circle</span><span th:text="${successMsg}"></span>
+        </div>
+        <div th:if="${errorMsg}" class="alert alert-error mb-4">
+            <span class="material-symbols-outlined">error</span><span th:text="${errorMsg}"></span>
+        </div>
+
+        <!-- ── TABLE INFO CARD ── -->
+        <div class="grid gap-4 mb-6" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));">
+
+            <!-- Status -->
+            <div class="card" style="padding:1.25rem;">
+                <p class="text-xs text-gray-400 mb-1 font-medium uppercase tracking-wide">Status</p>
+                <span class="badge"
+                      th:classappend="'badge-' + ${table.status.name().toLowerCase()}"
+                      th:text="${table.status.displayName}">Empty</span>
+
+                <!-- Waiter called alert -->
+                <div th:if="${table.waiterCalled}"
+                     class="flex items-center gap-1.5 mt-3 px-2 py-1.5 rounded-lg"
+                     style="background:#fff7ed;border:1px solid #fed7aa;">
+                    <span class="material-symbols-outlined animate-pulse" style="font-size:15px;color:#f97316;">notifications_active</span>
+                    <span class="text-xs font-semibold" style="color:#9a3412;">Waiter Called!</span>
+                    <form th:action="@{/admin/tables/{id}/dismiss-waiter(id=${table.id})}" method="post" class="ml-auto">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="text-xs underline" style="color:#f97316;background:none;border:none;cursor:pointer;padding:0;">Dismiss</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Capacity -->
+            <div class="card" style="padding:1.25rem;">
+                <p class="text-xs text-gray-400 mb-1 font-medium uppercase tracking-wide">Capacity</p>
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined" style="color:#715b3e;">chair</span>
+                    <span class="text-xl font-bold" style="color:#715b3e;" th:text="${table.capacity} + ' seats'">4 seats</span>
+                </div>
+            </div>
+
+            <!-- Active orders count -->
+            <div class="card" style="padding:1.25rem;">
+                <p class="text-xs text-gray-400 mb-1 font-medium uppercase tracking-wide">Active Orders</p>
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined" style="color:#715b3e;">receipt_long</span>
+                    <span class="text-xl font-bold" style="color:#715b3e;" th:text="${activeOrders.size()}">0</span>
+                </div>
+            </div>
+
+            <!-- Customer link -->
+            <div class="card" style="padding:1.25rem;">
+                <p class="text-xs text-gray-400 mb-1 font-medium uppercase tracking-wide">Customer Link</p>
+                <div th:if="${activeToken != null}" class="flex items-center gap-2">
+                    <input id="tokenInput" type="text" readonly class="form-control text-xs"
+                           style="background:#f5f3ee;color:#715b3e;padding:.35rem .6rem;"
+                           th:value="'/customer/menu?token=' + ${activeToken}"/>
+                    <button onclick="copyToken()" class="btn btn-outline btn-sm flex-shrink-0">
+                        <span class="material-symbols-outlined" style="font-size:16px;">content_copy</span>
+                    </button>
+                </div>
+                <p th:if="${activeToken == null}" class="text-sm text-gray-400">No QR generated yet</p>
+            </div>
+
+            <!-- Reset action -->
+            <div class="card" style="padding:1.25rem;">
+                <p class="text-xs text-gray-400 mb-2 font-medium uppercase tracking-wide">Reset Table</p>
+                <form th:action="@{/admin/tables/{id}/reset(id=${table.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn btn-outline btn-sm w-100 justify-center"
+                            onclick="return confirm('Reset this table to EMPTY?')">
+                        <span class="material-symbols-outlined" style="font-size:14px;">refresh</span>Reset to Empty
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ── ACTIVE ORDERS ── -->
+        <div class="mb-6">
+            <h3 class="font-serif text-lg mb-3" style="color:#715b3e;">
+                <span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;margin-right:6px;">pending_actions</span>
+                Active Orders
+                <span th:if="${!activeOrders.isEmpty()}"
+                      class="ml-2 text-sm font-sans font-medium px-2 py-0.5 rounded-full"
+                      style="background:#fef3c7;color:#92400e;"
+                      th:text="${activeOrders.size()}">0</span>
+            </h3>
+
+            <div th:if="${activeOrders.isEmpty()}"
+                 class="card text-center py-10 text-gray-400">
+                <span class="material-symbols-outlined text-4xl block mb-2">inbox</span>
+                <p class="text-sm">No active orders for this table.</p>
+            </div>
+
+            <div th:each="order : ${activeOrders}" class="order-card">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span class="badge"
+                              th:classappend="${order.status.badgeCss}"
+                              th:text="${order.status.displayName}">Pending</span>
+                        <p class="text-xs text-gray-400 mt-1"
+                           th:text="'Order #' + ${#strings.substring(order.id.toString(),0,8)} + '…'">Order #</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold" style="color:#715b3e;"
+                           th:text="'₺' + ${#numbers.formatDecimal(order.totalAmount ?: 0, 1, 2)}">₺0.00</p>
+                        <p class="text-xs text-gray-400"
+                           th:text="${#temporals.format(order.createdAt, 'dd MMM HH:mm')}">--</p>
+                    </div>
+                </div>
+
+                <!-- Items -->
+                <div class="mb-3">
+                    <div th:each="item : ${order.items}" class="item-row">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center"
+                                  style="background:#f5f3ee;color:#715b3e;"
+                                  th:text="${item.quantity}">1</span>
+                            <span class="text-sm" th:text="${item.menuItem.name}">Item</span>
+                        </div>
+                        <span class="text-sm text-gray-500"
+                              th:text="'₺' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₺0.00</span>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div th:if="${order.notes != null and !#strings.isEmpty(order.notes)}"
+                     class="text-xs text-gray-500 px-3 py-2 rounded-lg mb-3"
+                     style="background:#f5f3ee;">
+                    <span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;">notes</span>
+                    <span th:text="${order.notes}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── ORDER HISTORY ── -->
+        <div>
+            <h3 class="font-serif text-lg mb-3" style="color:#715b3e;">
+                <span class="material-symbols-outlined" style="font-size:20px;vertical-align:middle;margin-right:6px;">history</span>
+                Order History
+            </h3>
+
+            <div th:if="${orderHistory.isEmpty()}"
+                 class="card text-center py-8 text-gray-400">
+                <span class="material-symbols-outlined text-3xl block mb-2">history_toggle_off</span>
+                <p class="text-sm">No completed orders yet.</p>
+            </div>
+
+            <div th:each="order : ${orderHistory}" class="order-card-history">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="badge"
+                              th:classappend="${order.status.badgeCss}"
+                              th:text="${order.status.displayName}">Served</span>
+                        <span class="text-sm text-gray-500"
+                              th:text="${#lists.size(order.items)} + ' item(s)'">0 items</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-semibold text-sm" style="color:#715b3e;"
+                              th:text="'₺' + ${#numbers.formatDecimal(order.totalAmount ?: 0, 1, 2)}">₺0.00</span>
+                        <p class="text-xs text-gray-400"
+                           th:text="${#temporals.format(order.createdAt, 'dd MMM HH:mm')}">--</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- ══ MODAL: QR CODE ══ -->
+<div id="qrM" class="moverlay hidden" onclick="bgClose(event,'qrM')">
+    <div class="mbox">
+        <div class="mhead">
+            <h3><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">qr_code</span>
+                QR Code — <span th:text="'Table ' + ${table.tableNumber}">Table</span></h3>
+            <button onclick="closeModal('qrM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="mbody text-center">
+            <img th:if="${table.qrCodeUrl != null}" th:src="${table.qrCodeUrl}"
+                 alt="QR" class="w-52 h-52 rounded-2xl border border-gray-100 shadow-md mx-auto mb-3"/>
+            <div th:if="${table.qrCodeUrl == null}"
+                 class="flex flex-col items-center justify-center w-52 h-52 mx-auto mb-3 rounded-2xl border-2 border-dashed border-gray-200 text-gray-400">
+                <span class="material-symbols-outlined text-5xl mb-2">qr_code</span>
+                <p class="text-sm">No QR code yet</p>
+            </div>
+            <p class="text-sm text-gray-500">Customers scan this to open the menu.</p>
+            <form th:id="'qrF'" th:action="@{/admin/tables/{id}/qr(id=${table.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            </form>
+        </div>
+        <div class="mfoot">
+            <button onclick="closeModal('qrM')" class="btn btn-outline">Close</button>
+            <button type="submit" form="qrF" class="btn btn-gold">
+                <span class="material-symbols-outlined">refresh</span>
+                <span th:text="${table.qrCodeUrl != null ? 'Regenerate QR' : 'Generate QR'}">Generate QR</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL: EDIT ══ -->
+<div id="editM" class="moverlay hidden" onclick="bgClose(event,'editM')">
+    <div class="mbox">
+        <div class="mhead">
+            <h3><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">edit</span>
+                Edit — <span th:text="'Table ' + ${table.tableNumber}">Table</span></h3>
+            <button onclick="closeModal('editM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="mbody">
+            <form id="editF" th:action="@{/admin/tables/{id}/edit(id=${table.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="form-group">
+                    <label class="form-label">Table Number</label>
+                    <input type="number" name="tableNumber" class="form-control" min="1"
+                           th:value="${table.tableNumber}" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Seating Capacity</label>
+                    <input type="number" name="capacity" class="form-control" min="1" max="30"
+                           th:value="${table.capacity}"/>
+                </div>
+            </form>
+        </div>
+        <div class="mfoot">
+            <button onclick="closeModal('editM')" class="btn btn-outline">Cancel</button>
+            <button type="submit" form="editF" class="btn btn-gold"><span class="material-symbols-outlined">save</span>Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL: DELETE ══ -->
+<div id="delM" class="moverlay hidden" onclick="bgClose(event,'delM')">
+    <div class="mbox">
+        <div class="mhead">
+            <h3 style="color:#b91a24;"><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">warning</span>Delete Table</h3>
+            <button onclick="closeModal('delM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="mbody text-center py-4">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background:#fee2e2;">
+                <span class="material-symbols-outlined text-3xl" style="color:#b91a24;">delete_forever</span>
+            </div>
+            <h4 class="font-serif text-lg mb-2" style="color:#1a1a1a;">
+                Delete <span th:text="'Table ' + ${table.tableNumber}">Table</span>?
+            </h4>
+            <p class="text-sm text-gray-500">This cannot be undone. All QR sessions for this table will be removed.</p>
+            <form id="delF" th:action="@{/admin/tables/{id}/delete(id=${table.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            </form>
+        </div>
+        <div class="mfoot">
+            <button onclick="closeModal('delM')" class="btn btn-outline">Cancel</button>
+            <button type="submit" form="delF" class="btn btn-danger"><span class="material-symbols-outlined">delete</span>Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+function bgClose(e, id){ if(e.target===document.getElementById(id)) closeModal(id); }
+
+function copyToken(){
+    const val = document.getElementById('tokenInput').value;
+    navigator.clipboard.writeText(window.location.origin + val)
+        .then(() => alert('Link copied!'));
+}
+
+/* auto-refresh every 30 s to reflect live order updates */
+setTimeout(() => location.reload(), 30000);
+</script>
+</body>
+</html>
