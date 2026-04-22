@@ -13,7 +13,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.lumiere.restaurant.domain.entity.OrderItem;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -70,12 +72,26 @@ public class AdminTableController {
         var sessions = qrSessionDao.findActiveByTable(table);
         String activeToken = sessions.isEmpty() ? null : sessions.get(0).getSessionToken();
 
-        BigDecimal billTotal = tableService.calculateBillTotal(id);
+        // Flatten all items from active orders for the receipt panel
+        List<OrderItem> billItems = activeOrders.stream()
+                .flatMap(o -> o.getItems().stream())
+                .collect(Collectors.toList());
+
+        BigDecimal billSubtotal = billItems.stream()
+                .map(OrderItem::getSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal billVat = billSubtotal.multiply(new BigDecimal("0.08"))
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal billTotal = billSubtotal.add(billVat);
 
         model.addAttribute("table", table);
         model.addAttribute("activeOrders", activeOrders);
         model.addAttribute("orderHistory", orderHistory);
         model.addAttribute("activeToken", activeToken);
+        model.addAttribute("billItems", billItems);
+        model.addAttribute("billSubtotal", billSubtotal);
+        model.addAttribute("billVat", billVat);
         model.addAttribute("billTotal", billTotal);
         model.addAttribute("activePage", "tables");
         return "admin/table-detail";
@@ -128,11 +144,17 @@ public class AdminTableController {
     @PostMapping("/{id}/checkout")
     public String checkout(@PathVariable UUID id,
                            @RequestParam(defaultValue = "0") BigDecimal discountAmount,
+                           @RequestParam(defaultValue = "cash") String paymentMethod,
                            RedirectAttributes ra) {
         try {
             BigDecimal net = tableService.checkout(id, discountAmount);
+            String methodLabel = switch (paymentMethod) {
+                case "card"  -> "Kart";
+                case "other" -> "Diğer";
+                default      -> "Nakit";
+            };
             ra.addFlashAttribute("successMsg",
-                    "Ödeme tamamlandı. Net tutar: ₺" + net + ". Masa sıfırlandı.");
+                    "Ödeme tamamlandı (" + methodLabel + "). Net tutar: ₺" + net + ". Masa sıfırlandı.");
         } catch (Exception e) {
             ra.addFlashAttribute("errorMsg", "Ödeme işlemi başarısız: " + e.getMessage());
         }
