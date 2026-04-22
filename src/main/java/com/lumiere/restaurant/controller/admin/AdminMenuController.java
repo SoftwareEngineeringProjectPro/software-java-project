@@ -104,4 +104,32 @@ public class AdminMenuController {
         }
         return "redirect:/admin/menu";
     }
+
+    // --- Extras endpoints ---
+
+    @PostMapping("/items/{itemId}/extras")
+    public String addExtra(@PathVariable UUID itemId,
+                           @RequestParam String name,
+                           @RequestParam(required = false) String description,
+                           @RequestParam BigDecimal priceSurcharge,
+                           RedirectAttributes ra) {
+        try {
+            menuService.addExtra(itemId, name, description, priceSurcharge);
+            ra.addFlashAttribute("successMsg", "Extra '" + name + "' eklendi.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+        }
+        return "redirect:/admin/menu";
+    }
+
+    @PostMapping("/extras/{extraId}/delete")
+    public String deleteExtra(@PathVariable UUID extraId, RedirectAttributes ra) {
+        try {
+            menuService.removeExtra(extraId);
+            ra.addFlashAttribute("successMsg", "Extra silindi.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+        }
+        return "redirect:/admin/menu";
+    }
 }

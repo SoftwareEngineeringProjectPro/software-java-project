@@ -120,7 +120,7 @@
              th:data-ing="${item.ingredients}"
              th:data-alg="${item.allergens}">
 
-            <!-- Image + quantity badge -->
+            <!-- Image -->
             <div class="w-[100px] h-[100px] flex-shrink-0 rounded-[12px] overflow-hidden bg-surface-container-low flex items-center justify-center relative">
                 <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
                      th:src="${item.imageUrl}"
@@ -129,12 +129,6 @@
                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
                 <span th:style="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)} ? 'display:none' : 'display:flex'"
                       class="material-symbols-outlined text-3xl text-[#C9A84C] absolute inset-0 items-center justify-center">restaurant</span>
-                <!-- Quantity badge — shown by JS when item is in cart -->
-                <span class="qty-badge absolute top-1.5 right-1.5 min-w-[22px] h-[22px] px-1 rounded-full
-                             bg-[#715b3e] text-white text-[11px] font-bold
-                             items-center justify-center shadow-lg
-                             ring-2 ring-white transition-all duration-200"
-                      style="display:none;"></span>
             </div>
 
             <!-- Info -->
@@ -189,9 +183,9 @@
     </a>
 </nav>
 
-<!-- Item Detail Bottom Sheet -->
-<div id="detailModal" class="hidden fixed inset-0 bg-black/50 flex items-end justify-center z-[60]">
-    <div class="bg-white rounded-t-3xl w-full max-w-2xl p-6 pb-10" style="max-height:90vh;overflow-y:auto;">
+<!-- Item Detail Modal -->
+<div id="detailModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] px-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 pb-8 shadow-2xl" style="max-height:90vh;overflow-y:auto;">
         <div class="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-5"></div>
         <div class="flex justify-between items-start mb-4">
             <div id="modalName" class="font-serif text-xl font-bold text-[#715b3e] pr-4"></div>
@@ -212,6 +206,12 @@
         <div id="modalAllergens" class="hidden mb-5">
             <p class="text-xs font-semibold text-red-600 mb-1 uppercase tracking-wider">Allergens</p>
             <div id="modalAllergensText" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Extras -->
+        <div id="modalExtrasWrap" class="hidden mb-4">
+            <p class="text-xs font-semibold text-[#715b3e] mb-2 uppercase tracking-wider">Ekstra Malzemeler</p>
+            <div id="modalExtrasList" class="space-y-2"></div>
         </div>
 
         <!-- Qty + Add -->
@@ -291,19 +291,8 @@
         });
     });
 
-    // ── Render inline add-control + image quantity badge for each card ─────────
+    // ── Render inline add-control for each card ────────────────────────────────
     function renderControl(card, qty) {
-        // ── Image badge (top-right corner of food photo) ─────────────────────
-        const badge = card.querySelector('.qty-badge');
-        if (badge) {
-            if (qty > 0) {
-                badge.textContent = qty;
-                badge.style.display = 'flex';
-            } else {
-                badge.style.display = 'none';
-            }
-        }
-
         const container = card.querySelector('.item-add-control');
         if (!container) return;
 
@@ -416,7 +405,6 @@
         document.getElementById('modalPrice').textContent = '$' + parseFloat(price).toFixed(2);
         document.getElementById('modalDesc').textContent  = desc || '';
         document.getElementById('modalQty').textContent   = 1;
-        updateModalTotal();
 
         const imgWrap = document.getElementById('modalImageWrap');
         const imgEl   = document.getElementById('modalImage');
@@ -446,6 +434,36 @@
             algDiv.classList.remove('hidden');
         } else { algDiv.classList.add('hidden'); }
 
+        // Load extras via AJAX
+        const extrasWrap = document.getElementById('modalExtrasWrap');
+        const extrasList = document.getElementById('modalExtrasList');
+        extrasWrap.classList.add('hidden');
+        extrasList.innerHTML = '';
+        fetch('/customer/api/items/' + id + '/extras')
+            .then(r => r.json())
+            .then(extras => {
+                if (extras.length === 0) return;
+                extrasList.innerHTML = extras.map(e => `
+                    <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl
+                                  border border-[#d1c4b9]/50 bg-[#f5f3ee] cursor-pointer
+                                  hover:border-[#C9A84C] transition-colors">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" class="extra-checkbox accent-[#715b3e] w-4 h-4 flex-shrink-0"
+                                   data-surcharge="${e.priceSurcharge}" onchange="updateModalTotal()"/>
+                            <div>
+                                <span class="text-sm font-medium text-[#2D2926]">${e.name}</span>
+                                ${e.description ? `<span class="block text-xs text-gray-400">${e.description}</span>` : ''}
+                            </div>
+                        </div>
+                        <span class="text-sm font-semibold text-[#A07830] flex-shrink-0">+$${parseFloat(e.priceSurcharge).toFixed(2)}</span>
+                    </label>
+                `).join('');
+                extrasWrap.classList.remove('hidden');
+                updateModalTotal();
+            })
+            .catch(() => {}); // extras optional — silently ignore errors
+
+        updateModalTotal();
         document.getElementById('modalAddBtn').onclick = addFromModal;
         document.getElementById('detailModal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
@@ -455,6 +473,9 @@
         document.getElementById('detailModal').classList.add('hidden');
         document.body.style.overflow = '';
         currentItem = null;
+        // Clear extras checkboxes
+        document.getElementById('modalExtrasList').innerHTML = '';
+        document.getElementById('modalExtrasWrap').classList.add('hidden');
     }
 
     function changeQty(delta) {
@@ -463,10 +484,19 @@
         updateModalTotal();
     }
 
+    function getSelectedExtrasSurcharge() {
+        let total = 0;
+        document.querySelectorAll('.extra-checkbox:checked').forEach(cb => {
+            total += parseFloat(cb.dataset.surcharge || 0);
+        });
+        return total;
+    }
+
     function updateModalTotal() {
         if (!currentItem) return;
+        const extras = getSelectedExtrasSurcharge();
         document.getElementById('modalTotal').textContent =
-            '$' + (currentItem.price * currentQty).toFixed(2);
+            '$' + ((currentItem.price + extras) * currentQty).toFixed(2);
     }
 
     function addFromModal() {
