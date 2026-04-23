@@ -194,7 +194,7 @@
                 <!-- History -->
                 <h3 class="font-serif text-base mb-3 mt-5" style="color:#715b3e;">
                     <span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle;margin-right:5px;">history</span>
-                    Geçmiş Siparişler
+                    Ödenen / İptal Siparişler
                 </h3>
 
                 <div th:if="${orderHistory.isEmpty()}" class="card text-center py-6 text-gray-400">
@@ -234,54 +234,83 @@
                 <div class="receipt-body">
 
                     <!-- Empty state -->
-                    <div th:if="${billItems.isEmpty()}" class="text-center py-8 text-gray-400">
+                    <div th:if="${billOrders.isEmpty()}" class="text-center py-8 text-gray-400">
                         <span class="material-symbols-outlined text-4xl block mb-2">receipt</span>
-                        <p class="text-sm">Hesaba eklenecek ürün yok.</p>
+                        <p class="text-sm">Ödeme bekleyen sipariş yok.</p>
                     </div>
 
-                    <!-- Item list -->
-                    <div th:if="${!billItems.isEmpty()}">
-                        <div th:each="item : ${billItems}" class="receipt-row">
-                            <div style="flex:1;min-width:0;">
-                                <span class="text-sm font-medium text-gray-700"
-                                      style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
-                                      th:text="${item.menuItem.name}">Ürün</span>
+                    <!-- Per-order split bill cards -->
+                    <div th:if="${!billOrders.isEmpty()}">
+
+                        <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">
+                            Ödeme Bekleyen Siparişler
+                        </p>
+
+                        <!-- Individual order card -->
+                        <div th:each="order, iterStat : ${billOrders}"
+                             class="mb-3 rounded-xl border overflow-hidden"
+                             style="border-color:#e8e3da;">
+                            <!-- Order header -->
+                            <div class="flex items-center justify-between px-3 py-2"
+                                 style="background:#f5f3ee;">
+                                <span class="text-xs font-semibold" style="color:#715b3e;">
+                                    Sipariş <span th:text="${iterStat.count}">1</span>
+                                </span>
                                 <span class="text-xs text-gray-400"
-                                      th:text="${item.quantity} + ' × ₺' + ${#numbers.formatDecimal(item.unitPrice,1,2)}">1 × ₺0</span>
+                                      th:text="${#temporals.format(order.createdAt,'HH:mm')}">--</span>
                             </div>
-                            <span class="text-sm font-semibold ml-3" style="color:#374151;white-space:nowrap;"
-                                  th:text="'₺' + ${#numbers.formatDecimal(item.subtotal,1,2)}">₺0</span>
+                            <!-- Items -->
+                            <div class="px-3 py-2">
+                                <div th:each="item : ${order.items}" class="receipt-row" style="padding:.25rem 0;">
+                                    <div style="flex:1;min-width:0;">
+                                        <span class="text-sm text-gray-700"
+                                              th:text="${item.quantity} + ' × ' + ${item.menuItem.name}">1 × Ürün</span>
+                                    </div>
+                                    <span class="text-sm font-medium ml-2" style="color:#374151;white-space:nowrap;"
+                                          th:text="'₺' + ${#numbers.formatDecimal(item.subtotal,1,2)}">₺0</span>
+                                </div>
+                            </div>
+                            <!-- Order total + pay button -->
+                            <div class="flex items-center justify-between px-3 py-2 border-t"
+                                 style="border-color:#e8e3da;background:#fafaf9;">
+                                <div>
+                                    <span class="text-xs text-gray-400">KDV dahil</span>
+                                    <span class="ml-2 font-bold text-sm" style="color:#715b3e;"
+                                          th:text="'₺' + ${#numbers.formatDecimal(order.totalAmount ?: 0,1,2)}">₺0.00</span>
+                                </div>
+                                <form th:action="@{/admin/tables/{id}/orders/{oid}/pay(id=${table.id},oid=${order.id})}"
+                                      method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit"
+                                            class="btn btn-sm"
+                                            style="background:#10b981;color:#fff;border:none;padding:.35rem .8rem;font-size:.78rem;"
+                                            th:onclick="'return confirm(\'Sipariş ' + ${iterStat.count} + ' ödendi olarak işaretlensin mi?\')'"
+                                    >
+                                        <span class="material-symbols-outlined" style="font-size:14px;">check_circle</span>
+                                        Ödendi
+                                    </button>
+                                </form>
+                            </div>
                         </div>
 
-                        <hr class="receipt-divider"/>
+                        <hr class="receipt-divider" style="margin:.75rem 0;"/>
 
-                        <!-- Subtotal -->
-                        <div class="receipt-row text-sm">
-                            <span class="text-gray-500">Ara Toplam</span>
-                            <span class="font-medium text-gray-700"
-                                  th:text="'₺' + ${#numbers.formatDecimal(billSubtotal,1,2)}">₺0.00</span>
+                        <!-- Grand total -->
+                        <div class="receipt-row text-sm mb-1">
+                            <span class="text-gray-500">Toplam (<span th:text="${billOrders.size()}">0</span> sipariş)</span>
+                            <span class="font-bold" style="color:#715b3e;"
+                                  th:text="'₺' + ${#numbers.formatDecimal(billTotal,1,2)}">₺0.00</span>
                         </div>
-                        <!-- VAT -->
-                        <div class="receipt-row text-sm">
-                            <span class="text-gray-500">KDV (%8)</span>
-                            <span class="font-medium text-gray-700"
-                                  th:text="'₺' + ${#numbers.formatDecimal(billVat,1,2)}">₺0.00</span>
-                        </div>
-
-                        <hr class="receipt-divider"/>
 
                         <!-- Discount -->
-                        <div class="mb-3">
+                        <div class="mb-3 mt-2">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-sm text-gray-500">İndirim</span>
-                                <!-- Toggle % / ₺ -->
+                                <span class="text-sm text-gray-500">İndirim (Tümüne)</span>
                                 <div class="flex rounded-lg overflow-hidden border" style="border-color:#e8e3da;">
-                                    <button type="button" id="btnPct"
-                                            onclick="setDiscountMode('pct')"
+                                    <button type="button" id="btnPct" onclick="setDiscountMode('pct')"
                                             class="px-2.5 py-1 text-xs font-semibold transition-all"
                                             style="background:#f5f3ee;color:#715b3e;">%</button>
-                                    <button type="button" id="btnAmt"
-                                            onclick="setDiscountMode('amt')"
+                                    <button type="button" id="btnAmt" onclick="setDiscountMode('amt')"
                                             class="px-2.5 py-1 text-xs font-semibold transition-all"
                                             style="background:#fff;color:#9ca3af;">₺</button>
                                 </div>
@@ -300,7 +329,7 @@
                             </div>
                         </div>
 
-                        <!-- Grand total -->
+                        <!-- Net total -->
                         <div class="receipt-total-row">
                             <span class="text-sm font-semibold" style="color:rgba(255,255,255,.8);">Ödenecek Tutar</span>
                             <span class="text-2xl font-bold" style="color:#C9A84C;" id="netTotal"
@@ -308,23 +337,20 @@
                         </div>
 
                         <!-- Payment method -->
-                        <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-2">Ödeme Yöntemi</p>
+                        <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-2 mt-3">Ödeme Yöntemi</p>
                         <div class="flex gap-2 mb-4">
                             <button type="button" class="pay-btn selected" id="pm-cash" onclick="selectPay('cash')">
-                                <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">payments</span>
-                                Nakit
+                                <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">payments</span>Nakit
                             </button>
                             <button type="button" class="pay-btn" id="pm-card" onclick="selectPay('card')">
-                                <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">credit_card</span>
-                                Kart
+                                <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">credit_card</span>Kart
                             </button>
                             <button type="button" class="pay-btn" id="pm-other" onclick="selectPay('other')">
-                                <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">more_horiz</span>
-                                Diğer
+                                <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">more_horiz</span>Diğer
                             </button>
                         </div>
 
-                        <!-- Checkout form -->
+                        <!-- Tümünü Öde form -->
                         <form th:action="@{/admin/tables/{id}/checkout(id=${table.id})}" method="post" id="checkoutForm">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <input type="hidden" name="discountAmount" id="discountAmountField" value="0"/>
@@ -333,12 +359,12 @@
                                     onclick="return submitCheckout()"
                                     class="btn btn-gold w-100 justify-center"
                                     style="font-size:.95rem;padding:.8rem;border-radius:12px;">
-                                <span class="material-symbols-outlined">check_circle</span>
-                                Ödemeyi Tamamla
+                                <span class="material-symbols-outlined">done_all</span>
+                                Tümünü Öde
                             </button>
                         </form>
 
-                    </div><!-- /items not empty -->
+                    </div><!-- /billOrders not empty -->
                 </div><!-- /receipt-body -->
             </div><!-- /right column -->
 

@@ -13,7 +13,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.lumiere.restaurant.domain.entity.OrderItem;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -61,10 +60,11 @@ public class AdminTableController {
         List<Order> allOrders = orderDao.findByTable(table);
         List<Order> activeOrders = allOrders.stream()
                 .filter(o -> o.getStatus() != OrderStatus.CANCELLED
-                          && o.getStatus() != OrderStatus.SERVED)
+                          && o.getStatus() != OrderStatus.SERVED
+                          && o.getStatus() != OrderStatus.PAID)
                 .collect(Collectors.toList());
         List<Order> orderHistory = allOrders.stream()
-                .filter(o -> o.getStatus() == OrderStatus.SERVED
+                .filter(o -> o.getStatus() == OrderStatus.PAID
                           || o.getStatus() == OrderStatus.CANCELLED)
                 .collect(Collectors.toList());
 
@@ -72,28 +72,22 @@ public class AdminTableController {
         var sessions = qrSessionDao.findActiveByTable(table);
         String activeToken = sessions.isEmpty() ? null : sessions.get(0).getSessionToken();
 
-        // Flatten items from ALL non-cancelled orders (active + served) for the receipt panel.
-        // SERVED orders must be included so the bill stays visible when table is in PAYMENT status.
-        List<OrderItem> billItems = allOrders.stream()
-                .filter(o -> o.getStatus() != OrderStatus.CANCELLED)
-                .flatMap(o -> o.getItems().stream())
+        // Bill panel: only SERVED (delivered but not yet paid) orders.
+        // PAID orders are historical — they won't re-appear in the next session's bill.
+        List<Order> billOrders = allOrders.stream()
+                .filter(o -> o.getStatus() == OrderStatus.SERVED)
                 .collect(Collectors.toList());
 
-        BigDecimal billSubtotal = billItems.stream()
-                .map(OrderItem::getSubtotal)
+        BigDecimal billTotal = billOrders.stream()
+                .map(o -> o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal billVat = billSubtotal.multiply(new BigDecimal("0.08"))
-                .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal billTotal = billSubtotal.add(billVat);
 
         model.addAttribute("table", table);
         model.addAttribute("activeOrders", activeOrders);
         model.addAttribute("orderHistory", orderHistory);
         model.addAttribute("activeToken", activeToken);
-        model.addAttribute("billItems", billItems);
-        model.addAttribute("billSubtotal", billSubtotal);
-        model.addAttribute("billVat", billVat);
+        model.addAttribute("billOrders", billOrders);
         model.addAttribute("billTotal", billTotal);
         model.addAttribute("activePage", "tables");
         return "admin/table-detail";
@@ -142,6 +136,21 @@ public class AdminTableController {
             ra.addFlashAttribute("errorMsg", "Failed to generate QR: " + e.getMessage());
         }
         return "redirect:/admin/tables";
+    }
+
+    /** Marks a single SERVED order as PAID (split-bill per-person payment). */
+    @PostMapping("/{id}/orders/{orderId}/pay")
+    public String payOrder(@PathVariable UUID id,
+                           @PathVariable UUID orderId,
+                           RedirectAttributes ra) {
+        try {
+            BigDecimal total = tableService.payOrder(orderId);
+            ra.addFlashAttribute("successMsg",
+                    "Sipariş ödendi. Tutar: ₺" + total);
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+        }
+        return "redirect:/admin/tables/" + id;
     }
 
     @PostMapping("/{id}/checkout")

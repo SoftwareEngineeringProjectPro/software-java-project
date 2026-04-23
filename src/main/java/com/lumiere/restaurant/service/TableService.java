@@ -120,8 +120,8 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     }
 
     /**
-     * Completes payment for a table: marks all active orders as SERVED,
-     * applies an optional discount to the final total, and resets the table to EMPTY.
+     * Marks all SERVED orders for a table as PAID (with optional discount),
+     * then resets the table to EMPTY.
      *
      * @param tableId        the table UUID
      * @param discountAmount discount to subtract from the gross total (may be zero)
@@ -134,12 +134,10 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         List<Order> orders = orderDao.findByTable(table);
         BigDecimal gross = BigDecimal.ZERO;
         for (Order o : orders) {
-            if (o.getStatus() == OrderStatus.CANCELLED) continue;
-            // mark every non-cancelled, non-served order as SERVED
-            if (o.getStatus() != OrderStatus.SERVED) {
-                o.setStatus(OrderStatus.SERVED);
-                orderDao.save(o);
-            }
+            if (o.getStatus() == OrderStatus.CANCELLED || o.getStatus() == OrderStatus.PAID) continue;
+            // Mark every non-cancelled, non-paid order as PAID
+            o.setStatus(OrderStatus.PAID);
+            orderDao.save(o);
             if (o.getTotalAmount() != null) gross = gross.add(o.getTotalAmount());
         }
 
@@ -151,6 +149,40 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         tableDao.save(table);
 
         return net;
+    }
+
+    /**
+     * Marks a single SERVED order as PAID (split-bill / per-person payment).
+     * If no more SERVED orders remain for the table, resets the table to EMPTY.
+     *
+     * @param orderId the order UUID to mark as PAID
+     * @return the order's total amount
+     */
+    @Transactional
+    public BigDecimal payOrder(UUID orderId) {
+        Order order = orderDao.findById(orderId)
+                .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Order not found: " + orderId));
+
+        if (order.getStatus() != OrderStatus.SERVED) {
+            throw new IllegalStateException("Sadece servis edilmiş siparişler ödenebilir.");
+        }
+
+        order.setStatus(OrderStatus.PAID);
+        orderDao.save(order);
+
+        BigDecimal total = order.getTotalAmount() != null ? order.getTotalAmount() : BigDecimal.ZERO;
+
+        // If no SERVED orders remain for this table → reset table to EMPTY
+        RestaurantTable table = order.getTable();
+        boolean anyServedRemaining = orderDao.findByTable(table).stream()
+                .anyMatch(o -> o.getStatus() == OrderStatus.SERVED);
+        if (!anyServedRemaining) {
+            table.setStatus(TableStatus.EMPTY);
+            table.setWaiterCalled(false);
+            tableDao.save(table);
+        }
+
+        return total;
     }
 
     /**
