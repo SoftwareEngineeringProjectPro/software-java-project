@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{cart.title} + ' — Lumière'">My Cart — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#715b3e",
+                        "on-surface": "#1b1c19",
+                        "on-surface-variant": "#4d453c",
+                        "surface": "#fbf9f4",
+                        "surface-container-low": "#f5f3ee",
+                        "surface-container-high": "#eae8e3",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#d1c4b9"
+                    },
+                    fontFamily: {
+                        "headline": ["Playfair Display", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "serif": ["Playfair Display", "serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<<<<<<< HEAD
+=======
+    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .bg-gold-gradient { background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%); }
+        body { background-color: #fbf9f4; font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="text-on-surface min-h-screen pb-40">
+
+<!-- Fixed Header -->
+<header class="fixed top-0 w-full z-50 bg-[#fbf9f4]/80 backdrop-blur-xl">
+    <div class="flex items-center justify-between px-6 py-4 w-full max-w-2xl mx-auto">
+        <a th:href="@{/customer/menu(token=${sessionToken})}"
+           class="text-[#715b3e] hover:opacity-70 transition-opacity active:scale-95 duration-200 no-underline">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <div class="text-center">
+            <h1 class="font-serif font-bold text-xl tracking-tight text-[#715b3e]" th:text="#{cart.title}">My Cart</h1>
+            <p class="text-xs text-on-surface-variant mt-0.5" th:text="${tableName}">Masa</p>
+        </div>
+<<<<<<< HEAD
+        <div class="w-6"></div>
+=======
+        <div class="lm-hdr-controls">
+            <button onclick="toggleTheme()" class="lm-hdr-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
+                <span class="material-symbols-outlined" data-theme-icon style="font-size:18px;">dark_mode</span>
+            </button>
+            <a th:href="'?lang=en&token=' + ${sessionToken}" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+            <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
+        </div>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+    </div>
+</header>
+
+<main class="pt-24 px-6 max-w-2xl mx-auto">
+
+    <!-- Empty Cart State -->
+    <div th:if="${cart == null or cart.cartItems.isEmpty()}" class="flex flex-col items-center justify-center py-24 text-center">
+        <div class="w-20 h-20 rounded-full bg-surface-container-low flex items-center justify-center mb-6">
+            <span class="material-symbols-outlined text-4xl text-[#C9A84C]">shopping_bag</span>
+        </div>
+        <h2 class="font-serif text-2xl text-[#715b3e] mb-2" th:text="#{cart.empty.title}">Your cart is empty</h2>
+        <p class="text-on-surface-variant text-sm mb-8" th:text="#{cart.empty.msg}">Add items from the menu to get started.</p>
+        <a th:href="@{/customer/menu(token=${sessionToken})}"
+<<<<<<< HEAD
+           class="bg-gold-gradient text-white px-8 py-3 rounded-xl font-semibold text-sm no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform">
+            Browse Menu
+=======
+           class="bg-gold-gradient text-white px-8 py-3 rounded-xl font-semibold text-sm no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform"
+           th:text="#{customer.browse.menu}">Browse Menu
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+        </a>
+    </div>
+
+    <!-- Cart Items -->
+    <div th:unless="${cart == null or cart.cartItems.isEmpty()}">
+
+        <!-- Section label -->
+        <div class="space-y-1 mb-6 pt-2">
+<<<<<<< HEAD
+            <p class="text-[10px] tracking-[0.2em] uppercase text-on-surface-variant font-medium">Your Selections</p>
+=======
+            <p class="text-[10px] tracking-[0.2em] uppercase text-on-surface-variant font-medium" th:text="#{cart.selections}">Your Selections</p>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+            <h2 class="text-3xl font-bold text-[#2D2926] font-serif" th:text="#{cart.current.order}">Current Order</h2>
+        </div>
+
+        <!-- Items List -->
+        <div class="space-y-4 mb-8">
+            <div th:each="item : ${cart.cartItems}"
+                 class="bg-surface-container-lowest rounded-xl p-4 flex gap-5 shadow-[0_10px_30px_rgba(45,41,38,0.03)]">
+
+                <!-- Image placeholder -->
+                <div class="relative w-24 h-24 flex-shrink-0 overflow-hidden rounded-xl bg-surface-container-low flex items-center justify-center">
+                    <span class="material-symbols-outlined text-3xl text-[#C9A84C]">restaurant</span>
+                </div>
+
+                <!-- Info + Qty -->
+                <div class="flex flex-col justify-between flex-grow">
+                    <div class="flex justify-between items-start">
+                        <div class="pr-2">
+                            <h3 class="text-base font-bold text-[#2D2926]" th:text="${item.menuItemName}">Item Name</h3>
+                            <p class="text-xs text-on-surface-variant mt-1"
+<<<<<<< HEAD
+                               th:text="'$' + ${#numbers.formatDecimal(item.price,1,2)} + ' each'">$0.00 each</p>
+=======
+                               th:text="'₺' + ${#numbers.formatDecimal(item.price,1,2)} + ' ' + #{cart.each}">₺0.00 each</p>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+                        </div>
+                        <span class="font-serif font-bold text-[#A07830] text-lg flex-shrink-0"
+                              th:text="'$' + ${#numbers.formatDecimal(item.subtotal,1,2)}">$0.00</span>
+                    </div>
+                    <!-- Quantity Controls -->
+                    <div class="flex justify-end mt-3">
+                        <div class="flex items-center gap-4 border border-[#d1c4b9]/30 rounded-full px-3 py-1 bg-surface-container-low">
+                            <form th:action="@{/customer/cart/update}" method="post" class="inline m-0 p-0">
+                                <input type="hidden" name="token" th:value="${sessionToken}"/>
+                                <input type="hidden" name="menuItemId" th:value="${item.menuItemId}"/>
+                                <input type="hidden" name="quantity" th:value="${item.quantity - 1}"/>
+                                <button type="submit"
+                                        class="text-[#715b3e] text-xl font-light hover:scale-110 active:scale-90 transition-transform bg-transparent border-none cursor-pointer leading-none p-0">−</button>
+                            </form>
+                            <span class="text-sm font-semibold text-[#2D2926] w-4 text-center" th:text="${item.quantity}">1</span>
+                            <form th:action="@{/customer/cart/update}" method="post" class="inline m-0 p-0">
+                                <input type="hidden" name="token" th:value="${sessionToken}"/>
+                                <input type="hidden" name="menuItemId" th:value="${item.menuItemId}"/>
+                                <input type="hidden" name="quantity" th:value="${item.quantity + 1}"/>
+                                <button type="submit"
+                                        class="text-[#715b3e] text-xl font-light hover:scale-110 active:scale-90 transition-transform bg-transparent border-none cursor-pointer leading-none p-0">+</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Notes -->
+        <div class="space-y-3 mb-8">
+            <h4 class="text-sm font-semibold text-[#2D2926] flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">notes</span>
+                <span th:text="#{cart.order.note}">Order Note</span>
+            </h4>
+            <textarea id="orderNotes"
+                      class="w-full bg-surface-container-lowest border-none rounded-xl p-4 text-sm focus:ring-1 focus:ring-[#A07830] shadow-[0_4px_20px_rgba(45,41,38,0.02)] min-h-[100px] placeholder:text-on-surface-variant placeholder:opacity-50 text-on-surface resize-none outline-none"
+                      th:placeholder="#{cart.note.placeholder}">Any special requests for the kitchen?</textarea>
+        </div>
+
+        <!-- Loyalty Points Redemption -->
+        <div th:if="${customerPoints != null and customerPoints > 0}" class="mb-6 rounded-2xl p-4"
+             style="background:linear-gradient(135deg,#fef9c3,#fef3c7);border:1px solid #fde68a;">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#854d0e]" style="font-size:20px;">stars</span>
+                    <div>
+<<<<<<< HEAD
+                        <p class="text-xs font-semibold text-[#92400e]">Sadakat Puanın</p>
+                        <p class="text-lg font-bold text-[#854d0e]" th:text="${customerPoints} + ' puan'">0 puan</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-[#92400e]">Kullanabilirsin</p>
+=======
+                        <p class="text-xs font-semibold text-[#92400e]" th:text="#{cart.points.yours}">Your Loyalty Points</p>
+                        <p class="text-lg font-bold text-[#854d0e]" th:text="${customerPoints}">0</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-[#92400e]" th:text="#{cart.points.can.use}">Available to use</p>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+                    <p class="text-base font-bold text-[#854d0e]"
+                       th:text="'₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">₺0.00</p>
+                </div>
+            </div>
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+                <input type="checkbox" id="redeemCheck" name="redeemPoints" value="true"
+                       class="w-4 h-4 rounded accent-[#A07830] cursor-pointer"/>
+<<<<<<< HEAD
+                <span class="text-xs font-medium text-[#92400e]">
+                    Puanlarımı kullan — <strong th:text="'₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">₺0.00</strong> indirim uygula
+                </span>
+=======
+                <span class="text-xs font-medium text-[#92400e]"
+                      th:text="#{cart.points.use('₺' + ${#numbers.formatDecimal(redeemableTL,1,2)})}">Use my points — apply ₺0.00 discount</span>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+            </label>
+        </div>
+
+        <!-- Not logged in: points prompt -->
+        <div th:if="${customerPoints == null}" class="mb-6 rounded-2xl p-4 bg-white"
+             style="border:1px solid #d1c4b9;">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[#C9A84C]" style="font-size:20px;">stars</span>
+                <div class="flex-1">
+<<<<<<< HEAD
+                    <p class="text-xs font-semibold text-[#4d453c]">Puan kazan!</p>
+                    <p class="text-[10px] text-[#6b7280]">Bu siparişten puan kazanmak için giriş yap</p>
+                </div>
+                <a th:href="@{/customer/auth/login(token=${sessionToken})}"
+                   class="text-xs font-semibold text-[#715b3e] no-underline hover:underline">Giriş Yap</a>
+=======
+                    <p class="text-xs font-semibold text-[#4d453c]" th:text="#{cart.login.prompt}">Earn Points!</p>
+                    <p class="text-[10px] text-[#6b7280]" th:text="#{cart.login.hint}">Sign in to earn points with this order</p>
+                </div>
+                <a th:href="@{/customer/auth/login(token=${sessionToken})}"
+                   class="text-xs font-semibold text-[#715b3e] no-underline hover:underline"
+                   th:text="#{account.login}">Sign In</a>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-surface-container-low rounded-2xl p-6 space-y-4 mb-8">
+            <div class="flex justify-between items-center">
+                <span class="text-on-surface-variant font-medium text-sm" th:text="#{cart.subtotal}">Subtotal</span>
+                <span class="text-[#2D2926] font-medium"
+                      th:text="'₺' + ${#numbers.formatDecimal(cart.subtotal,1,2)}">₺0.00</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-on-surface-variant font-medium text-sm" th:text="#{cart.vat}">VAT (10%)</span>
+                <span class="text-[#2D2926] font-medium"
+                      th:text="'₺' + ${#numbers.formatDecimal(cart.vatAmount,1,2)}">₺0.00</span>
+            </div>
+            <div th:if="${customerPoints != null and customerPoints > 0}"
+                 id="discountRow" class="flex justify-between items-center hidden">
+                <span class="text-green-700 font-medium text-sm" th:text="#{cart.discount}">Points Discount</span>
+                <span class="text-green-700 font-medium"
+                      th:text="'−₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">−₺0.00</span>
+            </div>
+            <div class="pt-4 border-t border-[#d1c4b9]/20 flex justify-between items-end">
+                <span class="font-serif text-xl font-bold text-[#2D2926]" th:text="#{cart.total}">Total</span>
+                <div class="text-right">
+                    <p class="font-serif text-3xl font-bold text-[#715b3e]"
+                       th:text="'₺' + ${#numbers.formatDecimal(cart.total,1,2)}">₺0.00</p>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mt-1" th:text="#{cart.est.amount}">Estimated Amount</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cashier payment info -->
+        <div class="mb-6 rounded-2xl p-4 flex items-start gap-3"
+             style="background:#f0fdf4;border:1px solid #bbf7d0;">
+            <span class="material-symbols-outlined flex-shrink-0" style="color:#16a34a;font-size:20px;margin-top:1px;">point_of_sale</span>
+            <div>
+                <p class="text-sm font-semibold" style="color:#15803d;" th:text="#{cart.payment.title}">Payment at Cashier</p>
+                <p class="text-xs mt-0.5" style="color:#166534;" th:text="#{cart.payment.info}">
+                    After placing your order, your waiter will inform you.
+                </p>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div th:if="${errorMsg}" class="mb-4 p-4 rounded-xl bg-red-50 text-red-600 text-sm flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">error</span>
+            <span th:text="${errorMsg}"></span>
+        </div>
+
+        <!-- Add More Items Link -->
+        <a th:href="@{/customer/menu(token=${sessionToken})}"
+           class="block text-center text-[#715b3e] text-sm font-medium mb-6 no-underline hover:underline"
+           th:text="#{cart.add.more}">
+            + Add More Items
+        </a>
+
+    </div>
+</main>
+
+<!-- Fixed Bottom: Place Order Button (only when cart has items) -->
+<nav th:unless="${cart == null or cart.cartItems.isEmpty()}"
+     class="fixed bottom-0 left-0 w-full z-50 px-6 pb-8 pt-4 bg-white rounded-t-[24px] shadow-[0_-20px_40px_rgba(45,41,38,0.05)]">
+    <form th:action="@{/customer/order/place}" method="post" id="orderForm">
+        <input type="hidden" name="token" th:value="${sessionToken}"/>
+        <input type="hidden" name="notes" id="notesHidden"/>
+        <input type="hidden" name="redeemPoints" id="redeemHidden" value="false"/>
+        <button type="submit"
+                onclick="document.getElementById('notesHidden').value = document.getElementById('orderNotes').value"
+                class="w-full py-5 bg-gold-gradient text-white rounded-[24px] flex items-center justify-center font-bold shadow-inner hover:brightness-110 transition-all active:scale-[0.98] duration-200 border-none cursor-pointer text-sm gap-3">
+            <span class="material-symbols-outlined">shopping_bag</span>
+<<<<<<< HEAD
+            Sipariş Ver · Kasada Öde —
+=======
+            <span th:text="#{cart.place.order}">Place Order · Pay at Cashier</span> —
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+            <span id="orderTotal" th:text="'₺' + ${#numbers.formatDecimal(cart.total,1,2)}">₺0.00</span>
+        </button>
+    </form>
+</nav>
+
+<script th:inline="javascript">
+    const baseTotal = /*[[${cart.total}]]*/ 0;
+    const discount  = /*[[${redeemableTL != null ? redeemableTL : 0}]]*/ 0;
+
+    const redeemCheck = document.getElementById('redeemCheck');
+    const redeemHidden = document.getElementById('redeemHidden');
+    const discountRow = document.getElementById('discountRow');
+    const orderTotalEl = document.getElementById('orderTotal');
+
+    if (redeemCheck) {
+        redeemCheck.addEventListener('change', function () {
+            if (this.checked) {
+                redeemHidden.value = 'true';
+                if (discountRow) discountRow.classList.remove('hidden');
+                const net = Math.max(0, baseTotal - discount);
+                if (orderTotalEl) orderTotalEl.textContent = '₺' + net.toFixed(2);
+            } else {
+                redeemHidden.value = 'false';
+                if (discountRow) discountRow.classList.add('hidden');
+                if (orderTotalEl) orderTotalEl.textContent = '₺' + baseTotal.toFixed(2);
+            }
+        });
+    }
+</script>
+
+<!-- Bottom Nav (when cart is empty) -->
+<nav th:if="${cart == null or cart.cartItems.isEmpty()}"
+     class="fixed bottom-0 left-0 w-full flex justify-around items-center pt-3 pb-6 px-4 bg-[#e4e2dd]/90 backdrop-blur-2xl rounded-t-[24px] z-50 shadow-[0_-20px_40px_rgba(45,41,38,0.05)]">
+    <a th:href="@{/customer/menu(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
+        <span class="material-symbols-outlined">menu_book</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.menu.nav}">Menu</span>
+    </a>
+    <a th:href="@{/customer/cart(token=${sessionToken})}" class="flex flex-col items-center text-[#715b3e] no-underline">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">shopping_bag</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1 font-semibold" th:text="#{customer.cart.nav}">Cart</span>
+    </a>
+    <a th:href="@{/customer/review(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
+        <span class="material-symbols-outlined">star</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.review.nav}">Review</span>
+    </a>
+    <a th:href="@{/customer/account(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
+        <span class="material-symbols-outlined">person</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.account.nav}">Account</span>
+    </a>
+</nav>
+
+<<<<<<< HEAD
+<!-- Floating lang/theme controls -->
+<div class="lm-float-controls">
+    <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
+        <span class="material-symbols-outlined" data-theme-icon style="font-size:16px;">dark_mode</span>
+    </button>
+    <a th:href="'?lang=en&token=' + ${sessionToken}" class="lm-float-btn">EN</a>
+    <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-float-btn">TR</a>
+</div>
+=======
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+
+</body>
+</html>

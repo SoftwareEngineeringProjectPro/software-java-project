@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{invalid.qr.title} + ' — Lumière'">Invalid QR — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        .material-symbols-outlined{font-family:'Material Symbols Outlined';font-style:normal;display:inline-block;vertical-align:middle;}
+        body{font-family:'Inter',sans-serif;background:#fbf9f4;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;}
+        .card{background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(113,91,62,.12);padding:3rem 2rem;text-align:center;max-width:380px;width:100%;}
+        .icon-wrap{width:80px;height:80px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+        h1{font-family:'Playfair Display',serif;font-size:1.75rem;color:#715b3e;margin-bottom:.75rem;}
+        p{color:#6b7280;font-size:.9rem;line-height:1.6;margin-bottom:2rem;}
+        .hint{background:#f5f3ee;border-radius:12px;padding:1rem;font-size:.8rem;color:#715b3e;display:flex;align-items:center;gap:.5rem;}
+        .hint .material-symbols-outlined{font-size:18px;flex-shrink:0;}
+    </style>
+</head>
+<body>
+
+<<<<<<< HEAD
+<!-- Floating lang/theme controls -->
+<div class="lm-float-controls">
+    <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
+        <span class="material-symbols-outlined" data-theme-icon style="font-size:16px;">dark_mode</span>
+    </button>
+    <a href="?lang=en" class="lm-float-btn" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+    <a href="?lang=tr" class="lm-float-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
+</div>
+
+=======
+<div style="position:fixed;top:12px;right:12px;display:flex;align-items:center;gap:4px;z-index:100;">
+    <button onclick="toggleTheme()" class="lm-hdr-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
+        <span class="material-symbols-outlined" data-theme-icon style="font-size:18px;">dark_mode</span>
+    </button>
+    <a href="?lang=en" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+    <a href="?lang=tr" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
+</div>
+>>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
+<div class="card">
+    <div class="icon-wrap">
+        <span class="material-symbols-outlined" style="font-size:36px;color:#b91a24;">qr_code_scanner</span>
+    </div>
+    <h1 th:text="#{invalid.qr.title}">Invalid QR Code</h1>
+    <p th:text="#{invalid.qr.msg}">This QR code is no longer valid or has been replaced. Please scan the QR code at your table again.</p>
+    <div class="hint">
+        <span class="material-symbols-outlined">info</span>
+        <span th:text="#{invalid.qr.hint}">Look for the QR code card on your table and scan it with your phone camera.</span>
+    </div>
+</div>
+</body>
+</html>
