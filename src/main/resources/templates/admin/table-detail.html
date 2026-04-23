@@ -1,5 +1,9 @@
 <!DOCTYPE html>
+<<<<<<< HEAD
 <html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+=======
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="${table.displayName} + ' — Lumière'">Masa Detay</title>
@@ -68,10 +72,13 @@
                 <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
                     <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
                 </button>
+<<<<<<< HEAD
                 <div class="lm-lang">
                     <a href="?lang=en" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
                     <a href="?lang=tr" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
                 </div>
+=======
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
             </div>
         </div>
     </aside>
@@ -246,6 +253,7 @@
                     <!-- Empty state -->
                     <div th:if="${billOrders.isEmpty()}" class="text-center py-8 text-gray-400">
                         <span class="material-symbols-outlined text-4xl block mb-2">receipt</span>
+<<<<<<< HEAD
                         <p class="text-sm">Ödeme bekleyen sipariş yok.</p>
                     </div>
 
@@ -371,6 +379,157 @@
                                     style="font-size:.95rem;padding:.8rem;border-radius:12px;">
                                 <span class="material-symbols-outlined">done_all</span>
                                 Tümünü Öde
+=======
+                        <p class="text-sm">No orders awaiting payment.</p>
+                    </div>
+
+                    <!-- Split-pay panel -->
+                    <div th:if="${!billOrders.isEmpty()}">
+
+                        <!-- SPLIT-PAY FORM — wraps item list + discount + "Pay Selected" button -->
+                        <form th:action="@{/admin/tables/{id}/split-pay(id=${table.id})}"
+                              method="post" id="splitPayForm">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="discountAmount" id="discountAmountField" value="0"/>
+                            <input type="hidden" name="paymentMethod" id="paymentMethodField" value="cash"/>
+
+                            <!-- Item list grouped by order -->
+                            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">
+                                Items Awaiting Payment
+                                <button type="button" onclick="selectAll()"
+                                        class="ml-2 text-xs font-semibold underline"
+                                        style="color:#C9A84C;background:none;border:none;cursor:pointer;">
+                                    Select All
+                                </button>
+                            </p>
+
+                            <div th:each="order, iterStat : ${billOrders}"
+                                 class="mb-3 rounded-xl border overflow-hidden"
+                                 style="border-color:#e8e3da;">
+                                <!-- Order sub-header -->
+                                <div class="flex items-center justify-between px-3 py-1.5"
+                                     style="background:#f5f3ee;">
+                                    <span class="text-xs font-semibold" style="color:#715b3e;">
+                                        Order <span th:text="${iterStat.count}">1</span>
+                                    </span>
+                                    <span class="text-xs text-gray-400"
+                                          th:text="${#temporals.format(order.createdAt,'HH:mm')}">--</span>
+                                </div>
+                                <!-- Item rows -->
+                                <div class="px-3 py-2 space-y-1.5">
+                                    <div th:each="item : ${order.items}"
+                                         class="flex items-center gap-2"
+                                         style="font-size:.82rem;">
+                                        <!-- Item info -->
+                                        <div style="flex:1;min-width:0;">
+                                            <span class="font-semibold text-gray-700"
+                                                  th:text="${item.menuItem.name}">Item</span>
+                                            <span class="text-gray-400 ml-1"
+                                                  th:text="'(' + ${item.quantity} + ' × ₺' + ${#numbers.formatDecimal(item.unitPrice,1,2)} + ')'">
+                                                (1 × ₺0)
+                                            </span>
+                                        </div>
+                                        <!-- Qty-to-pay input -->
+                                        <div class="flex items-center gap-1 flex-shrink-0">
+                                            <span class="text-gray-400" style="font-size:.75rem;">Pay:</span>
+                                            <input type="number"
+                                                   th:name="'qty_' + ${item.id}"
+                                                   th:max="${item.quantity}"
+                                                   th:data-unit-price="${item.unitPrice}"
+                                                   min="0" value="0"
+                                                   class="form-control text-center qty-input"
+                                                   style="width:52px;padding:.25rem .3rem;font-size:.82rem;"
+                                                   oninput="recalc()"/>
+                                            <span class="text-gray-400" style="font-size:.75rem;"
+                                                  th:text="'/ ' + ${item.quantity}">/ 1</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Divider -->
+                            <hr class="receipt-divider" style="margin:.75rem 0;"/>
+
+                            <!-- Running subtotal / VAT / selected total -->
+                            <div class="receipt-row text-sm">
+                                <span class="text-gray-500">Selected subtotal</span>
+                                <span id="selectedSubtotal" class="font-medium" style="color:#374151;">₺0.00</span>
+                            </div>
+                            <div class="receipt-row text-sm mb-1">
+                                <span class="text-gray-500">VAT (10%)</span>
+                                <span id="selectedVat" class="font-medium" style="color:#374151;">₺0.00</span>
+                            </div>
+
+                            <!-- Discount -->
+                            <div class="mb-3 mt-2">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm text-gray-500">Discount</span>
+                                    <div class="flex rounded-lg overflow-hidden border" style="border-color:#e8e3da;">
+                                        <button type="button" id="btnPct" onclick="setDiscountMode('pct')"
+                                                class="px-2.5 py-1 text-xs font-semibold transition-all"
+                                                style="background:#f5f3ee;color:#715b3e;">%</button>
+                                        <button type="button" id="btnAmt" onclick="setDiscountMode('amt')"
+                                                class="px-2.5 py-1 text-xs font-semibold transition-all"
+                                                style="background:#fff;color:#9ca3af;">₺</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm text-red-500 font-semibold">−</span>
+                                    <input id="discountInput" type="number" min="0" step="0.01" value="0"
+                                           class="form-control text-right"
+                                           style="padding:.4rem .65rem;font-size:.875rem;"
+                                           oninput="recalc()"/>
+                                    <span id="discountUnit" class="text-sm text-gray-400 font-medium w-4">%</span>
+                                </div>
+                                <div class="flex items-center justify-between mt-1.5">
+                                    <span class="text-xs text-gray-400">Discount amount</span>
+                                    <span class="text-xs font-medium text-red-500" id="discountDisplay">−₺0.00</span>
+                                </div>
+                            </div>
+
+                            <!-- Net to charge -->
+                            <div class="receipt-total-row">
+                                <span class="text-sm font-semibold" style="color:rgba(255,255,255,.8);">Amount to Charge</span>
+                                <span class="text-2xl font-bold" style="color:#C9A84C;" id="netTotal">₺0.00</span>
+                            </div>
+
+                            <!-- Payment method -->
+                            <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-2 mt-3">Payment Method</p>
+                            <div class="flex gap-2 mb-4">
+                                <button type="button" class="pay-btn selected" id="pm-cash" onclick="selectPay('cash')">
+                                    <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">payments</span>Cash
+                                </button>
+                                <button type="button" class="pay-btn" id="pm-card" onclick="selectPay('card')">
+                                    <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">credit_card</span>Card
+                                </button>
+                                <button type="button" class="pay-btn" id="pm-other" onclick="selectPay('other')">
+                                    <span class="material-symbols-outlined" style="font-size:18px;display:block;margin:0 auto .2rem;">more_horiz</span>Other
+                                </button>
+                            </div>
+
+                            <!-- Pay Selected -->
+                            <button type="submit"
+                                    onclick="return confirmSplitPay()"
+                                    class="btn w-100 justify-center mb-2"
+                                    style="background:#10b981;color:#fff;border:none;font-size:.9rem;padding:.75rem;border-radius:12px;">
+                                <span class="material-symbols-outlined">check_circle</span>
+                                Pay Selected
+                            </button>
+                        </form><!-- /splitPayForm -->
+
+                        <!-- Separate "Pay All" form -->
+                        <form th:action="@{/admin/tables/{id}/checkout(id=${table.id})}"
+                              method="post" id="checkoutForm">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="discountAmount" id="checkoutDiscountField" value="0"/>
+                            <input type="hidden" name="paymentMethod" id="checkoutMethodField" value="cash"/>
+                            <button type="submit"
+                                    onclick="return submitCheckout()"
+                                    class="btn btn-gold w-100 justify-center"
+                                    style="font-size:.9rem;padding:.75rem;border-radius:12px;">
+                                <span class="material-symbols-outlined">done_all</span>
+                                Pay All &amp; Close Table
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
                             </button>
                         </form>
 
@@ -480,6 +639,7 @@ function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
 function bgClose(e,id){ if(e.target===document.getElementById(id)) closeModal(id); }
 
 /* ── Discount mode ── */
+<<<<<<< HEAD
 let discountMode = 'pct'; // 'pct' | 'amt'
 const gross = parseFloat(document.getElementById('netTotal')?.dataset?.gross ||
     document.querySelector('[th\\:data-gross]')?.dataset?.gross) || 0;
@@ -490,6 +650,9 @@ const grossVal = (function(){
     if(!el) return 0;
     return parseFloat(el.textContent.replace('₺','')) || 0;
 })();
+=======
+let discountMode = 'pct';
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 
 function setDiscountMode(mode){
     discountMode = mode;
@@ -502,6 +665,7 @@ function setDiscountMode(mode){
     recalc();
 }
 
+<<<<<<< HEAD
 function recalc(){
     const raw = parseFloat(document.getElementById('discountInput').value) || 0;
     let discountAmt;
@@ -515,6 +679,54 @@ function recalc(){
     document.getElementById('netTotal').textContent      = '₺' + net.toFixed(2);
     document.getElementById('discountDisplay').textContent = '−₺' + discountAmt.toFixed(2);
     document.getElementById('discountAmountField').value  = discountAmt.toFixed(2);
+=======
+/* ── Recalculate totals from qty inputs ── */
+function recalc(){
+    // Sum selected items (subtotal = qty × unitPrice from data attribute)
+    let selectedSub = 0;
+    document.querySelectorAll('.qty-input').forEach(input => {
+        const qty = parseInt(input.value) || 0;
+        const unitPrice = parseFloat(input.dataset.unitPrice) || 0;
+        selectedSub += qty * unitPrice;
+    });
+    const vat = selectedSub * 0.10;
+    const gross = selectedSub + vat;
+
+    // Discount
+    const rawDiscount = parseFloat(document.getElementById('discountInput')?.value) || 0;
+    let discountAmt;
+    if(discountMode === 'pct'){
+        discountAmt = gross * Math.min(rawDiscount, 100) / 100;
+    } else {
+        discountAmt = Math.min(rawDiscount, gross);
+    }
+    discountAmt = Math.max(0, discountAmt);
+    const net = Math.max(0, gross - discountAmt);
+
+    // Update display
+    const subEl   = document.getElementById('selectedSubtotal');
+    const vatEl   = document.getElementById('selectedVat');
+    const netEl   = document.getElementById('netTotal');
+    const discEl  = document.getElementById('discountDisplay');
+    const fieldEl = document.getElementById('discountAmountField');
+    if(subEl)   subEl.textContent   = '₺' + selectedSub.toFixed(2);
+    if(vatEl)   vatEl.textContent   = '₺' + vat.toFixed(2);
+    if(netEl)   netEl.textContent   = '₺' + net.toFixed(2);
+    if(discEl)  discEl.textContent  = '−₺' + discountAmt.toFixed(2);
+    if(fieldEl) fieldEl.value       = discountAmt.toFixed(2);
+
+    // Sync discount + method to the checkout form too
+    const cdField = document.getElementById('checkoutDiscountField');
+    if(cdField) cdField.value = discountAmt.toFixed(2);
+}
+
+/* ── Select All — fill every qty input to its max ── */
+function selectAll(){
+    document.querySelectorAll('.qty-input').forEach(input => {
+        input.value = input.max || 0;
+    });
+    recalc();
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 }
 
 /* ── Payment method ── */
@@ -523,6 +735,7 @@ function selectPay(m){
     payMethod = m;
     ['cash','card','other'].forEach(k => {
         const b = document.getElementById('pm-' + k);
+<<<<<<< HEAD
         if(b){
             b.classList.toggle('selected', k === m);
         }
@@ -534,15 +747,46 @@ function selectPay(m){
 function submitCheckout(){
     const net = document.getElementById('netTotal').textContent;
     return confirm('Ödeme tamamlandı olarak işaretlensin?\n\nToplam: ' + net + '\nYöntem: ' + payMethod);
+=======
+        if(b) b.classList.toggle('selected', k === m);
+    });
+    document.getElementById('paymentMethodField').value  = m;
+    const cmField = document.getElementById('checkoutMethodField');
+    if(cmField) cmField.value = m;
+}
+
+/* ── Confirm split pay ── */
+function confirmSplitPay(){
+    const net = document.getElementById('netTotal')?.textContent || '₺0.00';
+    if(net === '₺0.00'){
+        alert('Please enter a quantity greater than 0 for at least one item.');
+        return false;
+    }
+    return confirm('Charge ' + net + ' (' + payMethod + ') for the selected items?');
+}
+
+/* ── Confirm pay-all checkout ── */
+function submitCheckout(){
+    const net = document.getElementById('netTotal')?.textContent || '₺0.00';
+    return confirm('Mark ALL items as paid and close the table?\n\nTotal: ' + net + '\nMethod: ' + payMethod);
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 }
 
 /* ── Auto-refresh every 10 s ── */
 let _count = 10;
+<<<<<<< HEAD
 const _cd = document.getElementById('countdown');
 const _icon = document.getElementById('refreshIcon');
 const _timer = setInterval(() => {
     _count--;
     if(_cd) _cd.textContent = _count;
+=======
+const _cd   = document.getElementById('countdown');
+const _icon = document.getElementById('refreshIcon');
+const _timer = setInterval(() => {
+    _count--;
+    if(_cd)   _cd.textContent = _count;
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
     if(_count <= 3 && _icon) _icon.style.animation = 'spin .6s linear infinite';
     if(_count <= 0){ clearInterval(_timer); location.reload(); }
 }, 1000);

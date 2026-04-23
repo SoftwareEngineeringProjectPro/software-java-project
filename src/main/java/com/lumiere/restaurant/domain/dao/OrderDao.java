@@ -1,6 +1,10 @@
 package com.lumiere.restaurant.domain.dao;
 
 import com.lumiere.restaurant.domain.entity.Order;
+<<<<<<< HEAD
+=======
+import com.lumiere.restaurant.domain.entity.QrSession;
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.enums.OrderStatus;
 
@@ -39,4 +43,12 @@ public interface OrderDao {
     long countByStatus(OrderStatus status);
 
     void delete(UUID id);
+<<<<<<< HEAD
+=======
+
+    List<Order> findHistoryBySession(QrSession session);
+
+    /** All orders (any status) belonging to a specific QR session. */
+    List<Order> findBySession(QrSession session);
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 }

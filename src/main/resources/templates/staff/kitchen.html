@@ -1,5 +1,9 @@
 <!DOCTYPE html>
+<<<<<<< HEAD
 <html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+=======
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="#{page.kitchen} + ' — Lumière'">Kitchen Display — Lumière</title>
@@ -34,14 +38,21 @@
                 <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
                 <span id="countdown" style="font-variant-numeric:tabular-nums;">10</span>s
             </button>
+<<<<<<< HEAD
             <!-- Lang / Theme controls in kitchen top bar -->
+=======
+            <!-- Theme control in kitchen top bar -->
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
             <div style="display:flex;gap:4px;align-items:center;">
                 <button onclick="toggleTheme()" data-theme-title th:title="#{widget.theme.toggle}"
                         style="display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;border:1px solid rgba(201,168,76,0.4);background:rgba(255,255,255,0.12);color:#fff;cursor:pointer;font-size:12px;">
                     <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
                 </button>
+<<<<<<< HEAD
                 <a href="?lang=en" style="padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.75);text-decoration:none;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);">EN</a>
                 <a href="?lang=tr" style="padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.75);text-decoration:none;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);">TR</a>
+=======
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
             </div>
             <a th:href="@{/admin/dashboard}" class="btn btn-outline btn-sm" style="color:rgba(255,255,255,0.9);border:1px solid rgba(255,255,255,0.3);">
                 <span class="material-symbols-outlined">arrow_back</span><span th:text="#{nav.admin}">Admin</span>

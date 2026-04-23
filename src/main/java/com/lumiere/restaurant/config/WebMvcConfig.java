@@ -1,5 +1,6 @@
 package com.lumiere.restaurant.config;
 
+<<<<<<< HEAD
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.LocaleResolver;
@@ -15,6 +16,15 @@ import java.util.Locale;
 /**
  * MVC configuration: static resource handlers, simple view controllers,
  * locale resolution (cookie-based) and locale-change interceptor (?lang=tr / ?lang=en).
+=======
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * MVC configuration: static resource handlers and simple view controllers.
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
  */
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
@@ -36,6 +46,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // Root redirect to login
         registry.addRedirectViewController("/", "/login");
     }
+<<<<<<< HEAD
 
     // ── i18n: Cookie-based locale resolver ──────────────────
 
@@ -67,4 +78,6 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
     }
+=======
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 }

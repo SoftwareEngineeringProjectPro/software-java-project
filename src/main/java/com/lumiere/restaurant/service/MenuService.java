@@ -66,7 +66,12 @@ public class MenuService extends AbstractCrudService<MenuItem> {
     }
 
     @Transactional
+<<<<<<< HEAD
     public MenuItem createItem(UUID categoryId, String name, String description,
+=======
+    public MenuItem createItem(UUID categoryId, String name,
+                               String description,
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
                                BigDecimal price, String imageUrl,
                                String ingredients, String allergens) {
         Category category = categoryDao.findById(categoryId)
@@ -79,6 +84,24 @@ public class MenuService extends AbstractCrudService<MenuItem> {
     }
 
     @Transactional
+<<<<<<< HEAD
+=======
+    public MenuItem updateItem(UUID itemId, String name,
+                               String description,
+                               BigDecimal price, String imageUrl,
+                               String ingredients, String allergens) {
+        MenuItem item = findByIdOrThrow(itemId);
+        item.setName(name);
+        item.setDescription(description);
+        item.setPrice(price);
+        item.setImageUrl(imageUrl != null && !imageUrl.isBlank() ? imageUrl.trim() : null);
+        item.setIngredients(ingredients != null && !ingredients.isBlank() ? ingredients.trim() : null);
+        item.setAllergens(allergens != null && !allergens.isBlank() ? allergens.trim() : null);
+        return menuItemDao.save(item);
+    }
+
+    @Transactional
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
     public MenuItem toggleAvailability(UUID itemId) {
         MenuItem item = findByIdOrThrow(itemId);
         item.setAvailable(!item.isAvailable());

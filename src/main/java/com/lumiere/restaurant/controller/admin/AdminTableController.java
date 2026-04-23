@@ -57,17 +57,38 @@ public class AdminTableController {
         if (tableOpt.isEmpty()) return "redirect:/admin/tables";
 
         RestaurantTable table = tableOpt.get();
+<<<<<<< HEAD
         List<Order> allOrders = orderDao.findByTable(table);
         List<Order> activeOrders = allOrders.stream()
+=======
+
+        // Fetch active QR session — all order lists are scoped to it so that
+        // orders from previous sessions never bleed through (active, bill, or history).
+        var sessions = qrSessionDao.findActiveByTable(table);
+        String activeToken = sessions.isEmpty() ? null : sessions.get(0).getSessionToken();
+
+        // Load only orders that belong to the current session (empty list if no session)
+        List<Order> sessionOrders = sessions.isEmpty()
+                ? Collections.emptyList()
+                : orderDao.findBySession(sessions.get(0));
+
+        List<Order> activeOrders = sessionOrders.stream()
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
                 .filter(o -> o.getStatus() != OrderStatus.CANCELLED
                           && o.getStatus() != OrderStatus.SERVED
                           && o.getStatus() != OrderStatus.PAID)
                 .collect(Collectors.toList());
+<<<<<<< HEAD
         List<Order> orderHistory = allOrders.stream()
+=======
+
+        List<Order> orderHistory = sessionOrders.stream()
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
                 .filter(o -> o.getStatus() == OrderStatus.PAID
                           || o.getStatus() == OrderStatus.CANCELLED)
                 .collect(Collectors.toList());
 
+<<<<<<< HEAD
         // active QR session token for link display
         var sessions = qrSessionDao.findActiveByTable(table);
         String activeToken = sessions.isEmpty() ? null : sessions.get(0).getSessionToken();
@@ -75,6 +96,10 @@ public class AdminTableController {
         // Bill panel: only SERVED (delivered but not yet paid) orders.
         // PAID orders are historical — they won't re-appear in the next session's bill.
         List<Order> billOrders = allOrders.stream()
+=======
+        // Bill panel: only SERVED (delivered but not yet paid) orders — current session only
+        List<Order> billOrders = sessionOrders.stream()
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
                 .filter(o -> o.getStatus() == OrderStatus.SERVED)
                 .collect(Collectors.toList());
 
@@ -153,6 +178,48 @@ public class AdminTableController {
         return "redirect:/admin/tables/" + id;
     }
 
+<<<<<<< HEAD
+=======
+    /**
+     * German-style partial payment — pays for specific quantities of specific order items.
+     * Reads all request params named {@code qty_{uuid}} to build the item-quantity map.
+     */
+    @PostMapping("/{id}/split-pay")
+    public String splitPay(@PathVariable UUID id,
+                           @RequestParam(defaultValue = "0") BigDecimal discountAmount,
+                           @RequestParam(defaultValue = "cash") String paymentMethod,
+                           @RequestParam Map<String, String> allParams,
+                           RedirectAttributes ra) {
+        Map<UUID, Integer> itemQtys = new HashMap<>();
+        for (Map.Entry<String, String> e : allParams.entrySet()) {
+            if (e.getKey().startsWith("qty_")) {
+                try {
+                    UUID itemId = UUID.fromString(e.getKey().substring(4));
+                    int qty = Integer.parseInt(e.getValue());
+                    if (qty > 0) itemQtys.put(itemId, qty);
+                } catch (Exception ignored) {}
+            }
+        }
+        if (itemQtys.isEmpty()) {
+            ra.addFlashAttribute("errorMsg", "Please enter a quantity greater than 0 for at least one item.");
+            return "redirect:/admin/tables/" + id;
+        }
+        try {
+            BigDecimal net = tableService.splitPay(id, itemQtys, discountAmount);
+            String methodLabel = switch (paymentMethod) {
+                case "card"  -> "Card";
+                case "other" -> "Other";
+                default      -> "Cash";
+            };
+            ra.addFlashAttribute("successMsg",
+                    "Payment processed (" + methodLabel + "). Amount: ₺" + net);
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMsg", "Payment error: " + e.getMessage());
+        }
+        return "redirect:/admin/tables/" + id;
+    }
+
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
     @PostMapping("/{id}/checkout")
     public String checkout(@PathVariable UUID id,
                            @RequestParam(defaultValue = "0") BigDecimal discountAmount,

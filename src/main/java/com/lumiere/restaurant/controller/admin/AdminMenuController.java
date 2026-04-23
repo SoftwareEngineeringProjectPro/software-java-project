@@ -87,6 +87,28 @@ public class AdminMenuController {
         return "redirect:/admin/menu";
     }
 
+<<<<<<< HEAD
+=======
+    @PostMapping("/items/{id}/update")
+    public String updateItem(@PathVariable UUID id,
+                             @RequestParam String name,
+                             @RequestParam(required = false) String description,
+                             @RequestParam BigDecimal price,
+                             @RequestParam(required = false) String imageUrl,
+                             @RequestParam(required = false) String ingredients,
+                             @RequestParam(required = false) String allergens,
+                             RedirectAttributes ra) {
+        try {
+            menuService.updateItem(id, name, description,
+                                   price, imageUrl, ingredients, allergens);
+            ra.addFlashAttribute("successMsg", "Item updated.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
+        }
+        return "redirect:/admin/menu";
+    }
+
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
     @PostMapping("/items/{id}/toggle")
     public String toggleItem(@PathVariable UUID id, RedirectAttributes ra) {
         menuService.toggleAvailability(id);

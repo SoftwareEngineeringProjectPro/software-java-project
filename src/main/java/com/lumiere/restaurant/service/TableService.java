@@ -3,6 +3,10 @@ package com.lumiere.restaurant.service;
 import com.lumiere.restaurant.domain.dao.OrderDao;
 import com.lumiere.restaurant.domain.dao.TableDao;
 import com.lumiere.restaurant.domain.entity.Order;
+<<<<<<< HEAD
+=======
+import com.lumiere.restaurant.domain.entity.OrderItem;
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.enums.OrderStatus;
 import com.lumiere.restaurant.domain.enums.TableStatus;
@@ -11,9 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+<<<<<<< HEAD
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+=======
+import java.util.*;
+import java.util.stream.Collectors;
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 
 /**
  * Business service for {@link RestaurantTable} management.
@@ -25,6 +34,11 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class TableService extends AbstractCrudService<RestaurantTable> {
 
+<<<<<<< HEAD
+=======
+    private static final BigDecimal VAT_RATE = new BigDecimal("0.10");
+
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
     private final TableDao tableDao;
     private final OrderDao orderDao;
 
@@ -186,6 +200,110 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     }
 
     /**
+<<<<<<< HEAD
+=======
+     * German-style partial payment: pays for specific quantities of specific order items.
+     *
+     * <p>For each (orderItemId, qtyToPay) entry:
+     * <ul>
+     *   <li>Paid quantities are moved into a new PAID order.</li>
+     *   <li>Remaining quantities stay on the original SERVED order.</li>
+     *   <li>Original orders with no items left are marked PAID.</li>
+     *   <li>Table resets to EMPTY when no SERVED orders remain.</li>
+     * </ul>
+     *
+     * @param tableId        the table UUID
+     * @param itemPayQtys    map of OrderItem UUID → quantity to pay now
+     * @param discountAmount discount to subtract from the gross paid amount (may be zero)
+     * @return net amount charged for this split payment
+     */
+    @Transactional
+    public BigDecimal splitPay(UUID tableId, Map<UUID, Integer> itemPayQtys, BigDecimal discountAmount) {
+        RestaurantTable table = findByIdOrThrow(tableId);
+
+        // Load all SERVED orders for this table (LEFT JOIN FETCH o.items included)
+        List<Order> servedOrders = orderDao.findByTable(table).stream()
+                .filter(o -> o.getStatus() == OrderStatus.SERVED)
+                .collect(Collectors.toList());
+
+        // Build lookup: orderItemId → OrderItem (items already in memory from FETCH JOIN)
+        Map<UUID, OrderItem> itemLookup = new HashMap<>();
+        for (Order o : servedOrders) {
+            for (OrderItem item : o.getItems()) {
+                itemLookup.put(item.getId(), item);
+            }
+        }
+
+        // New PAID order that will hold the quantities being paid now
+        Order paidOrder = new Order(table, null);
+        paidOrder.setStatus(OrderStatus.PAID);
+        BigDecimal paidSubtotal = BigDecimal.ZERO;
+        Set<Order> affectedOrders = new LinkedHashSet<>();
+
+        for (Map.Entry<UUID, Integer> entry : itemPayQtys.entrySet()) {
+            int qtyToPay = entry.getValue();
+            if (qtyToPay <= 0) continue;
+
+            OrderItem origItem = itemLookup.get(entry.getKey());
+            if (origItem == null) continue; // safety: item not in a SERVED order
+
+            qtyToPay = Math.min(qtyToPay, origItem.getQuantity());
+            paidSubtotal = paidSubtotal.add(
+                    origItem.getUnitPrice().multiply(BigDecimal.valueOf(qtyToPay)));
+
+            // Record paid quantity in the new PAID order
+            OrderItem paidItem = new OrderItem(paidOrder, origItem.getMenuItem(),
+                    qtyToPay, origItem.getUnitPrice());
+            paidOrder.addItem(paidItem);
+
+            // Reduce or remove the original item (orphanRemoval=true handles deletion)
+            if (qtyToPay >= origItem.getQuantity()) {
+                origItem.getOrder().getItems().remove(origItem);
+            } else {
+                origItem.setQuantity(origItem.getQuantity() - qtyToPay);
+            }
+            affectedOrders.add(origItem.getOrder());
+        }
+
+        if (paidOrder.getItems().isEmpty()) return BigDecimal.ZERO;
+
+        // Calculate net amount for this payment (subtotal + VAT − discount)
+        BigDecimal paidVat = paidSubtotal.multiply(VAT_RATE).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal gross = paidSubtotal.add(paidVat);
+        BigDecimal discount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
+        BigDecimal net = gross.subtract(discount).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+        paidOrder.setTotalAmount(net);
+        orderDao.save(paidOrder);
+
+        // Update each affected original order's status and recalculated total
+        for (Order affectedOrder : affectedOrders) {
+            if (affectedOrder.getItems().isEmpty()) {
+                affectedOrder.setStatus(OrderStatus.PAID);
+                affectedOrder.setTotalAmount(BigDecimal.ZERO);
+            } else {
+                BigDecimal remSub = affectedOrder.getItems().stream()
+                        .map(OrderItem::getSubtotal)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal remVat = remSub.multiply(VAT_RATE).setScale(2, RoundingMode.HALF_UP);
+                affectedOrder.setTotalAmount(remSub.add(remVat).setScale(2, RoundingMode.HALF_UP));
+            }
+            orderDao.save(affectedOrder);
+        }
+
+        // Reset table if no SERVED orders with items remain
+        boolean anyServedLeft = servedOrders.stream()
+                .anyMatch(o -> o.getStatus() == OrderStatus.SERVED && !o.getItems().isEmpty());
+        if (!anyServedLeft) {
+            table.setStatus(TableStatus.EMPTY);
+            table.setWaiterCalled(false);
+            tableDao.save(table);
+        }
+
+        return net;
+    }
+
+    /**
+>>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
      * Calculates the current gross bill for a table (sum of all non-cancelled order totals).
      */
     public BigDecimal calculateBillTotal(UUID tableId) {
