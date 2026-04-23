@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Giriş Yap — Lumière</title>
+    <title th:text="#{clogin.title} + ' — Lumière'">Sign In — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config={theme:{extend:{colors:{primary:'#715b3e'},fontFamily:{serif:['Playfair Display','serif']}}}}</script>
+    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
     <style>
         .material-symbols-outlined{font-family:'Material Symbols Outlined';font-style:normal;display:inline-block;vertical-align:middle;}
         body{background:#fbf9f4;font-family:'Inter',sans-serif;}
@@ -20,7 +22,7 @@
         <a th:href="@{/customer/account(token=${sessionToken})}" class="text-[#715b3e]">
             <span class="material-symbols-outlined">arrow_back</span>
         </a>
-        <h1 style="font-family:'Playfair Display',serif;color:#715b3e;font-size:1.1rem;font-weight:700;">Giriş Yap</h1>
+        <h1 style="font-family:'Playfair Display',serif;color:#715b3e;font-size:1.1rem;font-weight:700;" th:text="#{clogin.title}">Sign In</h1>
     </div>
 </header>
 
@@ -29,7 +31,7 @@
     <!-- Logo -->
     <div class="text-center mb-8">
         <h2 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:#2D2926;">LUMIÈRE</h2>
-        <p class="text-sm text-[#6b7280] mt-1">Sadakat puanları için hesabınıza giriş yapın</p>
+        <p class="text-sm text-[#6b7280] mt-1" th:text="#{clogin.subtitle}">Sign in to your account for loyalty points</p>
     </div>
 
     <!-- Error -->
@@ -44,13 +46,13 @@
         <input type="hidden" name="redirect" th:value="${redirect}"/>
 
         <div>
-            <label class="block text-xs font-semibold text-[#4d453c] uppercase tracking-wider mb-1.5">E-posta</label>
+            <label class="block text-xs font-semibold text-[#4d453c] uppercase tracking-wider mb-1.5" th:text="#{register.email}">Email</label>
             <input type="email" name="email" required autocomplete="email"
                    class="w-full bg-white border border-[#d1c4b9] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/40"
-                   placeholder="ornek@email.com"/>
+                   placeholder="example@email.com"/>
         </div>
         <div>
-            <label class="block text-xs font-semibold text-[#4d453c] uppercase tracking-wider mb-1.5">Şifre</label>
+            <label class="block text-xs font-semibold text-[#4d453c] uppercase tracking-wider mb-1.5" th:text="#{register.password}">Password</label>
             <input type="password" name="password" required autocomplete="current-password"
                    class="w-full bg-white border border-[#d1c4b9] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/40"
                    placeholder="••••••••"/>
@@ -59,7 +61,7 @@
         <button type="submit"
                 class="w-full py-3.5 rounded-xl text-white font-semibold text-sm bg-gold flex items-center justify-center gap-2 shadow-[0_10px_25px_rgba(160,120,48,0.3)]">
             <span class="material-symbols-outlined text-base">login</span>
-            Giriş Yap
+            <span th:text="#{clogin.title}">Sign In</span>
         </button>
     </form>
 
@@ -67,17 +69,27 @@
     <div class="mt-6 bg-[#fef9c3] rounded-2xl p-4 flex items-start gap-3">
         <span class="material-symbols-outlined text-[#854d0e]" style="font-size:20px;margin-top:2px;">stars</span>
         <div>
-            <p class="text-sm font-semibold text-[#854d0e]">Sadakat Puanı Kazan</p>
-            <p class="text-xs text-[#92400e] mt-0.5">Her siparişten puan kazan. 100 puan = 10 TL indirim.</p>
+            <p class="text-sm font-semibold text-[#854d0e]" th:text="#{clogin.loyalty.title}">Earn Loyalty Points</p>
+            <p class="text-xs text-[#92400e] mt-0.5" th:text="#{clogin.loyalty.info}">Earn points with every order. 100 points = 10 TL discount.</p>
         </div>
     </div>
 
     <!-- Register link -->
     <p class="text-center text-sm text-[#6b7280] mt-6">
-        Hesabınız yok mu?
+        <span th:text="#{clogin.no.account}">Don't have an account?</span>
         <a th:href="@{/customer/auth/register(token=${sessionToken})}"
-           class="text-[#715b3e] font-semibold" style="text-decoration:none;">Kayıt Ol</a>
+           class="text-[#715b3e] font-semibold" style="text-decoration:none;" th:text="#{account.register}">Register</a>
     </p>
 </main>
+
+<!-- Floating lang/theme controls -->
+<div class="lm-float-controls">
+    <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
+        <span class="material-symbols-outlined" data-theme-icon style="font-size:16px;">dark_mode</span>
+    </button>
+    <a th:href="'?lang=en&token=' + ${sessionToken}" class="lm-float-btn" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+    <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-float-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
+</div>
+
 </body>
 </html>

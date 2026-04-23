@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Leave a Review — Lumière</title>
+    <title th:text="#{review.page.title} + ' — Lumière'">Leave a Review — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&family=Noto+Serif:wght@700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -73,9 +74,8 @@
          class="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl"
          style="background:#d1fae5;border:1px solid #6ee7b7;">
         <span class="material-symbols-outlined text-green-700" style="font-size:20px;">stars</span>
-        <p class="text-sm font-semibold text-green-800">
-            <span th:text="${pointsEarned}">0</span> puan kazandın! Puanlarını sepette indirime çevirebilirsin.
-        </p>
+        <p class="text-sm font-semibold text-green-800"
+           th:text="#{review.points.earned(${pointsEarned})}">0 points earned!</p>
     </div>
 
     <!-- ===== SUCCESS STATE ===== -->
@@ -83,12 +83,11 @@
         <div class="w-24 h-24 rounded-full premium-gradient inner-glow flex items-center justify-center mb-6 shadow-[0_20px_40px_rgba(160,120,48,0.3)]">
             <span class="material-symbols-outlined text-5xl text-white star-filled">check_circle</span>
         </div>
-        <h2 class="font-serif text-3xl text-[#715b3e] mb-3">Thank You!</h2>
-        <p class="text-on-surface-variant text-sm mb-10 max-w-xs">Your review has been submitted. We truly appreciate your feedback.</p>
+        <h2 class="font-serif text-3xl text-[#715b3e] mb-3" th:text="#{review.thank.you}">Thank You!</h2>
+        <p class="text-on-surface-variant text-sm mb-10 max-w-xs" th:text="#{review.submitted.msg}">Your review has been submitted. We truly appreciate your feedback.</p>
         <a th:href="@{/customer/menu(token=${sessionToken})}"
-           class="premium-gradient inner-glow text-white px-10 py-4 rounded-xl font-semibold no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform">
-            Back to Menu
-        </a>
+           class="premium-gradient inner-glow text-white px-10 py-4 rounded-xl font-semibold no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform"
+           th:text="#{customer.back.menu}">Back to Menu</a>
     </div>
 
     <!-- ===== CONTENT (not submitted) ===== -->
@@ -97,7 +96,7 @@
         <!-- Hero Branding -->
         <section class="text-center mb-10">
             <h2 class="font-serif text-[#8B7355] text-lg tracking-[0.2em] uppercase mb-3">Lumière</h2>
-            <p class="font-headline text-3xl text-on-surface leading-tight">Rate Your Experience</p>
+            <p class="font-headline text-3xl text-on-surface leading-tight" th:text="#{review.page.title}">Rate Your Experience</p>
         </section>
 
         <!-- NO ORDER STATE -->
@@ -105,12 +104,11 @@
             <div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center mb-5">
                 <span class="material-symbols-outlined text-3xl text-on-surface-variant">receipt_long</span>
             </div>
-            <h3 class="font-serif text-xl text-[#715b3e] mb-2">No completed order found</h3>
-            <p class="text-on-surface-variant text-sm mb-8 max-w-xs">Please place and complete an order before leaving a review.</p>
+            <h3 class="font-serif text-xl text-[#715b3e] mb-2" th:text="#{review.no.order.title}">No completed order found</h3>
+            <p class="text-on-surface-variant text-sm mb-8 max-w-xs" th:text="#{review.no.order.msg}">Please place and complete an order before leaving a review.</p>
             <a th:href="@{/customer/menu(token=${sessionToken})}"
-               class="premium-gradient text-white px-8 py-3 rounded-xl font-semibold text-sm no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform">
-                Browse Menu
-            </a>
+               class="premium-gradient text-white px-8 py-3 rounded-xl font-semibold text-sm no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform"
+               th:text="#{customer.browse.menu}">Browse Menu</a>
         </div>
 
         <!-- REVIEW FORM -->
@@ -130,7 +128,7 @@
 
             <!-- Tags -->
             <section class="mb-10">
-                <p class="text-center text-secondary text-sm font-medium tracking-widest uppercase mb-6">What did you enjoy?</p>
+                <p class="text-center text-secondary text-sm font-medium tracking-widest uppercase mb-6" th:text="#{review.what.enjoy}">What did you enjoy?</p>
                 <div class="flex flex-wrap justify-center gap-3">
                     <button type="button" class="tag-btn px-6 py-2.5 rounded-full border border-[#d1c4b9]/30 bg-surface-container-lowest text-primary text-sm font-medium transition-all hover:bg-surface-container" data-tag="Taste">Taste</button>
                     <button type="button" class="tag-btn px-6 py-2.5 rounded-full border border-[#d1c4b9]/30 bg-surface-container-lowest text-primary text-sm font-medium transition-all hover:bg-surface-container" data-tag="Service">Service</button>
@@ -146,6 +144,7 @@
                 <div class="relative group">
                     <textarea name="reviewText" rows="6"
                               class="w-full p-6 rounded-xl bg-surface-container-lowest border-none shadow-[0_10px_30px_rgba(45,41,38,0.05)] focus:ring-1 focus:ring-primary/20 text-on-surface-variant placeholder:text-[#7f756b] placeholder:opacity-50 resize-none transition-all duration-300 outline-none"
+                              th:placeholder="#{review.textarea.placeholder}"
                               placeholder="Tell us about your experience at Lumière..."></textarea>
                     <div class="absolute inset-0 rounded-xl pointer-events-none border border-black/[0.03]"></div>
                 </div>
@@ -165,8 +164,8 @@
         <!-- Section Header -->
         <div class="flex items-center justify-between mb-6">
             <div>
-                <p class="text-[10px] tracking-[0.2em] uppercase text-on-surface-variant font-medium mb-1">Misafir Yorumları</p>
-                <h3 class="font-serif text-2xl text-[#2D2926]">Ne Dediler?</h3>
+                <p class="text-[10px] tracking-[0.2em] uppercase text-on-surface-variant font-medium mb-1" th:text="#{review.public.label}">Guest Reviews</p>
+                <h3 class="font-serif text-2xl text-[#2D2926]" th:text="#{review.public.title}">What Did They Say?</h3>
             </div>
             <!-- Average Rating Badge -->
             <div th:if="${averageRating != null}"
@@ -180,7 +179,7 @@
                     <span class="material-symbols-outlined text-white star-filled" style="font-size:12px;">star</span>
                     <span class="material-symbols-outlined text-white star-filled" style="font-size:12px;">star</span>
                 </div>
-                <p class="text-[10px] text-white/80 mt-0.5">Ortalama</p>
+                <p class="text-[10px] text-white/80 mt-0.5" th:text="#{review.public.avg}">Average</p>
             </div>
         </div>
 
@@ -220,7 +219,7 @@
                     <div class="flex items-start gap-2">
                         <span class="material-symbols-outlined text-[#715b3e] flex-shrink-0" style="font-size:16px;margin-top:1px;">storefront</span>
                         <div>
-                            <p class="text-[10px] font-semibold text-[#715b3e] uppercase tracking-wide mb-1">Lumière Yanıtı</p>
+                            <p class="text-[10px] font-semibold text-[#715b3e] uppercase tracking-wide mb-1">Lumière</p>
                             <p class="text-xs text-[#4d453c] leading-relaxed" th:text="${rev.adminResponse}">Teşekkür ederiz!</p>
                         </div>
                     </div>
@@ -235,28 +234,36 @@
 <div th:unless="${submitted or noOrder}"
      class="fixed bottom-24 left-0 w-full px-6 flex justify-center z-50">
     <button type="submit" form="reviewForm"
-            class="w-full max-w-md premium-gradient inner-glow text-white font-semibold py-5 px-8 rounded-xl shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-all duration-300 text-base border-none cursor-pointer">
-        Submit Review
+            class="w-full max-w-md premium-gradient inner-glow text-white font-semibold py-5 px-8 rounded-xl shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-all duration-300 text-base border-none cursor-pointer"
+            th:text="#{review.submit}">Submit Review</button>
+</div>
+
+<!-- Floating lang/theme controls -->
+<div class="lm-float-controls" style="bottom:100px;">
+    <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
+        <span class="material-symbols-outlined" data-theme-icon style="font-size:16px;">dark_mode</span>
     </button>
+    <a th:href="'?lang=en&token=' + ${sessionToken}" class="lm-float-btn" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+    <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-float-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
 </div>
 
 <!-- Bottom Nav -->
 <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center pt-3 pb-6 px-4 bg-[#e4e2dd]/90 backdrop-blur-2xl rounded-t-[24px] z-50 shadow-[0_-20px_40px_rgba(45,41,38,0.05)]">
     <a th:href="@{/customer/menu(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity" style="text-decoration:none;">
         <span class="material-symbols-outlined">menu_book</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;">Menu</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;" th:text="#{customer.menu.nav}">Menu</span>
     </a>
     <a th:href="@{/customer/cart(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity" style="text-decoration:none;">
         <span class="material-symbols-outlined">shopping_bag</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;">Cart</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;" th:text="#{customer.cart.nav}">Cart</span>
     </a>
     <a th:href="@{/customer/review(token=${sessionToken})}" class="flex flex-col items-center text-[#715b3e]" style="text-decoration:none;">
         <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">star</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;font-weight:600;">Review</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;font-weight:600;" th:text="#{customer.review.nav}">Review</span>
     </a>
     <a th:href="@{/customer/account(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity" style="text-decoration:none;">
         <span class="material-symbols-outlined">person</span>
-        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;">Account</span>
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-top:2px;" th:text="#{customer.account.nav}">Account</span>
     </a>
 </nav>
 
@@ -313,7 +320,7 @@
         form.addEventListener('submit', (e) => {
             if (currentRating === 0) {
                 e.preventDefault();
-                alert('Please select a star rating before submitting.');
+                alert('[[#{review.submit}]]');
             }
         });
     }

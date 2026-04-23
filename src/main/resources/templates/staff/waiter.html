@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Waiter Panel — Lumière</title>
+    <title th:text="#{page.waiter} + ' — Lumière'">Waiter Panel — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,28 +14,37 @@
 <body>
 <div class="layout-admin">
     <aside class="sidebar">
-        <div class="sidebar-logo"><h1>Lumière</h1><p>Restaurant Management</p></div>
+        <div class="sidebar-logo"><h1>Lumière</h1><p th:text="#{app.tagline}">Restaurant Management</p></div>
         <nav class="sidebar-nav">
-            <a th:href="@{/admin/dashboard}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
-            <a th:href="@{/admin/tables}"><span class="material-symbols-outlined">table_restaurant</span>Tables</a>
-            <a th:href="@{/admin/menu}"><span class="material-symbols-outlined">menu_book</span>Menu</a>
-            <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span>Orders</a>
-            <a th:href="@{/admin/reviews}"><span class="material-symbols-outlined">star</span>Reviews</a>
-            <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span>Kitchen</a>
-            <a th:href="@{/staff/waiter}" class="active"><span class="material-symbols-outlined">restaurant_menu</span>Waiter Panel</a>
+            <a th:href="@{/admin/dashboard}"><span class="material-symbols-outlined">dashboard</span><span th:text="#{nav.dashboard}">Dashboard</span></a>
+            <a th:href="@{/admin/tables}"><span class="material-symbols-outlined">table_restaurant</span><span th:text="#{nav.tables}">Tables</span></a>
+            <a th:href="@{/admin/menu}"><span class="material-symbols-outlined">menu_book</span><span th:text="#{nav.menu}">Menu</span></a>
+            <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span><span th:text="#{nav.orders}">Orders</span></a>
+            <a th:href="@{/admin/reviews}"><span class="material-symbols-outlined">star</span><span th:text="#{nav.reviews}">Reviews</span></a>
+            <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span><span th:text="#{nav.kitchen}">Kitchen</span></a>
+            <a th:href="@{/staff/waiter}" class="active"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
         </nav>
         <div class="sidebar-footer">
             <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
-                <span class="material-symbols-outlined">logout</span>Sign Out
+                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
             </a>
+            <div class="lm-controls">
+                <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
+                    <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
+                </button>
+                <div class="lm-lang">
+                    <a href="?lang=en" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+                    <a href="?lang=tr" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
+                </div>
+            </div>
         </div>
     </aside>
 
     <main class="main-content">
         <div class="topbar">
             <div>
-                <h2>Waiter Panel</h2>
-                <p class="text-sm text-gray-500">Table service overview</p>
+                <h2 th:text="#{page.waiter}">Waiter Panel</h2>
+                <p class="text-sm text-gray-500" th:text="#{waiter.overview}">Table service overview</p>
             </div>
             <div class="topbar-actions flex items-center gap-2">
                 <button id="refreshBtn" onclick="manualRefresh()"
@@ -43,7 +53,7 @@
                     <span id="countdown" class="text-xs font-semibold tabular-nums" style="color:#715b3e;">10</span>
                 </button>
                 <a th:href="@{/staff/kitchen}" class="btn btn-outline">
-                    <span class="material-symbols-outlined">cooking</span>Kitchen View
+                    <span class="material-symbols-outlined">cooking</span><span th:text="#{waiter.kitchen.view}">Kitchen View</span>
                 </a>
             </div>
         </div>
@@ -51,7 +61,7 @@
         <!-- Ready orders alert -->
         <div th:if="${!#lists.isEmpty(readyOrders)}" class="alert alert-success mb-6">
             <span class="material-symbols-outlined">notifications_active</span>
-            <strong th:text="${readyOrders.size()} + ' order(s) ready to serve!'">Orders ready!</strong>
+            <strong th:text="${readyOrders.size()} + ' ' + #{waiter.ready.alert}">Orders ready!</strong>
         </div>
 
         <!-- Ready orders quick panel -->
@@ -59,13 +69,13 @@
             <div class="card-header" style="background:#f0fdf4;">
                 <h3 style="color:#15803d;">
                     <span class="material-symbols-outlined">restaurant</span>
-                    Ready to Serve
+                    <span th:text="#{waiter.ready.serve}">Ready to Serve</span>
                 </h3>
             </div>
             <div class="card-body p-0">
                 <table class="data-table">
                     <thead>
-                        <tr><th>Table</th><th>Items</th><th>Total</th><th>Action</th></tr>
+                        <tr><th th:text="#{order.col.table}">Table</th><th th:text="#{order.col.items}">Items</th><th th:text="#{order.col.total}">Total</th><th th:text="#{order.col.actions}">Action</th></tr>
                     </thead>
                     <tbody>
                         <tr th:each="order : ${readyOrders}">
@@ -79,7 +89,7 @@
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                     <input type="hidden" name="status" value="SERVED"/>
                                     <button type="submit" class="btn btn-gold btn-sm">
-                                        <span class="material-symbols-outlined">done_all</span>Mark Served
+                                        <span class="material-symbols-outlined">done_all</span><span th:text="#{waiter.mark.served}">Mark Served</span>
                                     </button>
                                 </form>
                             </td>
@@ -91,7 +101,7 @@
 
         <!-- All Tables Grid -->
         <div class="card">
-            <div class="card-header"><h3>All Tables</h3></div>
+            <div class="card-header"><h3 th:text="#{waiter.all.tables}">All Tables</h3></div>
             <div class="card-body">
                 <div class="table-grid">
                     <div th:each="table : ${tables}" class="table-card"
@@ -108,7 +118,7 @@
                                   th:action="@{/admin/tables/{id}/reset(id=${table.id})}" method="post">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                 <button type="submit" class="btn btn-outline btn-sm w-100">
-                                    <span class="material-symbols-outlined">check</span>Clear Table
+                                    <span class="material-symbols-outlined">check</span><span th:text="#{waiter.clear.table}">Clear Table</span>
                                 </button>
                             </form>
                         </div>
@@ -120,8 +130,8 @@
         <!-- Active orders list -->
         <div class="card mt-6">
             <div class="card-header">
-                <h3>Active Orders</h3>
-                <span class="badge badge-preparing" th:text="${activeOrders.size()} + ' active'">0 active</span>
+                <h3 th:text="#{waiter.active.orders}">Active Orders</h3>
+                <span class="badge badge-preparing" th:text="${activeOrders.size()} + ' ' + #{status.pending}">0 active</span>
             </div>
             <table class="data-table">
                 <thead>
@@ -141,7 +151,7 @@
                             th:text="${order.createdAtLocal != null ? #temporals.format(order.createdAtLocal, 'HH:mm') : '--:--'}">--:--</td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(activeOrders)}">
-                        <td colspan="5" class="text-center py-8 text-gray-400">No active orders.</td>
+                        <td colspan="5" class="text-center py-8 text-gray-400" th:text="#{waiter.no.orders}">No active orders.</td>
                     </tr>
                 </tbody>
             </table>

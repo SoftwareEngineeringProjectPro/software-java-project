@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>My Cart — Lumière</title>
+    <title th:text="#{cart.title} + ' — Lumière'">My Cart — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -50,7 +51,7 @@
             <span class="material-symbols-outlined">arrow_back</span>
         </a>
         <div class="text-center">
-            <h1 class="font-serif font-bold text-xl tracking-tight text-[#715b3e]">My Cart</h1>
+            <h1 class="font-serif font-bold text-xl tracking-tight text-[#715b3e]" th:text="#{cart.title}">My Cart</h1>
             <p class="text-xs text-on-surface-variant mt-0.5" th:text="${tableName}">Masa</p>
         </div>
         <div class="w-6"></div>
@@ -64,8 +65,8 @@
         <div class="w-20 h-20 rounded-full bg-surface-container-low flex items-center justify-center mb-6">
             <span class="material-symbols-outlined text-4xl text-[#C9A84C]">shopping_bag</span>
         </div>
-        <h2 class="font-serif text-2xl text-[#715b3e] mb-2">Your cart is empty</h2>
-        <p class="text-on-surface-variant text-sm mb-8">Add items from the menu to get started.</p>
+        <h2 class="font-serif text-2xl text-[#715b3e] mb-2" th:text="#{cart.empty.title}">Your cart is empty</h2>
+        <p class="text-on-surface-variant text-sm mb-8" th:text="#{cart.empty.msg}">Add items from the menu to get started.</p>
         <a th:href="@{/customer/menu(token=${sessionToken})}"
            class="bg-gold-gradient text-white px-8 py-3 rounded-xl font-semibold text-sm no-underline shadow-[0_10px_25px_rgba(160,120,48,0.3)] active:scale-95 transition-transform">
             Browse Menu
@@ -78,7 +79,7 @@
         <!-- Section label -->
         <div class="space-y-1 mb-6 pt-2">
             <p class="text-[10px] tracking-[0.2em] uppercase text-on-surface-variant font-medium">Your Selections</p>
-            <h2 class="text-3xl font-bold text-[#2D2926] font-serif">Current Order</h2>
+            <h2 class="text-3xl font-bold text-[#2D2926] font-serif" th:text="#{cart.current.order}">Current Order</h2>
         </div>
 
         <!-- Items List -->
@@ -130,11 +131,11 @@
         <div class="space-y-3 mb-8">
             <h4 class="text-sm font-semibold text-[#2D2926] flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm">notes</span>
-                Order Note
+                <span th:text="#{cart.order.note}">Order Note</span>
             </h4>
             <textarea id="orderNotes"
                       class="w-full bg-surface-container-lowest border-none rounded-xl p-4 text-sm focus:ring-1 focus:ring-[#A07830] shadow-[0_4px_20px_rgba(45,41,38,0.02)] min-h-[100px] placeholder:text-on-surface-variant placeholder:opacity-50 text-on-surface resize-none outline-none"
-                      placeholder="Any special requests for the kitchen?"></textarea>
+                      th:placeholder="#{cart.note.placeholder}">Any special requests for the kitchen?</textarea>
         </div>
 
         <!-- Loyalty Points Redemption -->
@@ -180,27 +181,27 @@
         <!-- Order Summary -->
         <div class="bg-surface-container-low rounded-2xl p-6 space-y-4 mb-8">
             <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant font-medium text-sm">Ara Toplam</span>
+                <span class="text-on-surface-variant font-medium text-sm" th:text="#{cart.subtotal}">Subtotal</span>
                 <span class="text-[#2D2926] font-medium"
                       th:text="'₺' + ${#numbers.formatDecimal(cart.subtotal,1,2)}">₺0.00</span>
             </div>
             <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant font-medium text-sm">KDV (%10)</span>
+                <span class="text-on-surface-variant font-medium text-sm" th:text="#{cart.vat}">VAT (10%)</span>
                 <span class="text-[#2D2926] font-medium"
                       th:text="'₺' + ${#numbers.formatDecimal(cart.vatAmount,1,2)}">₺0.00</span>
             </div>
             <div th:if="${customerPoints != null and customerPoints > 0}"
                  id="discountRow" class="flex justify-between items-center hidden">
-                <span class="text-green-700 font-medium text-sm">Puan İndirimi</span>
+                <span class="text-green-700 font-medium text-sm" th:text="#{cart.discount}">Points Discount</span>
                 <span class="text-green-700 font-medium"
                       th:text="'−₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">−₺0.00</span>
             </div>
             <div class="pt-4 border-t border-[#d1c4b9]/20 flex justify-between items-end">
-                <span class="font-serif text-xl font-bold text-[#2D2926]">Toplam</span>
+                <span class="font-serif text-xl font-bold text-[#2D2926]" th:text="#{cart.total}">Total</span>
                 <div class="text-right">
                     <p class="font-serif text-3xl font-bold text-[#715b3e]"
                        th:text="'₺' + ${#numbers.formatDecimal(cart.total,1,2)}">₺0.00</p>
-                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mt-1">Tahmini Tutar</p>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mt-1" th:text="#{cart.est.amount}">Estimated Amount</p>
                 </div>
             </div>
         </div>
@@ -210,10 +211,9 @@
              style="background:#f0fdf4;border:1px solid #bbf7d0;">
             <span class="material-symbols-outlined flex-shrink-0" style="color:#16a34a;font-size:20px;margin-top:1px;">point_of_sale</span>
             <div>
-                <p class="text-sm font-semibold" style="color:#15803d;">Ödeme Kasada Yapılır</p>
-                <p class="text-xs mt-0.5" style="color:#166534;">
-                    Siparişinizi verdikten sonra garsonunuz sizi bilgilendirecektir.
-                    Ödemenizi masanıza gelecek garsonunuza veya kasada nakit ya da kartla yapabilirsiniz.
+                <p class="text-sm font-semibold" style="color:#15803d;" th:text="#{cart.payment.title}">Payment at Cashier</p>
+                <p class="text-xs mt-0.5" style="color:#166534;" th:text="#{cart.payment.info}">
+                    After placing your order, your waiter will inform you.
                 </p>
             </div>
         </div>
@@ -226,7 +226,8 @@
 
         <!-- Add More Items Link -->
         <a th:href="@{/customer/menu(token=${sessionToken})}"
-           class="block text-center text-[#715b3e] text-sm font-medium mb-6 no-underline hover:underline">
+           class="block text-center text-[#715b3e] text-sm font-medium mb-6 no-underline hover:underline"
+           th:text="#{cart.add.more}">
             + Add More Items
         </a>
 
@@ -280,21 +281,30 @@
      class="fixed bottom-0 left-0 w-full flex justify-around items-center pt-3 pb-6 px-4 bg-[#e4e2dd]/90 backdrop-blur-2xl rounded-t-[24px] z-50 shadow-[0_-20px_40px_rgba(45,41,38,0.05)]">
     <a th:href="@{/customer/menu(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
         <span class="material-symbols-outlined">menu_book</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1">Menu</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.menu.nav}">Menu</span>
     </a>
     <a th:href="@{/customer/cart(token=${sessionToken})}" class="flex flex-col items-center text-[#715b3e] no-underline">
         <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">shopping_bag</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1 font-semibold">Cart</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1 font-semibold" th:text="#{customer.cart.nav}">Cart</span>
     </a>
     <a th:href="@{/customer/review(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
         <span class="material-symbols-outlined">star</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1">Review</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.review.nav}">Review</span>
     </a>
     <a th:href="@{/customer/account(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
         <span class="material-symbols-outlined">person</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1">Account</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.account.nav}">Account</span>
     </a>
 </nav>
+
+<!-- Floating lang/theme controls -->
+<div class="lm-float-controls">
+    <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
+        <span class="material-symbols-outlined" data-theme-icon style="font-size:16px;">dark_mode</span>
+    </button>
+    <a th:href="'?lang=en&token=' + ${sessionToken}" class="lm-float-btn">EN</a>
+    <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-float-btn">TR</a>
+</div>
 
 </body>
 </html>

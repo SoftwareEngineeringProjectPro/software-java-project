@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Dashboard — Lumière</title>
+    <title th:text="#{page.dashboard} + ' — Lumière'">Dashboard — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
@@ -21,29 +22,36 @@
     <aside class="sidebar">
         <div class="sidebar-logo">
             <h1>Lumière</h1>
-            <p>Restaurant Management</p>
+            <p th:text="#{app.tagline}">Restaurant Management</p>
         </div>
         <nav class="sidebar-nav">
             <a th:href="@{/admin/dashboard}" class="active">
-                <span class="material-symbols-outlined">dashboard</span>Dashboard
+                <span class="material-symbols-outlined">dashboard</span>
+                <span th:text="#{nav.dashboard}">Dashboard</span>
             </a>
             <a th:href="@{/admin/tables}">
-                <span class="material-symbols-outlined">table_restaurant</span>Tables
+                <span class="material-symbols-outlined">table_restaurant</span>
+                <span th:text="#{nav.tables}">Tables</span>
             </a>
             <a th:href="@{/admin/menu}">
-                <span class="material-symbols-outlined">menu_book</span>Menu
+                <span class="material-symbols-outlined">menu_book</span>
+                <span th:text="#{nav.menu}">Menu</span>
             </a>
             <a th:href="@{/admin/orders}">
-                <span class="material-symbols-outlined">receipt_long</span>Orders
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span th:text="#{nav.orders}">Orders</span>
             </a>
             <a th:href="@{/admin/reviews}">
-                <span class="material-symbols-outlined">star</span>Reviews
+                <span class="material-symbols-outlined">star</span>
+                <span th:text="#{nav.reviews}">Reviews</span>
             </a>
             <a th:href="@{/staff/kitchen}">
-                <span class="material-symbols-outlined">cooking</span>Kitchen
+                <span class="material-symbols-outlined">cooking</span>
+                <span th:text="#{nav.kitchen}">Kitchen</span>
             </a>
             <a th:href="@{/staff/waiter}">
-                <span class="material-symbols-outlined">restaurant_menu</span>Waiter Panel
+                <span class="material-symbols-outlined">restaurant_menu</span>
+                <span th:text="#{nav.waiter}">Waiter Panel</span>
             </a>
         </nav>
         <div class="sidebar-footer">
@@ -51,13 +59,24 @@
                 <span class="material-symbols-outlined" style="color:#C9A84C;">account_circle</span>
                 <div>
                     <div class="text-sm font-medium text-white" sec:authentication="name">Admin</div>
-                    <div class="text-xs" style="color:rgba(255,255,255,0.5);">Administrator</div>
+                    <div class="text-xs" style="color:rgba(255,255,255,0.5);" th:text="#{nav.admin}">Administrator</div>
                 </div>
             </div>
             <a th:href="@{/logout}" class="btn w-100 justify-center"
                style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
-                <span class="material-symbols-outlined">logout</span>Sign Out
+                <span class="material-symbols-outlined">logout</span>
+                <span th:text="#{nav.signout}">Sign Out</span>
             </a>
+            <!-- Lang / Theme controls -->
+            <div class="lm-controls">
+                <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
+                    <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
+                </button>
+                <div class="lm-lang">
+                    <a href="?lang=en" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+                    <a href="?lang=tr" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
+                </div>
+            </div>
         </div>
     </aside>
 
@@ -67,15 +86,17 @@
         <!-- Top bar -->
         <div class="topbar">
             <div>
-                <h2>Dashboard</h2>
-                <p class="text-sm" style="color:#6b7280;" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, MMMM d yyyy')}">Today</p>
+                <h2 th:text="#{page.dashboard}">Dashboard</h2>
+                <p class="text-sm" style="color:var(--text-secondary);" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, MMMM d yyyy')}">Today</p>
             </div>
             <div class="topbar-actions">
                 <a th:href="@{/admin/orders}" class="btn btn-outline">
-                    <span class="material-symbols-outlined">receipt_long</span>View Orders
+                    <span class="material-symbols-outlined">receipt_long</span>
+                    <span th:text="#{dash.view.orders}">View Orders</span>
                 </a>
                 <a th:href="@{/admin/tables}" class="btn btn-gold">
-                    <span class="material-symbols-outlined">table_restaurant</span>Manage Tables
+                    <span class="material-symbols-outlined">table_restaurant</span>
+                    <span th:text="#{dash.manage.tables}">Manage Tables</span>
                 </a>
             </div>
         </div>
@@ -92,37 +113,37 @@
                 <div class="stat-card-icon">
                     <span class="material-symbols-outlined">payments</span>
                 </div>
-                <div class="stat-card-value" th:text="'$' + ${#numbers.formatDecimal(stats.todayRevenue, 1, 2)}">$0.00</div>
-                <div class="stat-card-label">Today's Revenue</div>
+                <div class="stat-card-value" th:text="'₺' + ${#numbers.formatDecimal(stats.todayRevenue, 1, 2)}">₺0.00</div>
+                <div class="stat-card-label" th:text="#{dash.today.revenue}">Today's Revenue</div>
             </div>
             <div class="stat-card">
                 <div class="stat-card-icon">
                     <span class="material-symbols-outlined">table_restaurant</span>
                 </div>
                 <div class="stat-card-value" th:text="${stats.activeTables}">0</div>
-                <div class="stat-card-label">Active Tables</div>
+                <div class="stat-card-label" th:text="#{dash.active.tables}">Active Tables</div>
             </div>
             <div class="stat-card">
                 <div class="stat-card-icon">
                     <span class="material-symbols-outlined">pending_actions</span>
                 </div>
                 <div class="stat-card-value" th:text="${stats.pendingOrders}">0</div>
-                <div class="stat-card-label">Pending Orders</div>
+                <div class="stat-card-label" th:text="#{dash.pending.orders}">Pending Orders</div>
             </div>
             <div class="stat-card">
                 <div class="stat-card-icon">
                     <span class="material-symbols-outlined">star</span>
                 </div>
                 <div class="stat-card-value" th:text="${#numbers.formatDecimal(stats.averageRating, 1, 1)}">0.0</div>
-                <div class="stat-card-label">Average Rating</div>
+                <div class="stat-card-label" th:text="#{dash.avg.rating}">Average Rating</div>
             </div>
         </div>
 
         <!-- Weekly Revenue Chart -->
         <div class="card mb-6">
             <div class="card-header">
-                <h3>Weekly Revenue</h3>
-                <span class="badge badge-ready">Last 7 days</span>
+                <h3 th:text="#{dash.weekly.revenue}">Weekly Revenue</h3>
+                <span class="badge badge-ready" th:text="#{dash.last7days}">Last 7 days</span>
             </div>
             <div class="card-body">
                 <canvas id="weeklyChart" height="80"></canvas>
@@ -135,22 +156,22 @@
             <!-- Active Orders -->
             <div class="card">
                 <div class="card-header">
-                    <h3>Active Orders</h3>
-                    <a th:href="@{/admin/orders}" class="btn btn-outline btn-sm">View All</a>
+                    <h3 th:text="#{dash.active.orders}">Active Orders</h3>
+                    <a th:href="@{/admin/orders}" class="btn btn-outline btn-sm" th:text="#{common.view.all}">View All</a>
                 </div>
                 <div class="card-body" style="padding:0;">
                     <div th:if="${#lists.isEmpty(activeOrders)}"
                          class="text-center py-8 text-muted">
                         <span class="material-symbols-outlined text-4xl block mb-2">receipt_long</span>
-                        No active orders
+                        <span th:text="#{dash.no.active.orders}">No active orders</span>
                     </div>
                     <table th:unless="${#lists.isEmpty(activeOrders)}" class="data-table">
                         <thead>
                             <tr>
-                                <th>Table</th>
-                                <th>Status</th>
-                                <th>Total</th>
-                                <th>Time</th>
+                                <th th:text="#{order.col.table}">Table</th>
+                                <th th:text="#{order.col.status}">Status</th>
+                                <th th:text="#{order.col.total}">Total</th>
+                                <th th:text="#{order.col.time}">Time</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -161,7 +182,7 @@
                                           th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
                                           th:text="${order.status.displayName}">Pending</span>
                                 </td>
-                                <td th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
+                                <td th:text="'₺' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₺0.00</td>
                                 <td class="text-muted text-sm"
                                     th:text="${order.createdAtLocal != null ? #temporals.format(order.createdAtLocal, 'HH:mm') : '--:--'}">00:00</td>
                             </tr>
@@ -173,25 +194,25 @@
             <!-- Quick Actions -->
             <div class="card">
                 <div class="card-header">
-                    <h3>Quick Actions</h3>
+                    <h3 th:text="#{dash.quick.actions}">Quick Actions</h3>
                 </div>
                 <div class="card-body">
                     <div class="flex flex-col gap-3">
                         <a th:href="@{/admin/tables}" class="btn btn-outline w-100 justify-start gap-3">
                             <span class="material-symbols-outlined">qr_code</span>
-                            Generate Table QR Codes
+                            <span th:text="#{dash.qr.codes}">Generate Table QR Codes</span>
                         </a>
                         <a th:href="@{/admin/menu}" class="btn btn-outline w-100 justify-start gap-3">
                             <span class="material-symbols-outlined">add_circle</span>
-                            Add Menu Item
+                            <span th:text="#{dash.add.item}">Add Menu Item</span>
                         </a>
                         <a th:href="@{/staff/kitchen}" class="btn btn-outline w-100 justify-start gap-3">
                             <span class="material-symbols-outlined">cooking</span>
-                            Open Kitchen Display
+                            <span th:text="#{dash.kitchen.display}">Open Kitchen Display</span>
                         </a>
                         <a th:href="@{/admin/reviews}" class="btn btn-outline w-100 justify-start gap-3">
                             <span class="material-symbols-outlined">rate_review</span>
-                            Manage Reviews
+                            <span th:text="#{dash.manage.reviews}">Manage Reviews</span>
                         </a>
                     </div>
                 </div>
@@ -203,7 +224,7 @@
 </div>
 
 <script th:inline="javascript">
-    const labels = /*[[${stats.weeklyLabels}]]*/ [];
+    const labels   = /*[[${stats.weeklyLabels}]]*/ [];
     const revenues = /*[[${stats.weeklyRevenues}]]*/ [];
 
     const ctx = document.getElementById('weeklyChart').getContext('2d');
@@ -212,7 +233,7 @@
         data: {
             labels: labels,
             datasets: [{
-                label: 'Revenue ($)',
+                label: 'Revenue (₺)',
                 data: revenues,
                 backgroundColor: 'rgba(201,168,76,0.7)',
                 borderColor: '#A07830',
@@ -222,18 +243,14 @@
         },
         options: {
             responsive: true,
-            plugins: {
-                legend: { display: false }
-            },
+            plugins: { legend: { display: false } },
             scales: {
                 y: {
                     beginAtZero: true,
                     grid: { color: 'rgba(0,0,0,0.05)' },
-                    ticks: { callback: v => '$' + v }
+                    ticks: { callback: v => '₺' + v }
                 },
-                x: {
-                    grid: { display: false }
-                }
+                x: { grid: { display: false } }
             }
         }
     });

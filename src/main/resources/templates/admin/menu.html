@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Menu Management — Lumière</title>
+    <title th:text="#{page.menu} + ' — Lumière'">Menu Management — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,27 +13,36 @@
 <body>
 <div class="layout-admin">
     <aside class="sidebar">
-        <div class="sidebar-logo"><h1>Lumière</h1><p>Restaurant Management</p></div>
+        <div class="sidebar-logo"><h1>Lumière</h1><p th:text="#{app.tagline}">Restaurant Management</p></div>
         <nav class="sidebar-nav">
-            <a th:href="@{/admin/dashboard}"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
-            <a th:href="@{/admin/tables}"><span class="material-symbols-outlined">table_restaurant</span>Tables</a>
-            <a th:href="@{/admin/menu}" class="active"><span class="material-symbols-outlined">menu_book</span>Menu</a>
-            <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span>Orders</a>
-            <a th:href="@{/admin/reviews}"><span class="material-symbols-outlined">star</span>Reviews</a>
-            <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span>Kitchen</a>
-            <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span>Waiter Panel</a>
+            <a th:href="@{/admin/dashboard}"><span class="material-symbols-outlined">dashboard</span><span th:text="#{nav.dashboard}">Dashboard</span></a>
+            <a th:href="@{/admin/tables}"><span class="material-symbols-outlined">table_restaurant</span><span th:text="#{nav.tables}">Tables</span></a>
+            <a th:href="@{/admin/menu}" class="active"><span class="material-symbols-outlined">menu_book</span><span th:text="#{nav.menu}">Menu</span></a>
+            <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span><span th:text="#{nav.orders}">Orders</span></a>
+            <a th:href="@{/admin/reviews}"><span class="material-symbols-outlined">star</span><span th:text="#{nav.reviews}">Reviews</span></a>
+            <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span><span th:text="#{nav.kitchen}">Kitchen</span></a>
+            <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
         </nav>
         <div class="sidebar-footer">
             <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
-                <span class="material-symbols-outlined">logout</span>Sign Out
+                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
             </a>
+            <div class="lm-controls">
+                <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
+                    <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
+                </button>
+                <div class="lm-lang">
+                    <a href="?lang=en" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
+                    <a href="?lang=tr" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
+                </div>
+            </div>
         </div>
     </aside>
 
     <main class="main-content">
         <div class="topbar">
             <div>
-                <h2>Menu Management</h2>
+                <h2 th:text="#{page.menu}">Menu Management</h2>
                 <p class="text-sm text-gray-500" th:text="${menuItems.size()} + ' items · ' + ${categories.size()} + ' categories'">0 items</p>
             </div>
             <div class="topbar-actions">

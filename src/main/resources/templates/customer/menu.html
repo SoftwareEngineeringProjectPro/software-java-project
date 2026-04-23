@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Menu — Lumière</title>
+    <title th:text="#{customer.menu.nav} + ' — Lumière'">Menu — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&family=Noto+Serif:wght@700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -167,21 +168,30 @@
 <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center pt-3 pb-6 px-4 bg-[#e4e2dd]/90 backdrop-blur-2xl rounded-t-[24px] z-50 shadow-[0_-20px_40px_rgba(45,41,38,0.05)]">
     <a th:href="@{/customer/menu(token=${sessionToken})}" class="flex flex-col items-center text-[#715b3e] no-underline">
         <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">menu_book</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1 font-semibold">Menu</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1 font-semibold" th:text="#{customer.menu.nav}">Menu</span>
     </a>
     <a th:href="@{/customer/cart(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
         <span class="material-symbols-outlined">shopping_bag</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1">Cart</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.cart.nav}">Cart</span>
     </a>
     <a th:href="@{/customer/review(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
         <span class="material-symbols-outlined">star</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1">Review</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.review.nav}">Review</span>
     </a>
     <a th:href="@{/customer/account(token=${sessionToken})}" class="flex flex-col items-center text-[#4d453c] opacity-60 hover:opacity-100 no-underline transition-opacity">
         <span class="material-symbols-outlined">person</span>
-        <span class="text-[10px] uppercase tracking-wider mt-1">Account</span>
+        <span class="text-[10px] uppercase tracking-wider mt-1" th:text="#{customer.account.nav}">Account</span>
     </a>
 </nav>
+
+<!-- Floating lang/theme controls -->
+<div class="lm-float-controls" style="bottom:100px;">
+    <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
+        <span class="material-symbols-outlined" data-theme-icon style="font-size:16px;">dark_mode</span>
+    </button>
+    <a th:href="'?lang=en&token=' + ${sessionToken}" class="lm-float-btn">EN</a>
+    <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-float-btn">TR</a>
+</div>
 
 <!-- Item Detail Modal -->
 <div id="detailModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] px-4">
