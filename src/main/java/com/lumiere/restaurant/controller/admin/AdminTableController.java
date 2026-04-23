@@ -72,8 +72,10 @@ public class AdminTableController {
         var sessions = qrSessionDao.findActiveByTable(table);
         String activeToken = sessions.isEmpty() ? null : sessions.get(0).getSessionToken();
 
-        // Flatten all items from active orders for the receipt panel
-        List<OrderItem> billItems = activeOrders.stream()
+        // Flatten items from ALL non-cancelled orders (active + served) for the receipt panel.
+        // SERVED orders must be included so the bill stays visible when table is in PAYMENT status.
+        List<OrderItem> billItems = allOrders.stream()
+                .filter(o -> o.getStatus() != OrderStatus.CANCELLED)
                 .flatMap(o -> o.getItems().stream())
                 .collect(Collectors.toList());
 
