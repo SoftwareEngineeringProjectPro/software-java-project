@@ -3,10 +3,7 @@ package com.lumiere.restaurant.service;
 import com.lumiere.restaurant.domain.dao.OrderDao;
 import com.lumiere.restaurant.domain.dao.TableDao;
 import com.lumiere.restaurant.domain.entity.Order;
-<<<<<<< HEAD
-=======
 import com.lumiere.restaurant.domain.entity.OrderItem;
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.enums.OrderStatus;
 import com.lumiere.restaurant.domain.enums.TableStatus;
@@ -15,14 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-<<<<<<< HEAD
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-=======
 import java.util.*;
 import java.util.stream.Collectors;
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 
 /**
  * Business service for {@link RestaurantTable} management.
@@ -34,11 +25,8 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class TableService extends AbstractCrudService<RestaurantTable> {
 
-<<<<<<< HEAD
-=======
     private static final BigDecimal VAT_RATE = new BigDecimal("0.10");
 
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
     private final TableDao tableDao;
     private final OrderDao orderDao;
 
@@ -200,8 +188,6 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     }
 
     /**
-<<<<<<< HEAD
-=======
      * German-style partial payment: pays for specific quantities of specific order items.
      *
      * <p>For each (orderItemId, qtyToPay) entry:
@@ -234,9 +220,10 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
             }
         }
 
-        // New PAID order that will hold the quantities being paid now
+        // New order to hold the quantities being paid now
+        // NOTE: We keep PENDING on INSERT to satisfy the DB check constraint,
+        // then update to PAID after the row exists.
         Order paidOrder = new Order(table, null);
-        paidOrder.setStatus(OrderStatus.PAID);
         BigDecimal paidSubtotal = BigDecimal.ZERO;
         Set<Order> affectedOrders = new LinkedHashSet<>();
 
@@ -273,7 +260,9 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         BigDecimal discount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
         BigDecimal net = gross.subtract(discount).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
         paidOrder.setTotalAmount(net);
-        orderDao.save(paidOrder);
+        orderDao.save(paidOrder);          // INSERT as PENDING — passes DB check constraint
+        paidOrder.setStatus(OrderStatus.PAID);
+        orderDao.save(paidOrder);          // UPDATE to PAID — passes DB check constraint
 
         // Update each affected original order's status and recalculated total
         for (Order affectedOrder : affectedOrders) {
@@ -303,7 +292,6 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     }
 
     /**
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
      * Calculates the current gross bill for a table (sum of all non-cancelled order totals).
      */
     public BigDecimal calculateBillTotal(UUID tableId) {

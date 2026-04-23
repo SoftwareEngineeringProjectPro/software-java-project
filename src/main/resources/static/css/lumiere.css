@@ -858,8 +858,8 @@ html[data-theme="dark"] {
 
 /* Dark mode component patches */
 html[data-theme="dark"] body {
-  background-color: var(--bg-cream);
-  color: var(--text-primary);
+  background-color: var(--bg-cream) !important;
+  color: var(--text-primary) !important;
 }
 
 html[data-theme="dark"] .sidebar {
@@ -1029,49 +1029,6 @@ html[data-theme="dark"] .alert-info {
   border-color: var(--gold);
 }
 
-<<<<<<< HEAD
-/* Floating customer controls (mobile pages) */
-.lm-float-controls {
-  position: fixed;
-  bottom: 90px;
-  right: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 200;
-}
-
-.lm-float-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(113,91,62,0.25);
-  background: rgba(251,249,244,0.9);
-  color: #715b3e;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 2px 8px rgba(113,91,62,0.15);
-  transition: all 0.15s;
-  text-decoration: none;
-}
-
-.lm-float-btn:hover {
-  background: rgba(201,168,76,0.15);
-  border-color: #C9A84C;
-  color: #A07830;
-}
-
-html[data-theme="dark"] .lm-float-btn {
-  background: rgba(42,37,32,0.9);
-  border-color: rgba(201,168,76,0.3);
-  color: #C9A84C;
-}
-=======
 /* Customer header lang/theme widget */
 .lm-hdr-controls {
   display: flex;
@@ -1125,7 +1082,147 @@ html[data-theme="dark"] .lm-hdr-lang-btn {
 html[data-theme="dark"] .lm-hdr-lang-btn.active {
   background: rgba(201,168,76,0.15);
 }
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
+
+/* ─────────────────────────────────────────────────────────────
+   DARK MODE — Admin Tables page
+   .tcard / .mbox / .mhead / .mfoot / .stat-pill are defined in
+   an inline <style> block in tables.html with hardcoded light
+   colours; these rules override them at higher specificity.
+   ───────────────────────────────────────────────────────────── */
+html[data-theme="dark"] .tcard {
+  background: var(--bg-white) !important;
+  border-color: var(--border) !important;
+  color: var(--text-primary) !important;
+}
+html[data-theme="dark"] .tcard:hover {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.45) !important;
+}
+html[data-theme="dark"] .stat-pill {
+  background: var(--bg-card) !important;
+  color: var(--text-secondary) !important;
+}
+html[data-theme="dark"] .mbox {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+html[data-theme="dark"] .mhead {
+  border-bottom-color: var(--border) !important;
+}
+html[data-theme="dark"] .mhead h3 {
+  color: var(--gold) !important;
+}
+html[data-theme="dark"] .mfoot {
+  border-top-color: var(--border) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   DARK MODE — Kitchen page (KDS)
+   kitchen.html uses inline styles on body, kanban-board,
+   kanban-column and order-ticket. !important is required to
+   override them; column accent border-left colours are kept.
+   ───────────────────────────────────────────────────────────── */
+html[data-theme="dark"] .kanban-board {
+  background: var(--bg-cream) !important;
+}
+html[data-theme="dark"] .kanban-column {
+  background: var(--bg-card) !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4) !important;
+}
+html[data-theme="dark"] .kanban-column-header {
+  background: var(--bg-white) !important;
+  border-bottom-color: inherit !important; /* keep the column-accent colour */
+}
+html[data-theme="dark"] .order-ticket {
+  background: var(--bg-white) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35) !important;
+  color: var(--text-primary) !important;
+}
+html[data-theme="dark"] .order-ticket li {
+  border-bottom-color: var(--border) !important;
+  color: var(--text-primary) !important;
+}
+html[data-theme="dark"] .order-ticket li span {
+  color: var(--text-primary) !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   DARK MODE — Customer pages (menu / cart / review / account)
+   These pages use Tailwind CDN utility classes whose colours
+   are hardcoded hex values; we must target HTML elements and
+   specific class names to replace them in dark mode.
+   ───────────────────────────────────────────────────────────── */
+
+/* Sticky top header */
+html[data-theme="dark"] header.fixed {
+  background: rgba(26,23,20,0.90) !important;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Bottom navigation bar */
+html[data-theme="dark"] nav.fixed {
+  background: rgba(35,31,27,0.96) !important;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.5) !important;
+}
+
+/* Body text colour for customer screens */
+html[data-theme="dark"] body.text-on-surface {
+  color: var(--text-primary) !important;
+}
+
+/* Category filter chips (inactive state uses bg-surface-container-high) */
+html[data-theme="dark"] a.bg-surface-container-high,
+html[data-theme="dark"] button.bg-surface-container-high {
+  background-color: var(--bg-card) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Search input */
+html[data-theme="dark"] input.bg-surface-container-low {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Menu item image placeholder bg */
+html[data-theme="dark"] .bg-surface-container-low {
+  background-color: var(--bg-card) !important;
+}
+
+/* Hardcoded dark text used throughout customer pages */
+html[data-theme="dark"] .text-on-surface-variant {
+  color: var(--text-secondary) !important;
+}
+
+/* Detail modal panel */
+html[data-theme="dark"] #detailModal > div {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+}
+html[data-theme="dark"] #detailModal h2,
+html[data-theme="dark"] #detailModal h3,
+html[data-theme="dark"] #detailModal p,
+html[data-theme="dark"] #detailModal span {
+  color: var(--text-primary) !important;
+}
+/* Keep gold/primary accent colours intact inside the modal */
+html[data-theme="dark"] #detailModal .text-\[#715b3e\],
+html[data-theme="dark"] #detailModal .text-\[#C9A84C\],
+html[data-theme="dark"] #detailModal .text-\[#A07830\] {
+  color: var(--gold) !important;
+}
+/* Qty stepper row inside modal */
+html[data-theme="dark"] #detailModal .bg-\[#f5f3ee\] {
+  background: var(--bg-white) !important;
+  border-color: var(--border) !important;
+}
+/* Ingredient / extra-ingredient badge */
+html[data-theme="dark"] #detailModal .bg-\[#2D2926\] {
+  background: var(--bg-card) !important;
+}
+/* Extra ingredient option rows */
+html[data-theme="dark"] #detailModal .bg-\[#f5f3ee\].cursor-pointer {
+  background: var(--bg-white) !important;
+  border-color: var(--border) !important;
+}
 
 /* Quantity selector */
 .qty-selector {

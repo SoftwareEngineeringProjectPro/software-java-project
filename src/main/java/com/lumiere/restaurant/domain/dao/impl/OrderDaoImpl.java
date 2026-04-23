@@ -2,10 +2,7 @@ package com.lumiere.restaurant.domain.dao.impl;
 
 import com.lumiere.restaurant.domain.dao.OrderDao;
 import com.lumiere.restaurant.domain.entity.Order;
-<<<<<<< HEAD
-=======
 import com.lumiere.restaurant.domain.entity.QrSession;
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.enums.OrderStatus;
 import com.lumiere.restaurant.domain.repository.OrderRepository;
@@ -93,8 +90,6 @@ public class OrderDaoImpl implements OrderDao {
     public void delete(UUID id) {
         orderRepository.deleteById(id);
     }
-<<<<<<< HEAD
-=======
 
     @Override
     public List<Order> findHistoryBySession(QrSession session) {
@@ -105,5 +100,4 @@ public class OrderDaoImpl implements OrderDao {
     public List<Order> findBySession(QrSession session) {
         return orderRepository.findBySession(session);
     }
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 }

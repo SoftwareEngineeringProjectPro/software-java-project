@@ -1,10 +1,7 @@
 package com.lumiere.restaurant.domain.repository;
 
 import com.lumiere.restaurant.domain.entity.Order;
-<<<<<<< HEAD
-=======
 import com.lumiere.restaurant.domain.entity.QrSession;
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.enums.OrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -47,8 +44,6 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     @Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.items WHERE o.status IN ('PENDING', 'PREPARING') ORDER BY o.createdAt ASC")
     List<Order> findActiveOrders();
-<<<<<<< HEAD
-=======
 
     @Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.items " +
            "WHERE o.session = :session " +
@@ -61,5 +56,4 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     @Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.items " +
            "WHERE o.session = :session ORDER BY o.createdAt DESC")
     List<Order> findBySession(@Param("session") QrSession session);
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 }

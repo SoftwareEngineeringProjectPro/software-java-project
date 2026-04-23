@@ -57,12 +57,8 @@ public class CategoryService extends AbstractCrudService<Category> {
         if (categoryDao.existsByName(name)) {
             throw new IllegalArgumentException("Category already exists: " + name);
         }
-<<<<<<< HEAD
-        return categoryDao.save(new Category(name, imageUrl, displayOrder));
-=======
         Category category = new Category(name, imageUrl, displayOrder);
         return categoryDao.save(category);
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
     }
 
     @Transactional

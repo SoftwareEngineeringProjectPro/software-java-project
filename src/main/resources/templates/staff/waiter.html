@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<<<<<<< HEAD
-<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-=======
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="#{page.waiter} + ' — Lumière'">Waiter Panel — Lumière</title>
@@ -36,13 +32,6 @@
                 <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
                     <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
                 </button>
-<<<<<<< HEAD
-                <div class="lm-lang">
-                    <a href="?lang=en" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
-                    <a href="?lang=tr" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
-                </div>
-=======
->>>>>>> 9804a04 (Feature: Payment panel with German-style partial payments and session-based order scope)
             </div>
         </div>
     </aside>
