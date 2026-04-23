@@ -53,21 +53,11 @@ public class CategoryService extends AbstractCrudService<Category> {
     }
 
     @Transactional
-<<<<<<< HEAD
     public Category createCategory(String name, String imageUrl, Integer displayOrder) {
         if (categoryDao.existsByName(name)) {
             throw new IllegalArgumentException("Category already exists: " + name);
         }
         return categoryDao.save(new Category(name, imageUrl, displayOrder));
-=======
-    public Category createCategory(String name, String nameEn, String imageUrl, Integer displayOrder) {
-        if (categoryDao.existsByName(name)) {
-            throw new IllegalArgumentException("Category already exists: " + name);
-        }
-        Category category = new Category(name, imageUrl, displayOrder);
-        category.setNameEn(nameEn != null && !nameEn.isBlank() ? nameEn.trim() : null);
-        return categoryDao.save(category);
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
     }
 
     @Transactional

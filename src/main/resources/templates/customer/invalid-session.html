@@ -23,7 +23,6 @@
 </head>
 <body>
 
-<<<<<<< HEAD
 <!-- Floating lang/theme controls -->
 <div class="lm-float-controls">
     <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
@@ -33,15 +32,6 @@
     <a href="?lang=tr" class="lm-float-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
 </div>
 
-=======
-<div style="position:fixed;top:12px;right:12px;display:flex;align-items:center;gap:4px;z-index:100;">
-    <button onclick="toggleTheme()" class="lm-hdr-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
-        <span class="material-symbols-outlined" data-theme-icon style="font-size:18px;">dark_mode</span>
-    </button>
-    <a href="?lang=en" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
-    <a href="?lang=tr" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
-</div>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
 <div class="card">
     <div class="icon-wrap">
         <span class="material-symbols-outlined" style="font-size:36px;color:#b91a24;">qr_code_scanner</span>

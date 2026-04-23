@@ -1029,7 +1029,6 @@ html[data-theme="dark"] .alert-info {
   border-color: var(--gold);
 }
 
-<<<<<<< HEAD
 /* Floating customer controls (mobile pages) */
 .lm-float-controls {
   position: fixed;
@@ -1071,61 +1070,6 @@ html[data-theme="dark"] .lm-float-btn {
   border-color: rgba(201,168,76,0.3);
   color: #C9A84C;
 }
-=======
-/* Customer header lang/theme widget */
-.lm-hdr-controls {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.lm-hdr-theme-btn {
-  width: 30px;
-  height: 30px;
-  border: none;
-  background: transparent;
-  color: #715b3e;
-  cursor: pointer;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s;
-}
-
-.lm-hdr-theme-btn:hover {
-  background: rgba(113,91,62,0.1);
-}
-
-.lm-hdr-lang-btn {
-  font-size: 10px;
-  font-weight: 700;
-  color: #715b3e;
-  text-decoration: none;
-  padding: 3px 6px;
-  border-radius: 6px;
-  opacity: 0.4;
-  transition: all 0.15s;
-  letter-spacing: 0.05em;
-}
-
-.lm-hdr-lang-btn:hover,
-.lm-hdr-lang-btn.active {
-  opacity: 1;
-  background: rgba(113,91,62,0.12);
-  color: #715b3e;
-}
-
-html[data-theme="dark"] .lm-hdr-theme-btn {
-  color: #C9A84C;
-}
-html[data-theme="dark"] .lm-hdr-lang-btn {
-  color: #C9A84C;
-}
-html[data-theme="dark"] .lm-hdr-lang-btn.active {
-  background: rgba(201,168,76,0.15);
-}
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
 
 /* Quantity selector */
 .qty-selector {
