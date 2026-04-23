@@ -33,10 +33,6 @@
             }
         }
     </script>
-<<<<<<< HEAD
-=======
-    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
     <style>
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
@@ -60,23 +56,9 @@
                   th:text="${tableName}">Masa</span>
         </div>
         <h1 class="font-serif text-2xl font-bold text-[#2D2926] tracking-widest uppercase">LUMIÈRE</h1>
-<<<<<<< HEAD
         <div class="flex items-center gap-3">
             <!-- Call Waiter button -->
             <button id="callWaiterNavBtn" onclick="callWaiter()" title="Call Waiter"
-=======
-        <div class="flex items-center gap-1">
-            <!-- Lang/Theme -->
-            <div class="lm-hdr-controls">
-                <button onclick="toggleTheme()" class="lm-hdr-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
-                    <span class="material-symbols-outlined" data-theme-icon style="font-size:18px;">dark_mode</span>
-                </button>
-                <a th:href="'?lang=en&token=' + ${sessionToken}" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'en'} ? 'active'" th:text="#{widget.lang.en}">EN</a>
-                <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-hdr-lang-btn" th:classappend="${#locale.language == 'tr'} ? 'active'" th:text="#{widget.lang.tr}">TR</a>
-            </div>
-            <!-- Call Waiter button -->
-            <button id="callWaiterNavBtn" onclick="callWaiter()" th:title="#{customer.call.waiter}"
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
                     class="relative p-1 border-none bg-transparent cursor-pointer">
                 <span class="material-symbols-outlined text-[#715b3e] text-2xl" id="callWaiterIcon">notifications</span>
             </button>
@@ -102,11 +84,7 @@
                 <span class="material-symbols-outlined absolute left-4 text-on-surface-variant" style="opacity:0.5;">search</span>
                 <input type="text" name="q" th:value="${searchQuery}"
                        class="w-full bg-surface-container-low border-none rounded-xl py-4 pl-12 pr-4 text-sm focus:ring-1 focus:ring-primary/20 placeholder:text-on-surface-variant placeholder:opacity-40 placeholder:italic outline-none"
-<<<<<<< HEAD
                        placeholder="Search our signature dishes..."/>
-=======
-                       th:placeholder="#{menu.search.placeholder}"/>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
             </div>
         </form>
     </div>
@@ -115,23 +93,14 @@
     <div id="catBar" class="flex gap-3 overflow-x-scroll pb-4 no-scrollbar mb-2 cursor-grab active:cursor-grabbing select-none">
         <a th:href="@{/customer/menu(token=${sessionToken})}"
            class="whitespace-nowrap px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all no-underline flex-shrink-0"
-<<<<<<< HEAD
            th:classappend="${selectedCategory == null} ? 'bg-[#715b3e] text-white shadow-md' : 'bg-surface-container-high text-on-surface-variant'">
             All
-=======
-           th:classappend="${selectedCategory == null} ? 'bg-[#715b3e] text-white shadow-md' : 'bg-surface-container-high text-on-surface-variant'"
-           th:text="#{menu.cat.all}">All
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
         </a>
         <a th:each="cat : ${categories}"
            th:href="@{/customer/menu(token=${sessionToken},category=${cat.id})}"
            class="whitespace-nowrap px-5 py-2 rounded-full text-xs font-medium uppercase tracking-wider transition-all no-underline flex-shrink-0"
            th:classappend="${selectedCategory != null and selectedCategory == cat.id} ? 'bg-[#715b3e] text-white shadow-md' : 'bg-surface-container-high text-on-surface-variant'"
-<<<<<<< HEAD
            th:text="${cat.name}">Category
-=======
-           th:text="${#locale.language == 'en' and cat.nameEn != null and !#strings.isEmpty(cat.nameEn)} ? ${cat.nameEn} : ${cat.name}">Category
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
         </a>
     </div>
 
@@ -139,25 +108,15 @@
     <section class="space-y-8">
         <div th:if="${#lists.isEmpty(menuItems)}" class="text-center py-16 text-on-surface-variant">
             <span class="material-symbols-outlined text-5xl block mb-3" style="opacity:0.4;">search_off</span>
-<<<<<<< HEAD
             <p class="text-sm">No items found.</p>
-=======
-            <p class="text-sm" th:text="#{menu.no.items}">No items found.</p>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
         </div>
 
         <div th:each="item : ${menuItems}"
              class="flex items-center gap-6 group cursor-pointer item-card"
              th:data-id="${item.id}"
-<<<<<<< HEAD
              th:data-name="${item.name}"
              th:data-price="${item.price}"
              th:data-desc="${item.description}"
-=======
-             th:data-name="${#locale.language == 'en' and item.nameEn != null and !#strings.isEmpty(item.nameEn)} ? ${item.nameEn} : ${item.name}"
-             th:data-price="${item.price}"
-             th:data-desc="${#locale.language == 'en' and item.descriptionEn != null and !#strings.isEmpty(item.descriptionEn)} ? ${item.descriptionEn} : ${item.description}"
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
              th:data-img="${item.imageUrl}"
              th:data-ing="${item.ingredients}"
              th:data-alg="${item.allergens}">
@@ -176,17 +135,10 @@
             <!-- Info -->
             <div class="flex-grow flex flex-col justify-center min-w-0">
                 <h3 class="font-headline text-[#A07830] text-lg font-bold leading-tight truncate"
-<<<<<<< HEAD
                     th:text="${item.name}">Item Name</h3>
                 <p class="text-on-surface-variant text-sm mt-1"
                    style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"
                    th:text="${item.description}">Description</p>
-=======
-                    th:text="${#locale.language == 'en' and item.nameEn != null and !#strings.isEmpty(item.nameEn)} ? ${item.nameEn} : ${item.name}">Item Name</h3>
-                <p class="text-on-surface-variant text-sm mt-1"
-                   style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"
-                   th:text="${#locale.language == 'en' and item.descriptionEn != null and !#strings.isEmpty(item.descriptionEn)} ? ${item.descriptionEn} : ${item.description}">Description</p>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
             </div>
 
             <!-- Price + Add Control -->
@@ -206,15 +158,9 @@
      th:style="${cartCount > 0} ? '' : 'display:none'">
     <a th:href="@{/customer/cart(token=${sessionToken})}"
        class="w-full bg-gold-gradient text-white py-4 rounded-xl flex justify-between px-8 shadow-[0_20px_40px_rgba(45,41,38,0.15)] active:scale-[0.98] transition-transform no-underline block">
-<<<<<<< HEAD
         <span class="font-bold text-sm tracking-widest uppercase">View My Cart</span>
         <span id="cartFabCount" class="font-bold text-sm"
               th:text="${cartCount} + ' item' + (${cartCount} != 1 ? 's' : '')">0 items</span>
-=======
-        <span class="font-bold text-sm tracking-widest uppercase" th:text="#{menu.view.cart}">View My Cart</span>
-        <span id="cartFabCount" class="font-bold text-sm"
-              th:text="#{menu.cart.items(${cartCount})}">0 items</span>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
     </a>
 </div>
 
@@ -238,7 +184,6 @@
     </a>
 </nav>
 
-<<<<<<< HEAD
 <!-- Floating lang/theme controls -->
 <div class="lm-float-controls" style="bottom:100px;">
     <button onclick="toggleTheme()" class="lm-float-btn" data-theme-title th:title="#{widget.theme.toggle}">
@@ -248,8 +193,6 @@
     <a th:href="'?lang=tr&token=' + ${sessionToken}" class="lm-float-btn">TR</a>
 </div>
 
-=======
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
 <!-- Item Detail Modal -->
 <div id="detailModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] px-4">
     <div class="bg-white rounded-3xl w-full max-w-lg p-6 pb-8 shadow-2xl" style="max-height:90vh;overflow-y:auto;">

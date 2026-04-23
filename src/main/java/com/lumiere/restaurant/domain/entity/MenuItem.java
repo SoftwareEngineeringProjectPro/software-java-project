@@ -30,22 +30,9 @@ public class MenuItem extends BaseEntity {
     @Column(name = "name", nullable = false, length = 200)
     private String name;
 
-<<<<<<< HEAD
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-=======
-    @Size(max = 200)
-    @Column(name = "name_en", length = 200)
-    private String nameEn;
-
-    @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
-
-    @Column(name = "description_en", columnDefinition = "TEXT")
-    private String descriptionEn;
-
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
     @NotNull(message = "Price is required")
     @DecimalMin(value = "0.01", message = "Price must be greater than 0")
     @Column(name = "price", nullable = false, precision = 10, scale = 2)

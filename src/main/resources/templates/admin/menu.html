@@ -117,11 +117,6 @@
                         </td>
                         <td>
                             <div class="font-medium item-name" th:text="${item.name}">Item</div>
-<<<<<<< HEAD
-=======
-                            <div th:if="${item.nameEn != null and !#strings.isEmpty(item.nameEn)}"
-                                 class="text-xs text-[#C9A84C] font-medium" th:text="${item.nameEn}"></div>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
                             <div class="text-xs text-gray-500" th:text="${#strings.abbreviate(item.description, 60)}"></div>
                         </td>
                         <td th:text="${item.category?.name}">Category</td>
@@ -132,34 +127,13 @@
                         </td>
                         <td>
                             <div class="flex gap-2">
-<<<<<<< HEAD
-=======
-                                <button type="button" class="btn btn-outline btn-sm"
-                                        th:attr="data-id=${item.id},
-                                                 data-name=${item.name},
-                                                 data-name-en=${item.nameEn},
-                                                 data-desc=${item.description},
-                                                 data-desc-en=${item.descriptionEn},
-                                                 data-price=${item.price},
-                                                 data-img=${item.imageUrl},
-                                                 data-ing=${item.ingredients},
-                                                 data-alg=${item.allergens}"
-                                        onclick="openEditModal(this)">
-                                    <span class="material-symbols-outlined" style="font-size:16px;">edit</span>
-                                </button>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
                                 <form th:action="@{/admin/menu/items/{id}/toggle(id=${item.id})}" method="post">
                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                     <button type="submit" class="btn btn-outline btn-sm"
                                             th:text="${item.available} ? 'Disable' : 'Enable'">Toggle</button>
                                 </form>
                                 <button type="button" class="btn btn-outline btn-sm"
-<<<<<<< HEAD
                                         th:onclick="'openExtrasModal(\'' + ${item.id} + '\', \'' + ${item.name} + '\')'">
-=======
-                                        th:attr="data-item-id=${item.id},data-item-name=${item.name}"
-                                        onclick="openExtrasModal(this.dataset.itemId, this.dataset.itemName)">
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
                                     <span class="material-symbols-outlined" style="font-size:16px;">add_circle</span>Extras
                                 </button>
                                 <form th:action="@{/admin/menu/items/{id}/delete(id=${item.id})}" method="post">
@@ -191,21 +165,9 @@
                 <div class="card-body">
                     <form th:action="@{/admin/menu/categories}" method="post">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-<<<<<<< HEAD
                         <div class="form-group">
                             <label class="form-label">Category Name</label>
                             <input type="text" name="name" class="form-control" placeholder="e.g. Desserts" required/>
-=======
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="form-group">
-                                <label class="form-label">Kategori Adı (TR)</label>
-                                <input type="text" name="name" class="form-control" placeholder="örn. Tatlılar" required/>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Category Name (EN)</label>
-                                <input type="text" name="nameEn" class="form-control" placeholder="e.g. Desserts"/>
-                            </div>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
                         </div>
                         <div class="form-group">
                             <label class="form-label">Image URL (optional)</label>
@@ -243,7 +205,6 @@
                                 <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Cat</option>
                             </select>
                         </div>
-<<<<<<< HEAD
                         <div class="form-group">
                             <label class="form-label">Item Name</label>
                             <input type="text" name="name" class="form-control" placeholder="e.g. Gold Leaf Cappuccino" required/>
@@ -251,27 +212,6 @@
                         <div class="form-group">
                             <label class="form-label">Description</label>
                             <textarea name="description" class="form-control" rows="2" placeholder="Item description..."></textarea>
-=======
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="form-group">
-                                <label class="form-label">Ürün Adı (TR) <span class="text-red-400">*</span></label>
-                                <input type="text" name="name" class="form-control" placeholder="örn. Altın Yaprak Latte" required/>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Item Name (EN)</label>
-                                <input type="text" name="nameEn" class="form-control" placeholder="e.g. Gold Leaf Latte"/>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="form-group">
-                                <label class="form-label">Açıklama (TR)</label>
-                                <textarea name="description" class="form-control" rows="2" placeholder="Ürün açıklaması..."></textarea>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Description (EN)</label>
-                                <textarea name="descriptionEn" class="form-control" rows="2" placeholder="Item description..."></textarea>
-                            </div>
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
                         </div>
                         <div class="form-group">
                             <label class="form-label">Price ($)</label>
@@ -301,72 +241,6 @@
     </main>
 </div>
 
-<<<<<<< HEAD
-=======
-<!-- Edit Item Modal -->
-<div id="editItemModal" class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-    <div class="card w-full max-w-2xl mx-4 overflow-y-auto" style="max-height:92vh;">
-        <div class="card-header">
-            <h3>Edit Menu Item</h3>
-            <button onclick="document.getElementById('editItemModal').classList.add('hidden')">
-                <span class="material-symbols-outlined">close</span>
-            </button>
-        </div>
-        <div class="card-body">
-            <form id="editItemForm" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="form-group">
-                        <label class="form-label">Ürün Adı (TR) <span class="text-red-400">*</span></label>
-                        <input type="text" name="name" id="editName" class="form-control" required/>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Item Name (EN)</label>
-                        <input type="text" name="nameEn" id="editNameEn" class="form-control" placeholder="English name"/>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="form-group">
-                        <label class="form-label">Açıklama (TR)</label>
-                        <textarea name="description" id="editDescription" class="form-control" rows="3"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Description (EN)</label>
-                        <textarea name="descriptionEn" id="editDescriptionEn" class="form-control" rows="3" placeholder="English description"></textarea>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="form-group">
-                        <label class="form-label">Price (₺)</label>
-                        <input type="number" name="price" id="editPrice" class="form-control" step="0.01" min="0.01" required/>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Image URL</label>
-                        <input type="url" name="imageUrl" id="editImageUrl" class="form-control"/>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="form-group">
-                        <label class="form-label">Ingredients</label>
-                        <input type="text" name="ingredients" id="editIngredients" class="form-control"/>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Allergens</label>
-                        <input type="text" name="allergens" id="editAllergens" class="form-control"/>
-                    </div>
-                </div>
-                <div class="flex gap-3 justify-end">
-                    <button type="button" onclick="document.getElementById('editItemModal').classList.add('hidden')" class="btn btn-outline">Cancel</button>
-                    <button type="submit" class="btn btn-gold">
-                        <span class="material-symbols-outlined" style="font-size:16px;">save</span>Save Changes
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
 <!-- CSRF meta for JS form submissions -->
 <span id="csrfMeta"
       th:attr="data-param=${_csrf.parameterName},data-token=${_csrf.token}"
@@ -423,23 +297,6 @@ function filterItems() {
     });
 }
 
-<<<<<<< HEAD
-=======
-function openEditModal(btn) {
-    const d = btn.dataset;
-    document.getElementById('editItemForm').action = '/admin/menu/items/' + d.id + '/update';
-    document.getElementById('editName').value          = d.name        || '';
-    document.getElementById('editNameEn').value        = d.nameEn      || '';
-    document.getElementById('editDescription').value   = d.desc        || '';
-    document.getElementById('editDescriptionEn').value = d.descEn      || '';
-    document.getElementById('editPrice').value         = d.price       || '';
-    document.getElementById('editImageUrl').value      = d.img         || '';
-    document.getElementById('editIngredients').value   = d.ing         || '';
-    document.getElementById('editAllergens').value     = d.alg         || '';
-    document.getElementById('editItemModal').classList.remove('hidden');
-}
-
->>>>>>> a9fe1d2 (Feature: An Edit function for managing existing products has been added to the admin menu - MenuService.updateItem(): Updates all fields (TR/EN name, description, price, etc.)- AdminMenuController: The POST /admin/menu/items/{id}/update endpoint has been added- admin/menu.html: An Edit button has been added to each product row→ When the modal opens, existing values are automatically populated→ TR and EN names/descriptions can be edited side by side- This allows English equivalents to be entered for existing Turkish products)
 function openExtrasModal(itemId, itemName) {
     document.getElementById('extrasModalItemName').textContent = itemName;
     document.getElementById('addExtraForm').action = '/admin/menu/items/' + itemId + '/extras';
