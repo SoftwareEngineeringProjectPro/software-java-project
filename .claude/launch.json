@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Lumiere Restaurant (Spring Boot)",
+      "runtimeExecutable": "java",
+      "runtimeArgs": [
+        "-Dmaven.multiModuleProjectDirectory=C:\\Users\\asus\\Desktop\\Restaurant QR Order Automation System",
+        "-cp",
+        "C:\\Users\\asus\\Desktop\\Restaurant QR Order Automation System\\.mvn\\wrapper\\maven-wrapper.jar",
+        "org.apache.maven.wrapper.MavenWrapperMain",
+        "spring-boot:run"
+      ],
+      "port": 8080
+    }
+  ]
+}

@@ -67,7 +67,7 @@ public class CustomerAccountController {
         model.addAttribute("activeOrders", activeOrders);
 
         // Customer account (if logged in)
-        UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY);
+        UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY + "_" + token);
         if (custId != null) {
             customerAccountService.findById(custId).ifPresent(acc -> {
                 model.addAttribute("customer", acc);

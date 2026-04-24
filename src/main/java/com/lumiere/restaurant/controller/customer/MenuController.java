@@ -83,7 +83,7 @@ public class MenuController {
         // the next diner cannot accidentally use the previous guest's account.
         String prevToken = (String) httpSession.getAttribute("qrToken");
         if (prevToken != null && !prevToken.equals(newToken)) {
-            httpSession.removeAttribute(CustomerAuthController.SESSION_KEY);
+            httpSession.removeAttribute(CustomerAuthController.SESSION_KEY + "_" + prevToken);
             httpSession.removeAttribute("cart_" + prevToken);
         }
 

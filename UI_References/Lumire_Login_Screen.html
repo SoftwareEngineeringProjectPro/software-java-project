@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lumière | Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif:wght@700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#7f756b",
+                        "on-tertiary-fixed": "#410004",
+                        "surface-dim": "#dbdad5",
+                        "on-primary-fixed": "#281903",
+                        "surface-container-high": "#eae8e3",
+                        "secondary-fixed-dim": "#c0c7d6",
+                        "tertiary-fixed": "#ffdad7",
+                        "tertiary-container": "#dd3739",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-surface": "#30312e",
+                        "inverse-on-surface": "#f2f1ec",
+                        "surface-container": "#f0eee9",
+                        "inverse-primary": "#dfc29f",
+                        "error": "#ba1a1a",
+                        "background": "#fbf9f4",
+                        "surface-container-highest": "#e4e2dd",
+                        "primary-container": "#8b7355",
+                        "on-secondary-fixed-variant": "#404754",
+                        "on-secondary-container": "#5e6572",
+                        "on-surface": "#1b1c19",
+                        "primary-fixed": "#fcdeba",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed-variant": "#574329",
+                        "surface": "#fbf9f4",
+                        "error-container": "#ffdad6",
+                        "surface-bright": "#fbf9f4",
+                        "outline-variant": "#d1c4b9",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#4d453c",
+                        "tertiary-fixed-dim": "#ffb3ad",
+                        "secondary": "#585f6c",
+                        "primary": "#715b3e",
+                        "on-background": "#1b1c19",
+                        "surface-container-low": "#f5f3ee",
+                        "surface-variant": "#e4e2dd",
+                        "on-primary-container": "#0a0400",
+                        "on-secondary-fixed": "#151c27",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#dfc29f",
+                        "secondary-container": "#dce2f3",
+                        "on-tertiary-fixed-variant": "#930013",
+                        "surface-tint": "#715b3e",
+                        "secondary-fixed": "#dce2f3",
+                        "on-tertiary-container": "#150001",
+                        "on-error-container": "#93000a",
+                        "tertiary": "#b91a24",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Noto Serif", "serif"],
+                        "serif": ["Playfair Display", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #fbf9f4;
+            font-family: 'Inter', sans-serif;
+        }
+        .luxury-shadow {
+            box-shadow: 0 20px 40px rgba(45, 41, 38, 0.05);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar Shell Suppression (Transactional Page) -->
+<header class="w-full flex flex-col items-center pt-16 pb-12 px-6">
+<h1 class="text-4xl md:text-5xl font-serif font-bold text-on-surface tracking-tight mb-3">Lumière</h1>
+<p class="text-secondary font-body tracking-wide uppercase text-[0.6875rem] font-medium letter-spacing-[0.2em]">Welcome back</p>
+</header>
+<main class="flex-grow flex items-start justify-center px-6 pb-20">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-xl luxury-shadow p-8 md:p-10 border border-outline-variant/10">
+<form action="#" class="space-y-6" method="POST">
+<!-- Email Field -->
+<div class="space-y-2">
+<label class="block text-label-sm font-medium text-on-surface-variant uppercase tracking-wider" for="email">Email Address</label>
+<div class="relative">
+<input class="w-full bg-background border border-outline-variant/30 rounded-lg px-4 py-3.5 text-on-surface focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-outline/50" id="email" name="email" placeholder="concierge@lumiere.com" type="email"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-2">
+<div class="flex justify-between items-center">
+<label class="block text-label-sm font-medium text-on-surface-variant uppercase tracking-wider" for="password">Password</label>
+</div>
+<div class="relative">
+<input class="w-full bg-background border border-outline-variant/30 rounded-lg px-4 py-3.5 text-on-surface focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-outline/50" id="password" name="password" placeholder="••••••••" type="password"/>
+</div>
+<div class="flex justify-end">
+<a class="text-label-sm font-medium text-primary-container hover:text-primary transition-colors" href="#">Forgot Password?</a>
+</div>
+</div>
+<!-- Login Button -->
+<div class="pt-2">
+<button class="w-full gold-gradient text-on-primary font-body font-bold py-4 rounded-xl shadow-lg hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2" type="submit">
+                        Giriş Yap
+                    </button>
+</div>
+<!-- Divider -->
+<div class="relative flex items-center py-4">
+<div class="flex-grow border-t border-outline-variant/30"></div>
+<span class="flex-shrink mx-4 text-[0.625rem] font-bold text-on-surface-variant tracking-widest uppercase">OR</span>
+<div class="flex-grow border-t border-outline-variant/30"></div>
+</div>
+<!-- Secondary Action -->
+<div class="space-y-4">
+<button class="w-full border border-primary-container/20 text-primary-container font-body font-semibold py-4 rounded-xl hover:bg-surface-container-low transition-colors" type="button">
+                        Kayıt Ol
+                    </button>
+</div>
+</form>
+<footer class="mt-10 text-center">
+<p class="text-label-sm text-on-surface-variant">
+                    By continuing, you agree to Lumière's 
+                    <a class="underline underline-offset-4 hover:text-primary transition-colors" href="#">Terms of Service</a>.
+                </p>
+</footer>
+</div>
+</main>
+<!-- Contextual Aesthetic Flourish -->
+<div class="fixed bottom-0 left-0 w-full h-1/3 pointer-events-none z-[-1] opacity-40">
+<div class="w-full h-full bg-gradient-to-t from-surface-container-high to-transparent"></div>
+</div>
+<!-- Decorative Illustration/Image for Editorial Feel -->
+<div class="hidden lg:block fixed top-1/2 -right-24 -translate-y-1/2 w-96 h-[32rem] opacity-20 pointer-events-none">
+<img alt="Luxury Interior" class="w-full h-full object-cover rounded-3xl grayscale sepia" data-alt="Close up of a luxury hotel lobby with warm ambient lighting, marble floors and golden accents in a cinematic style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTSwmNw5rVIZEUES0-Ig65BRM9z8VoIvtGr0Dnh9V48RunaDHcrXwnvga0i9RxjuFp7DrQc05vr4Jxz9DXbgw1Xq8E1ENsu7c5EuYO1c6scx_xY1cjt7snc0-OtDM6IY5vCr-YM4FpWZxNQNvqdU5hJ_AGJNsToXGn-f3dSjb3j-GNsHhSVa1SLzymPVOkFg6MIV2VPp2DAUvJmjnr-5f6nZ68jeOOU0Eu_zI4_dmIE8ko22zh4lp31OK5-HMYzxv6V2aqFUMD1Ztl"/>
+</div>
+<div class="hidden lg:block fixed top-1/2 -left-24 -translate-y-1/2 w-96 h-[32rem] opacity-20 pointer-events-none">
+<img alt="Atmospheric Dinner" class="w-full h-full object-cover rounded-3xl grayscale sepia" data-alt="Editorial style photo of a candlelit dinner table at a high-end restaurant with crystal glasses and soft shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfrLE39THRR2SP23ZgavqEOhPZJbF2F8_WCqJadlEpTA_hQqGeIAm5pVKqPZGoSBRlQB18XbnliMa4n6YHpo4oenOP2FfppUAwYmytIUMxXhWyhC-9XpcTiLM7YGKnnpw6cQ7jxDcnD5KqIsxoQMVnJYqpZyVw8JPlCSkjOzpZj5yUbJX8K94Qlz36bYFUoYJ2Sn4td7wIrhTWBuMUCox9I3WrfYGBfrSzeyjkURsumeU1S7_kLL6AlSUnikIDZjNgTgfrIZ2GKPp5"/>
+</div>
+</body></html>

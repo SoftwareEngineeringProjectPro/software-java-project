@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@700&amp;family=Noto+Serif:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#93000a",
+                        "surface-container-highest": "#e4e2dd",
+                        "primary-fixed-dim": "#dfc29f",
+                        "outline": "#7f756b",
+                        "surface-container-high": "#eae8e3",
+                        "outline-variant": "#d1c4b9",
+                        "primary": "#715b3e",
+                        "surface-tint": "#715b3e",
+                        "on-primary-fixed": "#281903",
+                        "secondary-container": "#dce2f3",
+                        "on-tertiary-fixed-variant": "#930013",
+                        "primary-container": "#8b7355",
+                        "on-tertiary-container": "#150001",
+                        "on-surface": "#1b1c19",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-dim": "#dbdad5",
+                        "on-tertiary-fixed": "#410004",
+                        "on-primary-container": "#0a0400",
+                        "on-secondary-fixed-variant": "#404754",
+                        "secondary-fixed-dim": "#c0c7d6",
+                        "on-secondary-container": "#5e6572",
+                        "tertiary-fixed-dim": "#ffb3ad",
+                        "tertiary-container": "#dd3739",
+                        "error": "#ba1a1a",
+                        "on-background": "#1b1c19",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#ffdad7",
+                        "surface": "#fbf9f4",
+                        "primary-fixed": "#fcdeba",
+                        "secondary": "#585f6c",
+                        "surface-container": "#f0eee9",
+                        "background": "#fbf9f4",
+                        "surface-container-low": "#f5f3ee",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "inverse-surface": "#30312e",
+                        "tertiary": "#b91a24",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#f2f1ec",
+                        "secondary-fixed": "#dce2f3",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e4e2dd",
+                        "surface-bright": "#fbf9f4",
+                        "on-surface-variant": "#4d453c",
+                        "on-primary-fixed-variant": "#574329",
+                        "on-secondary-fixed": "#151c27",
+                        "inverse-primary": "#dfc29f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Playfair Display", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; }
+        .serif { font-family: 'Playfair Display', serif; }
+        .gold-gradient { background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%); }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        .tonal-layering { background-color: #f5f3ee; }
+        .charcoal-text { color: #2D2926; }
+    </style>
+</head>
+<body class="bg-surface-container-lowest overflow-hidden">
+<!-- SideNavBar (Authority Source: JSON) -->
+<aside class="h-screen w-72 fixed left-0 top-0 border-r-0 bg-[#f5f3ee] dark:bg-stone-900 flex flex-col py-8 px-6 font-['Inter'] text-sm tracking-wide z-50">
+<div class="mb-12 px-2">
+<h1 class="font-['Playfair_Display'] font-bold text-2xl text-[#715b3e] dark:text-[#c9a84c]">Lumière Admin</h1>
+<p class="text-secondary text-[10px] uppercase tracking-[0.2em] mt-1 opacity-70">Executive Portal</p>
+</div>
+<nav class="flex-1 space-y-2">
+<!-- Active Item: Dashboard -->
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg transition-colors duration-300 text-[#715b3e] dark:text-[#c9a84c] font-semibold border-r-4 border-[#c9a84c] bg-[#e4e2dd] dark:bg-stone-800" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#585f6c] dark:text-stone-400 hover:text-[#715b3e] hover:bg-[#e4e2dd] dark:hover:bg-stone-800 transition-colors duration-300 scale-98 active:opacity-80" href="#">
+<span class="material-symbols-outlined" data-icon="table_restaurant">table_restaurant</span>
+<span>Masalar</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#585f6c] dark:text-stone-400 hover:text-[#715b3e] hover:bg-[#e4e2dd] dark:hover:bg-stone-800 transition-colors duration-300 scale-98 active:opacity-80" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span>Menü Yönetimi</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#585f6c] dark:text-stone-400 hover:text-[#715b3e] hover:bg-[#e4e2dd] dark:hover:bg-stone-800 transition-colors duration-300 scale-98 active:opacity-80" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span>Siparişler</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#585f6c] dark:text-stone-400 hover:text-[#715b3e] hover:bg-[#e4e2dd] dark:hover:bg-stone-800 transition-colors duration-300 scale-98 active:opacity-80" href="#">
+<span class="material-symbols-outlined" data-icon="reviews">reviews</span>
+<span>Yorumlar</span>
+</a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#585f6c] dark:text-stone-400 hover:text-[#715b3e] hover:bg-[#e4e2dd] dark:hover:bg-stone-800 transition-colors duration-300 scale-98 active:opacity-80" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Ayarlar</span>
+</a>
+</nav>
+<div class="mt-auto pt-8 border-t border-outline-variant/20">
+<div class="flex items-center gap-3 px-2">
+<img alt="Lumière Admin Logo" class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="professional headshot of a mature executive chef in a clean white uniform against a soft warm library background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8lPY09xmbPP8Us2qA8OtnwtpJM5RA00vGLk7C083NvIVUp07hv75ZICQZd7_Dvs8wVE2kmA0Zg0o04eN7k_1OL7c3lVFclC6zmAyZQwmtt-uxZqJbmnZ743QRfA6h-nJFG-JpGMRpC9awBut9gfHYQQfpVZMiOBngrBrCFopyWkWOEcAAQmkfI7eO2aEDxRAIhtHma3rEp2PeobPR6RS_z17xeipdXt80UX81Xxzfta6dAZgd1bPDwBVVtnJdfjH97r8AHqOyFP1S"/>
+<div>
+<p class="text-primary font-semibold text-xs">Admin User</p>
+<p class="text-secondary text-[10px]">Chef de Cuisine</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-72 min-h-screen relative bg-surface-container-lowest">
+<!-- TopAppBar (Authority Source: JSON) -->
+<header class="fixed top-0 right-0 w-[calc(100%-18rem)] h-20 flex justify-between items-center px-12 z-40 bg-[#fbf9f4]/80 dark:bg-stone-950/80 backdrop-blur-md shadow-sm dark:shadow-none">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-1 focus:ring-primary/20 placeholder:text-outline-variant" placeholder="Raporlarda ara..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-8">
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-secondary cursor-pointer hover:opacity-70 transition-opacity" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined text-secondary cursor-pointer hover:opacity-70 transition-opacity" data-icon="calendar_today">calendar_today</span>
+</div>
+<div class="flex items-center gap-3 cursor-pointer group">
+<span class="font-['Playfair_Display'] font-bold text-xl text-[#715b3e]">Lumière Dashboard</span>
+<div class="w-8 h-8 rounded-full overflow-hidden">
+<img alt="Admin Avatar" class="w-full h-full object-cover" data-alt="close up professional male portrait with elegant soft lighting and neutral tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDg_O_aB_0Db3nBNHpxQ-la6_NV2g6KmcGyulaW1jXIjfYJObsaOuveYH6Xzv7qoUkxYuEZyEcA-FTpGbHtyg6cmeqapHLePutaA3B0fhpDJduQznNEVs7zY7ileGR2S15YBbFCW6boceZrfwg1xJNnW8NNh6Qfkk0xtBogXLi_rLLzCF1GnwQZntIqAC6NCuXLxd4VQTToJCJnOcFYhI3Wk3yCt5QLw-JTpKHRdxMjF1nP_9fsnE5z_fUrDyHAuQX3YVsPNTenCaBE"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<div class="pt-32 px-12 pb-20 max-w-7xl mx-auto">
+<!-- Page Header -->
+<div class="mb-12">
+<h2 class="serif text-5xl font-bold charcoal-text tracking-tight mb-2">Dashboard (Özet)</h2>
+<p class="text-secondary body-md">Hoş geldiniz Şef. Bugünün restoran performansı ve canlı verileri aşağıdadır.</p>
+</div>
+<!-- Stat Cards: Bento-lite Layout -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+<!-- Stat 1 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-[0_20px_40px_rgba(45,41,38,0.04)] group hover:shadow-[0_20px_40px_rgba(45,41,38,0.08)] transition-all duration-500">
+<div class="flex justify-between items-start mb-6">
+<span class="material-symbols-outlined text-[#c9a84c] text-3xl" data-icon="payments">payments</span>
+<span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">+12%</span>
+</div>
+<p class="text-secondary label-sm uppercase tracking-widest mb-1">Günlük Ciro</p>
+<h3 class="serif text-4xl font-bold charcoal-text">$1,450</h3>
+<div class="w-full h-1 bg-surface-container mt-6 overflow-hidden rounded-full">
+<div class="h-full gold-gradient w-3/4"></div>
+</div>
+</div>
+<!-- Stat 2 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-[0_20px_40px_rgba(45,41,38,0.04)] group hover:shadow-[0_20px_40px_rgba(45,41,38,0.08)] transition-all duration-500">
+<div class="flex justify-between items-start mb-6">
+<span class="material-symbols-outlined text-[#c9a84c] text-3xl" data-icon="table_bar">table_bar</span>
+<span class="text-xs font-semibold text-secondary bg-surface-container px-2 py-1 rounded-full">Canlı</span>
+</div>
+<p class="text-secondary label-sm uppercase tracking-widest mb-1">Aktif Masalar</p>
+<h3 class="serif text-4xl font-bold charcoal-text">12/20</h3>
+<div class="w-full h-1 bg-surface-container mt-6 overflow-hidden rounded-full">
+<div class="h-full gold-gradient w-3/5"></div>
+</div>
+</div>
+<!-- Stat 3 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-[0_20px_40px_rgba(45,41,38,0.04)] group hover:shadow-[0_20px_40px_rgba(45,41,38,0.08)] transition-all duration-500">
+<div class="flex justify-between items-start mb-6">
+<span class="material-symbols-outlined text-[#c9a84c] text-3xl" data-icon="timer">timer</span>
+<span class="text-xs font-semibold text-tertiary bg-red-50 px-2 py-1 rounded-full">Önemli</span>
+</div>
+<p class="text-secondary label-sm uppercase tracking-widest mb-1">Bekleyen Siparişler</p>
+<h3 class="serif text-4xl font-bold charcoal-text">5</h3>
+<div class="w-full h-1 bg-surface-container mt-6 overflow-hidden rounded-full">
+<div class="h-full bg-tertiary w-1/4"></div>
+</div>
+</div>
+</div>
+<!-- Visualization: Weekly Sales Chart Placeholder -->
+<section class="bg-surface-container-lowest p-10 rounded-xl shadow-[0_20px_40px_rgba(45,41,38,0.04)]">
+<div class="flex justify-between items-center mb-10">
+<div>
+<h4 class="serif text-2xl font-bold charcoal-text">Haftalık Satış Analizi</h4>
+<p class="text-secondary text-sm">Pazartesi - Pazar performans karşılaştırması</p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 rounded-full border border-outline-variant/30 text-xs font-medium text-primary hover:bg-surface-container transition-colors">Haftalık</button>
+<button class="px-4 py-2 rounded-full text-xs font-medium text-secondary hover:bg-surface-container transition-colors">Aylık</button>
+</div>
+</div>
+<!-- Mock Graph Area -->
+<div class="relative h-80 w-full flex items-end justify-between px-4 pb-8 border-b border-outline-variant/20">
+<!-- Grid Lines (Subtle) -->
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-10">
+<div class="border-t border-primary w-full"></div>
+<div class="border-t border-primary w-full"></div>
+<div class="border-t border-primary w-full"></div>
+<div class="border-t border-primary w-full"></div>
+</div>
+<!-- Bars (Asymmetric design feel) -->
+<div class="w-16 bg-surface-container-high rounded-t-lg transition-all duration-700 hover:opacity-80 cursor-pointer h-32 relative group">
+<span class="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-xs font-bold text-primary transition-opacity">$420</span>
+</div>
+<div class="w-16 bg-surface-container-high rounded-t-lg transition-all duration-700 hover:opacity-80 cursor-pointer h-48 relative group">
+<span class="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-xs font-bold text-primary transition-opacity">$580</span>
+</div>
+<div class="w-16 bg-surface-container-high rounded-t-lg transition-all duration-700 hover:opacity-80 cursor-pointer h-40 relative group">
+<span class="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-xs font-bold text-primary transition-opacity">$490</span>
+</div>
+<div class="w-16 bg-surface-container-high rounded-t-lg transition-all duration-700 hover:opacity-80 cursor-pointer h-64 relative group">
+<span class="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-xs font-bold text-primary transition-opacity">$810</span>
+</div>
+<div class="w-16 gold-gradient rounded-t-lg transition-all duration-700 hover:scale-105 cursor-pointer h-72 relative group">
+<span class="absolute -top-8 left-1/2 -translate-x-1/2 text-xs font-bold text-primary">$1,100</span>
+</div>
+<div class="w-16 bg-surface-container-high rounded-t-lg transition-all duration-700 hover:opacity-80 cursor-pointer h-56 relative group">
+<span class="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-xs font-bold text-primary transition-opacity">$720</span>
+</div>
+<div class="w-16 bg-surface-container-high rounded-t-lg transition-all duration-700 hover:opacity-80 cursor-pointer h-44 relative group">
+<span class="absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 text-xs font-bold text-primary transition-opacity">$510</span>
+</div>
+</div>
+<!-- Labels -->
+<div class="flex justify-between px-4 mt-6">
+<span class="text-[10px] uppercase tracking-widest text-outline font-medium w-16 text-center">Pzt</span>
+<span class="text-[10px] uppercase tracking-widest text-outline font-medium w-16 text-center">Sal</span>
+<span class="text-[10px] uppercase tracking-widest text-outline font-medium w-16 text-center">Çar</span>
+<span class="text-[10px] uppercase tracking-widest text-outline font-medium w-16 text-center">Per</span>
+<span class="text-[10px] uppercase tracking-widest text-primary font-bold w-16 text-center">Cum</span>
+<span class="text-[10px] uppercase tracking-widest text-outline font-medium w-16 text-center">Cmt</span>
+<span class="text-[10px] uppercase tracking-widest text-outline font-medium w-16 text-center">Paz</span>
+</div>
+</section>
+<!-- Secondary Detail Section (Editorial Touch) -->
+<div class="mt-16 grid grid-cols-1 lg:grid-cols-2 gap-12">
+<div>
+<h5 class="serif text-2xl font-bold charcoal-text mb-6">Şef'in Tavsiyesi (Analiz)</h5>
+<div class="relative rounded-xl overflow-hidden aspect-video group">
+<img alt="Gourmet Dish" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="ultra premium fine dining seafood dish presented on a dark artisan ceramic plate with delicate micro-greens and artistic sauce swirls" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnSzjI_vAwkZdI6UUwDdkaOLB0litmm6gBE7S61eg9Gba9GMLDCNwB_dJkDrT_3TBTw8MTXJagGwVl3c1uQgK0l5gwUI05HUh7kGH2E4eieuHTTzOVHIpNo__K6WVg06CksqfgHR32F19i8ppG3ThTsEhweWLsL4M_FitEOU3sMARIAc8Ywt5CbNxUAycWAxxztzJ6i5FupWvdCVO81BJYAcrdA0-SxRaAaoX8briMlYEkS0MPbv3pnrCyzq20hWTDQb33ZpiX5X-z"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-8">
+<span class="text-white/80 text-[10px] uppercase tracking-[0.3em] mb-2">Trend Ürün</span>
+<h6 class="text-white serif text-xl">Izgara Deniz Levreği</h6>
+<p class="text-white/70 text-xs mt-2 max-w-xs">Bu hafta siparişlerde %24 artış gösterdi. Stok güncellemelerini kontrol edin.</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col justify-center">
+<div class="space-y-8">
+<div class="flex gap-6 items-start">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-primary" data-icon="insights">insights</span>
+</div>
+<div>
+<h6 class="serif text-lg font-bold charcoal-text">Stratejik Öngörü</h6>
+<p class="text-secondary text-sm leading-relaxed mt-1">Akşam servisi yoğunluğu %15 arttı. Personel planlamasını saat 18:00'den itibaren optimize etmeniz önerilir.</p>
+</div>
+</div>
+<div class="flex gap-6 items-start">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-primary" data-icon="inventory_2">inventory_2</span>
+</div>
+<div>
+<h6 class="serif text-lg font-bold charcoal-text">Envanter Uyarısı</h6>
+<p class="text-secondary text-sm leading-relaxed mt-1">Lüks şarap kavı stokları kritik seviyede. Tedarikçiye yeni sipariş oluşturuldu.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

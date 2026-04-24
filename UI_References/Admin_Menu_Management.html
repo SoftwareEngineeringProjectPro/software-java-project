@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Menü Yönetimi - The Golden Hour</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#dce2f3",
+                        "inverse-on-surface": "#f2f1ec",
+                        "tertiary-fixed": "#ffdad7",
+                        "surface-container": "#f0eee9",
+                        "inverse-surface": "#30312e",
+                        "primary-container": "#8b7355",
+                        "on-error-container": "#93000a",
+                        "surface-variant": "#e4e2dd",
+                        "outline-variant": "#d1c4b9",
+                        "on-primary-fixed-variant": "#574329",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#4d453c",
+                        "primary-fixed": "#fcdeba",
+                        "background": "#fbf9f4",
+                        "error-container": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "surface": "#fbf9f4",
+                        "surface-bright": "#fbf9f4",
+                        "on-secondary-fixed": "#151c27",
+                        "surface-container-low": "#f5f3ee",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#dd3739",
+                        "on-primary-fixed": "#281903",
+                        "on-surface": "#1b1c19",
+                        "on-tertiary-fixed": "#410004",
+                        "secondary": "#585f6c",
+                        "on-secondary-container": "#5e6572",
+                        "surface-container-highest": "#e4e2dd",
+                        "on-error": "#ffffff",
+                        "secondary-fixed-dim": "#c0c7d6",
+                        "inverse-primary": "#dfc29f",
+                        "on-secondary-fixed-variant": "#404754",
+                        "on-tertiary-fixed-variant": "#930013",
+                        "surface-dim": "#dbdad5",
+                        "tertiary-fixed-dim": "#ffb3ad",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#b91a24",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed-dim": "#dfc29f",
+                        "secondary-container": "#dce2f3",
+                        "primary": "#715b3e",
+                        "on-tertiary-container": "#150001",
+                        "surface-tint": "#715b3e",
+                        "on-background": "#1b1c19",
+                        "outline": "#7f756b",
+                        "surface-container-high": "#eae8e3",
+                        "on-primary-container": "#0a0400"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Playfair Display"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-72 bg-[#e4e2dd] dark:bg-stone-900 flex flex-col gap-2 pt-12 z-50">
+<div class="px-8 mb-10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" data-icon="restaurant">restaurant</span>
+</div>
+<div>
+<h1 class="font-serif text-xl font-bold text-[#715b3e]">The Golden Hour</h1>
+<p class="font-sans text-xs tracking-widest text-on-surface-variant uppercase">Digital Concierge</p>
+</div>
+</div>
+</div>
+<nav class="flex-1">
+<!-- Dashboard -->
+<a class="text-stone-500 hover:text-[#715b3e] hover:bg-[#f5f3ee] transition-all duration-300 ease-in-out pl-10 py-4 flex items-center gap-4 group" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-sans text-sm tracking-wide">Dashboard</span>
+</a>
+<!-- Menü Yönetimi (Active) -->
+<a class="text-[#715b3e] font-bold bg-[#fbf9f4] rounded-l-full ml-4 pl-6 py-4 flex items-center gap-4 translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span class="font-sans text-sm tracking-wide">Menü Yönetimi</span>
+</a>
+<!-- Siparişler -->
+<a class="text-stone-500 hover:text-[#715b3e] hover:bg-[#f5f3ee] transition-all duration-300 ease-in-out pl-10 py-4 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-sans text-sm tracking-wide">Siparişler</span>
+</a>
+<!-- Rezervasyonlar -->
+<a class="text-stone-500 hover:text-[#715b3e] hover:bg-[#f5f3ee] transition-all duration-300 ease-in-out pl-10 py-4 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-sans text-sm tracking-wide">Rezervasyonlar</span>
+</a>
+<!-- Ayarlar -->
+<a class="text-stone-500 hover:text-[#715b3e] hover:bg-[#f5f3ee] transition-all duration-300 ease-in-out pl-10 py-4 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-sans text-sm tracking-wide">Ayarlar</span>
+</a>
+</nav>
+<div class="p-8 mt-auto">
+<div class="p-4 bg-surface-container-low rounded-xl flex items-center gap-3">
+<img alt="Chef" class="w-10 h-10 rounded-full object-cover" data-alt="professional chef portrait in clean white uniform with soft kitchen background lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrmo_nGaAFcMq78eYXbfrpVoz8w7I6I-BhGwXzoPUhz2J1UVXdfvPDoAU_SyKribnua1mBQDhbI2ngUe4hR8NBWUNez-_PV3WMwtTewDuIXzB7_NRvQLD7RQVxf7SdMf8_RHFnCxj2du1fhfJ_-mgy0HcNbNDGwPw9qz7dKwhcw5bqn6INE6GtaL0XfbQyvCimMmBDPRUa7j5vhbfb2NzUu0IKqm4CStXmC58EqGa9yI1oK4AY8mojajbE_sfCrbgVXoVF16h78ho2"/>
+<div>
+<p class="text-xs font-bold text-on-surface">Chef de Cuisine</p>
+<p class="text-[10px] text-on-surface-variant">Admin Paneli</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<main class="flex-1 ml-72 bg-white min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-[#fbf9f4]/80 backdrop-blur-md sticky top-0 z-40 w-full shadow-sm shadow-[#2d2926]/5 flex justify-between items-center px-12 py-8">
+<h2 class="text-2xl font-bold font-serif tracking-tight text-[#2D2926]">Menü ve Ürün Yönetimi</h2>
+<div class="flex items-center gap-4">
+<button class="px-6 py-2.5 rounded-xl border border-outline-variant/20 text-primary font-semibold text-sm hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-lg" data-icon="add_circle">add_circle</span>
+                    + Kategori Ekle
+                </button>
+<button class="px-6 py-2.5 rounded-xl btn-gradient text-white font-semibold text-sm shadow-lg shadow-[#A07830]/20 flex items-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-lg" data-icon="add">add</span>
+                    + Yeni Ürün Ekle
+                </button>
+<div class="h-8 w-[1px] bg-outline-variant/30 mx-2"></div>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</header>
+<div class="p-12 space-y-12 max-w-7xl mx-auto">
+<!-- Category Section -->
+<section>
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-serif text-xl text-[#2D2926]">Kategori Yönetimi</h3>
+<p class="text-sm text-on-surface-variant font-medium">Toplam 12 Kategori</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+<div class="p-6 bg-surface-container-low rounded-xl group hover:bg-surface-container transition-colors cursor-pointer relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="edit">edit</span>
+<span class="material-symbols-outlined text-sm text-error" data-icon="delete">delete</span>
+</div>
+<span class="material-symbols-outlined text-3xl text-primary mb-3 block" data-icon="coffee">coffee</span>
+<h4 class="font-semibold text-on-surface">Sıcak İçecekler</h4>
+<p class="text-xs text-on-surface-variant mt-1">24 Ürün Listelendi</p>
+</div>
+<div class="p-6 bg-surface-container-low rounded-xl group hover:bg-surface-container transition-colors cursor-pointer relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="edit">edit</span>
+<span class="material-symbols-outlined text-sm text-error" data-icon="delete">delete</span>
+</div>
+<span class="material-symbols-outlined text-3xl text-primary mb-3 block" data-icon="icecream">icecream</span>
+<h4 class="font-semibold text-on-surface">Soğuk İçecekler</h4>
+<p class="text-xs text-on-surface-variant mt-1">18 Ürün Listelendi</p>
+</div>
+<div class="p-6 bg-surface-container-low rounded-xl group hover:bg-surface-container transition-colors cursor-pointer relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="edit">edit</span>
+<span class="material-symbols-outlined text-sm text-error" data-icon="delete">delete</span>
+</div>
+<span class="material-symbols-outlined text-3xl text-primary mb-3 block" data-icon="cake">cake</span>
+<h4 class="font-semibold text-on-surface">Tatlılar</h4>
+<p class="text-xs text-on-surface-variant mt-1">12 Ürün Listelendi</p>
+</div>
+<div class="border-2 border-dashed border-outline-variant/40 rounded-xl flex flex-col items-center justify-center p-6 text-on-surface-variant hover:border-primary/40 hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined text-2xl mb-2" data-icon="add_box">add_box</span>
+<span class="text-xs font-bold uppercase tracking-widest">Kategori Ekle</span>
+</div>
+</div>
+</section>
+<!-- Modern Data Table -->
+<section>
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-serif text-xl text-[#2D2926]">Ürün Listesi</h3>
+<div class="flex gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg" data-icon="search">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-xl text-sm focus:ring-1 focus:ring-primary w-64 transition-all" placeholder="Ürün ara..." type="text"/>
+</div>
+<button class="p-2 bg-surface-container-low rounded-xl text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+</div>
+</div>
+<div class="bg-white rounded-2xl shadow-[0_20px_40px_rgba(45,41,38,0.04)] overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-8 py-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Görsel</th>
+<th class="px-8 py-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Ürün Adı</th>
+<th class="px-8 py-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Kategori</th>
+<th class="px-8 py-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Fiyat</th>
+<th class="px-8 py-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Durum</th>
+<th class="px-8 py-5 text-xs font-bold uppercase tracking-widest text-on-surface-variant text-right">İşlemler</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<!-- Row 1 -->
+<tr class="hover:bg-background transition-colors group">
+<td class="px-8 py-4">
+<img alt="Espresso" class="w-12 h-12 rounded-lg object-cover" data-alt="close-up of a double espresso in a small ceramic cup with rich crema on top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKMl4J5XFbzMI7TIGwpFlr0DY0E2qFmqUnzrvz-RqWNlWBoClhNe93_ZEA623-3UWNthNV__KiISJF6eoxYjAxZ3FcapnMoaTWeK_IzSzrIIDONyVGiOi1GI52mTg8uY4GNd2GTpNiNOMAY1HkTmbDGgkY7i6YBZXy0bE3UtcOD_NkijjTQ4cxkr-uAiEq4Hz0BcARh0Xu_wAMhwr9l2WUfdsaSyNL3G4qQlGG0DwPIJowviPDKxICNXGSHGZ9iuuWcjVSsG2_qFv_"/>
+</td>
+<td class="px-8 py-4">
+<p class="font-serif font-bold text-on-surface text-lg">Double Espresso</p>
+<p class="text-xs text-on-surface-variant">Yoğun aromalı klasik espresso</p>
+</td>
+<td class="px-8 py-4">
+<span class="text-sm text-on-surface">Sıcak İçecekler</span>
+</td>
+<td class="px-8 py-4">
+<span class="font-serif font-bold text-primary">₺80.00</span>
+</td>
+<td class="px-8 py-4">
+<span class="px-3 py-1 bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-tighter rounded-full">Aktif</span>
+</td>
+<td class="px-8 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary transition-colors" title="Düzenle">
+<span class="material-symbols-outlined text-lg" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary transition-colors" title="Gizle">
+<span class="material-symbols-outlined text-lg" data-icon="visibility_off">visibility_off</span>
+</button>
+<button class="p-2 hover:bg-error-container/20 rounded-lg text-error transition-colors" title="Sil">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-background transition-colors group">
+<td class="px-8 py-4">
+<img alt="Cappuccino" class="w-12 h-12 rounded-lg object-cover" data-alt="classic cappuccino with decorative milk foam art in a high-end cafe setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBvysuQgtLAEQUQpVFouxeaTp5Z2GR3Aic1PSresL6ixP2mVY2qh87iZAnc-0QSqzUsw7DSdyOdlvQDT3vO-XA2ok9YEJ-euVtCurWITSE0-cmF4WuV4C4GV71oRYW-iqcIEfE30ZOx7KWUXGQw0uamTEq22G67_t4_KaJ1nXukYLfMkDZ6JjiSKcDqN7DztmBs0BCaSDH8-OD2oZSLCYH9gAoTIZS4e4EVg4_rKE8PeVHPCN5eAYQC6hB13xPXu4DLPDp97ei43EF"/>
+</td>
+<td class="px-8 py-4">
+<p class="font-serif font-bold text-on-surface text-lg">Classic Cappuccino</p>
+<p class="text-xs text-on-surface-variant">Süt köpüğü ve kakao ile sunum</p>
+</td>
+<td class="px-8 py-4">
+<span class="text-sm text-on-surface">Sıcak İçecekler</span>
+</td>
+<td class="px-8 py-4">
+<span class="font-serif font-bold text-primary">₺120.00</span>
+</td>
+<td class="px-8 py-4">
+<span class="px-3 py-1 bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-tighter rounded-full">Aktif</span>
+</td>
+<td class="px-8 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="visibility_off">visibility_off</span>
+</button>
+<button class="p-2 hover:bg-error-container/20 rounded-lg text-error transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-background transition-colors group">
+<td class="px-8 py-4">
+<img alt="Burger" class="w-12 h-12 rounded-lg object-cover" data-alt="gourmet double cheese burger with melting cheese and fresh greens on a premium dark wooden board" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6PGeQdaZiNRVH-M8Dm3HDQaLtmj2wQAJcHW8C8TTnxfIwBhsR7_xcUsdmSC5x7FF55n7O_dW6hHANse9vCNMFwHUq2n4gzMW2mDiOjEdPN7T_4NWzguYobXpNAbJbMIV1juQPL4sXHoSQ9_G9w5NR4IWUIb0MYhi0ttKb0WOGP8YJg97W9OZBN_tOgMYonQqD3zF6oIY_FiGtqPkvAKyv30xT5APLJN0KI1KTmzN8ZsjBa53mnO_8rHmOHP0tzfVzgtZ64Gj073VQ"/>
+</td>
+<td class="px-8 py-4">
+<p class="font-serif font-bold text-on-surface text-lg">Double Cheese Burger</p>
+<p class="text-xs text-on-surface-variant">Özel sos ve çıtır patates eşliğinde</p>
+</td>
+<td class="px-8 py-4">
+<span class="text-sm text-on-surface">Ana Yemekler</span>
+</td>
+<td class="px-8 py-4">
+<span class="font-serif font-bold text-primary">₺340.00</span>
+</td>
+<td class="px-8 py-4">
+<span class="px-3 py-1 bg-stone-100 text-stone-500 text-[10px] font-bold uppercase tracking-tighter rounded-full">Pasif</span>
+</td>
+<td class="px-8 py-4 text-right">
+<div class="flex justify-end gap-2">
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="edit">edit</span>
+</button>
+<button class="p-2 hover:bg-surface-container rounded-lg text-secondary transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+</button>
+<button class="p-2 hover:bg-error-container/20 rounded-lg text-error transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+<!-- Pagination Placeholder -->
+<div class="px-8 py-6 flex items-center justify-between border-t border-surface-container">
+<p class="text-xs text-on-surface-variant">250 üründen 1-10 arası gösteriliyor</p>
+<div class="flex gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white text-xs font-bold">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface text-xs font-medium hover:bg-surface-container transition-colors">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface text-xs font-medium hover:bg-surface-container transition-colors">3</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

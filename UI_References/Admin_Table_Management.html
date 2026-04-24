@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Golden Hour - Masa Yönetimi</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@700&amp;family=Noto+Serif:wght@700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed": "#fcdeba",
+                    "surface-container": "#f0eee9",
+                    "on-primary-container": "#0a0400",
+                    "on-primary-fixed": "#281903",
+                    "surface-container-low": "#f5f3ee",
+                    "on-primary": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "on-background": "#1b1c19",
+                    "on-tertiary-container": "#150001",
+                    "tertiary-fixed": "#ffdad7",
+                    "on-tertiary-fixed-variant": "#930013",
+                    "on-surface-variant": "#4d453c",
+                    "surface-tint": "#715b3e",
+                    "on-primary-fixed-variant": "#574329",
+                    "secondary-container": "#dce2f3",
+                    "on-tertiary-fixed": "#410004",
+                    "inverse-on-surface": "#f2f1ec",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#b91a24",
+                    "tertiary-container": "#dd3739",
+                    "surface-container-high": "#eae8e3",
+                    "secondary-fixed": "#dce2f3",
+                    "on-secondary-fixed-variant": "#404754",
+                    "surface": "#fbf9f4",
+                    "on-secondary-fixed": "#151c27",
+                    "on-secondary-container": "#5e6572",
+                    "tertiary-fixed-dim": "#ffb3ad",
+                    "surface-variant": "#e4e2dd",
+                    "on-error-container": "#93000a",
+                    "inverse-surface": "#30312e",
+                    "primary-fixed-dim": "#dfc29f",
+                    "outline-variant": "#d1c4b9",
+                    "error-container": "#ffdad6",
+                    "primary-container": "#8b7355",
+                    "error": "#ba1a1a",
+                    "surface-bright": "#fbf9f4",
+                    "secondary": "#585f6c",
+                    "on-error": "#ffffff",
+                    "surface-dim": "#dbdad5",
+                    "background": "#fbf9f4",
+                    "outline": "#7f756b",
+                    "on-surface": "#1b1c19",
+                    "primary": "#715b3e",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-fixed-dim": "#c0c7d6",
+                    "surface-container-highest": "#e4e2dd",
+                    "inverse-primary": "#dfc29f"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Playfair Display", "serif"],
+                    "body": ["Inter", "sans-serif"],
+                    "label": ["Inter", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%);
+        }
+        .shadow-soft {
+            box-shadow: 0 20px 40px rgba(45, 41, 38, 0.05);
+        }
+        .glowing-ring {
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.1), 0 0 15px rgba(201, 168, 76, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+<!-- Sidebar Navigation Shell -->
+<aside class="flex flex-col h-full py-8 px-6 overflow-y-auto bg-[#f5f3ee] dark:bg-[#221f1d] h-screen w-72 left-0 top-0 fixed z-50">
+<div class="mb-12">
+<h1 class="font-serif text-xl italic text-[#715b3e] mb-1">Editorial Admin</h1>
+<p class="text-[0.6875rem] font-medium tracking-widest uppercase text-secondary">The Golden Hour</p>
+</div>
+<nav class="space-y-2 flex-grow">
+<!-- Dashboard -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-xl transition-all duration-300 hover:translate-x-1 hover:bg-[#e4e2dd] text-[#585f6c] dark:text-[#8b8b8b] opacity-80 font-sans text-sm font-medium tracking-wide uppercase" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<!-- Rezervasyonlar -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-xl transition-all duration-300 hover:translate-x-1 hover:bg-[#e4e2dd] text-[#585f6c] dark:text-[#8b8b8b] opacity-80 font-sans text-sm font-medium tracking-wide uppercase" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span>Rezervasyonlar</span>
+</a>
+<!-- Masalar (ACTIVE) -->
+<a class="flex items-center space-x-4 px-4 py-3 transition-all duration-200 hover:translate-x-1 text-[#715b3e] dark:text-[#C9A84C] font-bold border-r-4 border-[#C9A84C] bg-[#ffffff]/50 dark:bg-[#ffffff]/5 font-sans text-sm tracking-wide uppercase" href="#">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+<span>Masalar</span>
+</a>
+<!-- Menü -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-xl transition-all duration-300 hover:translate-x-1 hover:bg-[#e4e2dd] text-[#585f6c] dark:text-[#8b8b8b] opacity-80 font-sans text-sm font-medium tracking-wide uppercase" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span>Menü</span>
+</a>
+<!-- Personel -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-xl transition-all duration-300 hover:translate-x-1 hover:bg-[#e4e2dd] text-[#585f6c] dark:text-[#8b8b8b] opacity-80 font-sans text-sm font-medium tracking-wide uppercase" href="#">
+<span class="material-symbols-outlined" data-icon="badge">badge</span>
+<span>Personel</span>
+</a>
+</nav>
+<div class="mt-auto pt-8 border-t border-outline-variant/15">
+<button class="w-full gold-gradient text-white rounded-xl py-4 px-6 font-semibold flex items-center justify-center space-x-2 shadow-soft hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>New Reservation</span>
+</button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-72 min-h-screen bg-surface-container-lowest">
+<!-- Header -->
+<header class="h-20 flex justify-between items-center px-12 w-full sticky top-0 z-40 bg-[#fbf9f4]/80 backdrop-blur-xl">
+<h2 class="font-serif font-bold text-2xl tracking-tight text-primary">Masa Yönetimi</h2>
+<div class="flex items-center space-x-6">
+<button class="flex items-center space-x-2 text-primary border border-primary/20 px-6 py-2.5 rounded-full hover:bg-primary/5 transition-colors font-medium">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>Yeni Masa Ekle</span>
+</button>
+<div class="flex items-center space-x-4">
+<button class="text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full overflow-hidden">
+<img alt="Admin" class="w-full h-full object-cover" data-alt="Close-up portrait of a professional chef in white uniform smiling warmly in a high-end kitchen setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCckpu8eI1CZyzzgsf-qDWavy4Oqtu_DHoZdiepM40AjWHoi5LhydPCFNRWcSL674gdysbGnlUqKqSvlv28870nwzmDCTgsmCGoFfHJiqrVQfGGAzLwWRiJYLocCCaPaHpOB9QOQGNMxumSm8M-XouXzzNjKCM4xY5lCH5TDCvXoiPBDRc6b5f5XfXJKK6k8n9KP5Nfiuk1WTtz9QRic53y_-tFovVlfPhcDnbnPHGk_BiCRTY344HBP0iyqBfdJaIR8F8HF5CZlqFw"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Grid Container -->
+<div class="p-12">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+<!-- Card 1: Boş -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border border-transparent">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 1</h3>
+<span class="px-3 py-1 bg-surface-container-high text-secondary text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Boş</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$0.00</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 text-primary text-xs font-semibold tracking-widest uppercase border border-outline-variant/30 rounded-lg hover:bg-surface-container transition-colors">QR/Link Oluştur</button>
+<button class="w-full py-2.5 text-secondary/50 text-xs font-semibold tracking-widest uppercase cursor-not-allowed">Siparişi Temizle</button>
+</div>
+</div>
+<!-- Card 2: Servis Edildi -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border border-transparent">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 2</h3>
+<span class="px-3 py-1 bg-green-50 text-green-700 text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Servis Edildi</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$125.00</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 text-primary text-xs font-semibold tracking-widest uppercase border border-outline-variant/30 rounded-lg hover:bg-surface-container transition-colors">QR/Link Oluştur</button>
+<button class="w-full py-2.5 text-tertiary text-xs font-semibold tracking-widest uppercase border border-tertiary/10 rounded-lg hover:bg-tertiary/5 transition-colors">Siparişi Temizle</button>
+</div>
+</div>
+<!-- Card 3: Hazırlanıyor + Notification -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border-2 border-[#C9A84C]/20 glowing-ring">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 3</h3>
+<span class="px-3 py-1 bg-[#C9A84C]/10 text-[#A07830] text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Hazırlanıyor</span>
+</div>
+<div class="mb-4 bg-[#C9A84C]/5 p-3 rounded-lg flex items-center space-x-2">
+<span class="material-symbols-outlined text-[#A07830] text-lg" data-icon="restaurant">restaurant</span>
+<span class="text-[0.6875rem] font-bold text-[#A07830] tracking-wider uppercase">Yeni Sipariş</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$85.50</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 text-primary text-xs font-semibold tracking-widest uppercase border border-outline-variant/30 rounded-lg hover:bg-surface-container transition-colors">QR/Link Oluştur</button>
+<button class="w-full py-2.5 text-tertiary text-xs font-semibold tracking-widest uppercase border border-tertiary/10 rounded-lg hover:bg-tertiary/5 transition-colors">Siparişi Temizle</button>
+</div>
+</div>
+<!-- Card 4: Ödeme Bekliyor + Notification -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border border-transparent">
+<div class="absolute inset-0 bg-tertiary/[0.02] rounded-xl pointer-events-none"></div>
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 4</h3>
+<span class="px-3 py-1 bg-tertiary/10 text-tertiary text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Ödeme Bekliyor</span>
+</div>
+<div class="mb-4 bg-tertiary/10 p-3 rounded-lg flex items-center justify-center space-x-2">
+<span class="material-symbols-outlined text-tertiary text-lg" data-icon="notifications_active">notifications_active</span>
+<span class="text-[0.6875rem] font-bold text-tertiary tracking-wider uppercase">Garson Çağrıldı!</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$210.00</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 gold-gradient text-white text-xs font-bold tracking-widest uppercase rounded-lg shadow-sm">Ödeme Al</button>
+<button class="w-full py-2.5 text-tertiary text-xs font-semibold tracking-widest uppercase border border-tertiary/10 rounded-lg hover:bg-tertiary/5 transition-colors">Siparişi Temizle</button>
+</div>
+</div>
+<!-- Additional Rows -->
+<!-- Card 5 -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border border-transparent">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 5</h3>
+<span class="px-3 py-1 bg-surface-container-high text-secondary text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Boş</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$0.00</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 text-primary text-xs font-semibold tracking-widest uppercase border border-outline-variant/30 rounded-lg hover:bg-surface-container transition-colors">QR/Link Oluştur</button>
+<button class="w-full py-2.5 text-secondary/50 text-xs font-semibold tracking-widest uppercase cursor-not-allowed">Siparişi Temizle</button>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border border-transparent">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 6</h3>
+<span class="px-3 py-1 bg-green-50 text-green-700 text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Servis Edildi</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$340.00</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 text-primary text-xs font-semibold tracking-widest uppercase border border-outline-variant/30 rounded-lg hover:bg-surface-container transition-colors">QR/Link Oluştur</button>
+<button class="w-full py-2.5 text-tertiary text-xs font-semibold tracking-widest uppercase border border-tertiary/10 rounded-lg hover:bg-tertiary/5 transition-colors">Siparişi Temizle</button>
+</div>
+</div>
+<!-- Card 7 -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border border-transparent">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 7</h3>
+<span class="px-3 py-1 bg-[#C9A84C]/10 text-[#A07830] text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Hazırlanıyor</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$55.20</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 text-primary text-xs font-semibold tracking-widest uppercase border border-outline-variant/30 rounded-lg hover:bg-surface-container transition-colors">QR/Link Oluştur</button>
+<button class="w-full py-2.5 text-tertiary text-xs font-semibold tracking-widest uppercase border border-tertiary/10 rounded-lg hover:bg-tertiary/5 transition-colors">Siparişi Temizle</button>
+</div>
+</div>
+<!-- Card 8 -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-soft flex flex-col relative border border-transparent">
+<div class="flex justify-between items-start mb-6">
+<h3 class="font-serif text-2xl font-bold text-primary">Masa 8</h3>
+<span class="px-3 py-1 bg-surface-container-high text-secondary text-[0.6875rem] font-medium rounded-full tracking-wider uppercase">Boş</span>
+</div>
+<div class="mb-8">
+<p class="text-[0.6875rem] text-secondary tracking-widest uppercase mb-1">Toplam Tutar</p>
+<p class="font-serif text-xl text-on-surface">$0.00</p>
+</div>
+<div class="mt-auto space-y-3">
+<button class="w-full py-2.5 text-primary text-xs font-semibold tracking-widest uppercase border border-outline-variant/30 rounded-lg hover:bg-surface-container transition-colors">QR/Link Oluştur</button>
+<button class="w-full py-2.5 text-secondary/50 text-xs font-semibold tracking-widest uppercase cursor-not-allowed">Siparişi Temizle</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footnote / Status Overview -->
+<footer class="mt-auto p-12 pt-0">
+<div class="bg-surface-container-low rounded-xl px-8 py-6 flex items-center justify-between">
+<div class="flex space-x-12">
+<div class="flex items-center space-x-3">
+<div class="w-2 h-2 rounded-full bg-surface-container-high"></div>
+<span class="text-[0.6875rem] text-secondary font-medium tracking-wider uppercase">Boş: 4</span>
+</div>
+<div class="flex items-center space-x-3">
+<div class="w-2 h-2 rounded-full bg-green-500"></div>
+<span class="text-[0.6875rem] text-secondary font-medium tracking-wider uppercase">Servis Edildi: 2</span>
+</div>
+<div class="flex items-center space-x-3">
+<div class="w-2 h-2 rounded-full bg-[#C9A84C]"></div>
+<span class="text-[0.6875rem] text-secondary font-medium tracking-wider uppercase">Hazırlanıyor: 2</span>
+</div>
+<div class="flex items-center space-x-3">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="text-[0.6875rem] text-secondary font-medium tracking-wider uppercase">Ödeme Bekliyor: 1</span>
+</div>
+</div>
+<div class="text-[0.6875rem] text-secondary/70 font-medium italic">Son güncelleme: 14:42</div>
+</div>
+</footer>
+</main>
+</body></html>

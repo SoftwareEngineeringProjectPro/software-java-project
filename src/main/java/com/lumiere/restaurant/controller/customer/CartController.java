@@ -57,7 +57,7 @@ public class CartController {
         model.addAttribute("tableName", qrSession.getTable().getDisplayName());
 
         // Pass customer points info if logged in
-        UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY);
+        UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY + "_" + token);
         if (custId != null) {
             customerAccountService.findById(custId).ifPresent(acc -> {
                 model.addAttribute("customerPoints", acc.getPoints());
@@ -142,7 +142,7 @@ public class CartController {
         }
 
         // Apply loyalty points discount if requested
-        UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY);
+        UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY + "_" + token);
         java.math.BigDecimal appliedDiscount = java.math.BigDecimal.ZERO;
         if (redeemPoints && custId != null) {
             appliedDiscount = customerAccountService.redeemPoints(custId, cart.getTotal());

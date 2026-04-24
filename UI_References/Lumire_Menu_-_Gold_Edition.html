@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif:wght@700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-dim": "#dbdad5",
+                      "on-tertiary-fixed-variant": "#930013",
+                      "on-secondary-fixed-variant": "#404754",
+                      "on-secondary": "#ffffff",
+                      "tertiary-fixed-dim": "#ffb3ad",
+                      "surface-container-highest": "#e4e2dd",
+                      "on-secondary-container": "#5e6572",
+                      "inverse-primary": "#dfc29f",
+                      "secondary-fixed-dim": "#c0c7d6",
+                      "on-error": "#ffffff",
+                      "outline": "#7f756b",
+                      "on-primary-container": "#0a0400",
+                      "surface-container-high": "#eae8e3",
+                      "on-tertiary-container": "#150001",
+                      "primary": "#715b3e",
+                      "secondary-container": "#dce2f3",
+                      "primary-fixed-dim": "#dfc29f",
+                      "tertiary": "#b91a24",
+                      "surface-container-lowest": "#ffffff",
+                      "on-background": "#1b1c19",
+                      "surface-tint": "#715b3e",
+                      "on-primary": "#ffffff",
+                      "surface-variant": "#e4e2dd",
+                      "on-primary-fixed-variant": "#574329",
+                      "outline-variant": "#d1c4b9",
+                      "primary-container": "#8b7355",
+                      "on-error-container": "#93000a",
+                      "background": "#fbf9f4",
+                      "primary-fixed": "#fcdeba",
+                      "on-surface-variant": "#4d453c",
+                      "inverse-on-surface": "#f2f1ec",
+                      "secondary-fixed": "#dce2f3",
+                      "inverse-surface": "#30312e",
+                      "surface-container": "#f0eee9",
+                      "tertiary-fixed": "#ffdad7",
+                      "on-primary-fixed": "#281903",
+                      "tertiary-container": "#dd3739",
+                      "surface-container-low": "#f5f3ee",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary-fixed": "#151c27",
+                      "secondary": "#585f6c",
+                      "on-tertiary-fixed": "#410004",
+                      "on-surface": "#1b1c19",
+                      "error": "#ba1a1a",
+                      "error-container": "#ffdad6",
+                      "surface-bright": "#fbf9f4",
+                      "surface": "#fbf9f4"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": [
+                              "Noto Serif"
+                      ],
+                      "body": [
+                              "Inter"
+                      ],
+                      "label": [
+                              "Inter"
+                      ]
+              }
+            },
+          }
+        }
+      </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .serif-display { font-family: 'Playfair Display', serif; }
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%);
+        }
+        body { background-color: #fbf9f4; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body text-on-surface selection:bg-primary/20">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#fbf9f4]/80 dark:bg-[#2D2926]/80 backdrop-blur-xl">
+<div class="flex justify-between items-center px-6 py-4 w-full">
+<div class="flex items-center gap-4">
+<button class="active:scale-95 duration-200 transition-opacity hover:opacity-80 text-[#715b3e] dark:text-[#C9A84C]">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</div>
+<h1 class="font-serif text-2xl font-bold text-[#2D2926] dark:text-[#fbf9f4] tracking-widest uppercase">LUMIÈRE</h1>
+<button class="font-serif text-xs uppercase tracking-widest text-[#715b3e] dark:text-[#C9A84C] hover:opacity-80 active:scale-95 duration-200">
+                CALL WAITER
+            </button>
+</div>
+</header>
+<main class="pt-24 pb-32 max-w-2xl mx-auto px-6">
+<!-- Search Bar Section -->
+<div class="mb-8">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-on-surface-variant/50">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-xl py-4 pl-12 pr-4 text-sm focus:ring-1 focus:ring-primary/20 placeholder:text-on-surface-variant/40 placeholder:italic" placeholder="Search our signature dishes..." type="text"/>
+</div>
+</div>
+<!-- Category Filters -->
+<div class="flex gap-4 overflow-x-auto pb-8 no-scrollbar scroll-smooth">
+<button class="whitespace-nowrap px-6 py-2 rounded-full bg-primary text-white text-xs font-semibold uppercase tracking-wider transition-all">All</button>
+<button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium uppercase tracking-wider hover:bg-surface-container-highest transition-all">Hot Drinks</button>
+<button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium uppercase tracking-wider hover:bg-surface-container-highest transition-all">Signature Cocktails</button>
+<button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium uppercase tracking-wider hover:bg-surface-container-highest transition-all">Entrées</button>
+<button class="whitespace-nowrap px-6 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-medium uppercase tracking-wider hover:bg-surface-container-highest transition-all">Main Course</button>
+</div>
+<!-- Menu List Section -->
+<section class="space-y-12">
+<!-- Row 1 -->
+<div class="flex items-center gap-6 group">
+<div class="w-[100px] h-[100px] flex-shrink-0 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Gourmet latte art in a white ceramic cup on a marble table with soft golden morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXWjyzt5d0V22IO3VOWq77RzSnr-5JC2ysbRFoMVRYZuyEj3ValLQ4pkk_f3UsxX0RI70-q-WKKS_xE3R2ZPpDODl5RvPBdYefZ9McmSi9iZX7gFaFPlW8m2sgo2Qw_h28UZ9KzaHmIusg0LwkmmTn-GFBhyqned4QIyHyG9M6dQvsxPratbrTZwHlBxFN-TE2vFV8LVzuTl3TG1mW3oqtIurVjukvhybqV5VlnXbpSw9RcddE3BVUKNV2N2OXixQwCycbNywTh6xo"/>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-headline text-[#A07830] text-lg font-bold leading-tight">Gold Leaf Cappuccino</h3>
+<p class="text-on-surface-variant text-sm mt-1 max-w-[240px]">Double shot espresso, micro-foam, and 24k edible gold flakes.</p>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="font-headline text-[#A07830] font-bold">$18.00</span>
+<button class="w-10 h-10 rounded-full border border-[#C9A84C] flex items-center justify-center text-[#C9A84C] hover:bg-primary hover:text-white transition-all active:scale-90">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="flex items-center gap-6 group">
+<div class="w-[100px] h-[100px] flex-shrink-0 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Exquisite dark chocolate fondant cake with a melting center on a minimalist plate with a gold spoon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYTHAlX-T0GRq2YmzqG536SFG1ONcmNO0wIR6m7iODm_8PYPdih-ldLLDcr94Kl4-ZREj3bMoCdlvxRUgdt7uu4EKVXeKv3cGqb5IA_VKuKOf86yvNJ6AX2CFL8zpodOvY0aXnpnp1HgMk1u39iFPezrYlloFeOHNIVX71d5JeJbE0wDvLWHWVAs4P9b7ge3CnXsm4kap4P92D2l8t_09Htkx507A03BhOfSyFqC4j4VPPoZo7scV9lMj2Ot6lhBsvg6EBw4iL94oW"/>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-headline text-[#A07830] text-lg font-bold leading-tight">Truffle Cocoa Symphony</h3>
+<p class="text-on-surface-variant text-sm mt-1 max-w-[240px]">Rare Peruvian cocoa blended with a hint of white truffle essence.</p>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="font-headline text-[#A07830] font-bold">$24.00</span>
+<button class="w-10 h-10 rounded-full border border-[#C9A84C] flex items-center justify-center text-[#C9A84C] hover:bg-primary hover:text-white transition-all active:scale-90">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center gap-6 group">
+<div class="w-[100px] h-[100px] flex-shrink-0 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Vibrant luxury cocktail in a crystal glass garnished with fresh herbs and citrus in a moody lounge setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS-B4J0sfJglnOwowBEql9R-yykEMCfx5rhWGY7uu_t7jVbyQQuZoW7ii4ihdNUc-KgFQ9H4t0JnvdJv3AkknhS1lHQvwd6pwlnjNyK6K-yKOyCvDJNPYLhrCQK_zaEA1o4_gFb-muASMTzzWwO8wJ3iUB6cOzSeZ-nzH8YAEj7HksgOEquBRj1EN4tEhm2H-iSR7RaIDmwyNBNIPdyC4dhJ7tsVejp99rUdx1o08dVLZ_wHnmYQFXmQS_K4Ga2CgXzLA8Qwl0q9Io"/>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-headline text-[#A07830] text-lg font-bold leading-tight">Azure Moon Nectar</h3>
+<p class="text-on-surface-variant text-sm mt-1 max-w-[240px]">Blueberry-infused artisan gin with sparkling champagne and lavender.</p>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="font-headline text-[#A07830] font-bold">$32.00</span>
+<button class="w-10 h-10 rounded-full border border-[#C9A84C] flex items-center justify-center text-[#C9A84C] hover:bg-primary hover:text-white transition-all active:scale-90">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="flex items-center gap-6 group">
+<div class="w-[100px] h-[100px] flex-shrink-0 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Pan-seared sea scallops on a bed of vibrant green pea puree with microgreens in an editorial food style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCs8gRHR5DZRsoSDrVxi3v0gtZK9egxU0kuKchWSooFKpPNcJDoprRIgCNetvcic5naLYQd8Tx9fZq7VPnHgjRKKZcgKCqe-IdfO_oWKAY4gBLGqi0MFmMr4XwVEwKFNkCY8YIlDpDj-EibFevBdZsUDFDlF_XFPu90gedoLpXSUJFVcgGMn9WxxhCOeFKwMVVTSW2OY8bVV7oN3T-GAsHHNyMdrHHAcVRw3UlmSdxtnvYR3MzcFgzUDlNp1Hz0W8QZDnXdF-jgpZoL"/>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-headline text-[#A07830] text-lg font-bold leading-tight">Scallops au Champagne</h3>
+<p class="text-on-surface-variant text-sm mt-1 max-w-[240px]">Hokkaido scallops poached in vintage Dom Pérignon butter.</p>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="font-headline text-[#A07830] font-bold">$45.00</span>
+<button class="w-10 h-10 rounded-full border border-[#C9A84C] flex items-center justify-center text-[#C9A84C] hover:bg-primary hover:text-white transition-all active:scale-90">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+<!-- Row 5 -->
+<div class="flex items-center gap-6 group">
+<div class="w-[100px] h-[100px] flex-shrink-0 rounded-[12px] overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Handmade wild mushroom ravioli with fresh herbs and a drizzle of truffle oil on a luxury ceramic plate" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGTDQWbofqlIr9LcUiNTXTmTceFgZizJpBR5eNXvoCJJM0CFdI-rG3A4iZmBtfb0XoOh0IXizWmPXGxdTFtEj12HzXXDHHiP001hLOj0elzOzsKpMJNg8Ef07L3Dn9QK36e87zMvrC6SCxlZWvNZyb8O9FGpkA-RQ1bTQvKSDS8N9xhNU5BEaxOY73DeX_1yTVD-aIjLMuJkuH4399uzAhFBKtrXpEl6ogCb6XtrWeMAfTqUZN27oV_fjR6_lAZSeIuAdmi7H8XpYM"/>
+</div>
+<div class="flex-grow flex flex-col justify-center">
+<h3 class="font-headline text-[#A07830] text-lg font-bold leading-tight">Forest Whisper Pasta</h3>
+<p class="text-on-surface-variant text-sm mt-1 max-w-[240px]">Hand-cut tagliatelle with wild morels and a hint of smoked rosemary.</p>
+</div>
+<div class="flex flex-col items-end gap-3">
+<span class="font-headline text-[#A07830] font-bold">$38.00</span>
+<button class="w-10 h-10 rounded-full border border-[#C9A84C] flex items-center justify-center text-[#C9A84C] hover:bg-primary hover:text-white transition-all active:scale-90">
+<span class="material-symbols-outlined">add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Floating View Cart CTA -->
+<div class="fixed bottom-28 left-1/2 -translate-x-1/2 w-[calc(100%-48px)] max-w-sm z-40">
+<button class="w-full bg-gold-gradient text-white py-4 rounded-xl flex justify-between px-8 shadow-[0_20px_40px_rgba(45,41,38,0.15)] active:scale-[0.98] transition-transform">
+<span class="font-bold text-sm tracking-widest uppercase">View My Order</span>
+<span class="font-bold text-sm">$128.00</span>
+</button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center pt-3 pb-8 px-4 bg-[#e4e2dd]/90 dark:bg-[#1a1816]/90 backdrop-blur-2xl rounded-t-[24px] z-50 shadow-[0_-20px_40px_rgba(45,41,38,0.05)]">
+<div class="flex flex-col items-center justify-center text-[#715b3e] font-semibold">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-sans text-[10px] uppercase tracking-wider mt-1">Discover</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#4d453c]/60 hover:text-[#8B7355] transition-colors">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+<span class="font-sans text-[10px] uppercase tracking-wider mt-1">Orders</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#4d453c]/60 hover:text-[#8B7355] transition-colors">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+<span class="font-sans text-[10px] uppercase tracking-wider mt-1">Cart</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#4d453c]/60 hover:text-[#8B7355] transition-colors">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-sans text-[10px] uppercase tracking-wider mt-1">Account</span>
+</div>
+</nav>
+</body></html>

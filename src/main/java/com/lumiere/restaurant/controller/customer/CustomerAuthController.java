@@ -40,7 +40,7 @@ public class CustomerAuthController {
         // table must be able to switch to their own account on the same device.
         // Instead, pass the currently-signed-in customer so the template can show
         // a "switch account" banner above the form.
-        UUID existingId = (UUID) session.getAttribute(SESSION_KEY);
+        UUID existingId = (UUID) session.getAttribute(SESSION_KEY + "_" + token);
         if (existingId != null) {
             customerAccountService.findById(existingId)
                     .ifPresent(acc -> model.addAttribute("currentCustomer", acc));
@@ -62,7 +62,7 @@ public class CustomerAuthController {
             ra.addFlashAttribute("errorMsg", "E-posta veya şifre hatalı.");
             return "redirect:/customer/auth/login?token=" + token;
         }
-        session.setAttribute(SESSION_KEY, acc.get().getId());
+        session.setAttribute(SESSION_KEY + "_" + token, acc.get().getId());
         if (redirect != null && !redirect.isBlank()) return "redirect:" + redirect;
         return "redirect:/customer/account?token=" + token;
     }
@@ -88,7 +88,7 @@ public class CustomerAuthController {
             ra.addFlashAttribute("errorMsg", "Bu e-posta adresi zaten kayıtlı.");
             return "redirect:/customer/auth/register?token=" + token;
         }
-        session.setAttribute(SESSION_KEY, acc.get().getId());
+        session.setAttribute(SESSION_KEY + "_" + token, acc.get().getId());
         ra.addFlashAttribute("successMsg", "Hesabınız oluşturuldu! Hoş geldiniz, " + acc.get().getName() + ".");
         return "redirect:/customer/account?token=" + token;
     }
@@ -97,7 +97,7 @@ public class CustomerAuthController {
 
     @PostMapping("/logout")
     public String logout(@RequestParam String token, HttpSession session) {
-        session.removeAttribute(SESSION_KEY);
+        session.removeAttribute(SESSION_KEY + "_" + token);
         return "redirect:/customer/account?token=" + token;
     }
 }
