@@ -424,7 +424,6 @@ function qrClick(btn){
 function linkClick(btn){
     const c   = card(btn);
     const id  = c.dataset.id;
-    const num = c.dataset.num;
     const hasQr = c.dataset.hasQr === 'true';
 
     document.getElementById('linkTitle').textContent = c.dataset.name;
@@ -436,17 +435,9 @@ function linkClick(btn){
     } else {
         document.getElementById('linkNoQr').classList.add('hidden');
         document.getElementById('linkWrap').classList.remove('hidden');
-        const input = document.getElementById('linkInput');
-        input.value = 'Loading…';
-        fetch('/admin/tables/' + id + '/token')
-            .then(r => r.text())
-            .then(token => {
-                token = token.trim();
-                input.value = token
-                    ? window.location.origin + '/customer/menu?token=' + token
-                    : 'No active session — generate QR first';
-            })
-            .catch(() => { input.value = 'Error loading token'; });
+        // Permanent scan URL — works even after table reset (session is created lazily on scan)
+        document.getElementById('linkInput').value =
+            window.location.origin + '/customer/scan?t=' + id;
     }
     openModal('linkM');
 }

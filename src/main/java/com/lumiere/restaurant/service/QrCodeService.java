@@ -7,9 +7,7 @@ import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
-import com.lumiere.restaurant.domain.dao.QrSessionDao;
 import com.lumiere.restaurant.domain.dao.TableDao;
-import com.lumiere.restaurant.domain.entity.QrSession;
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.time.Instant;
 import java.util.Base64;
 import java.util.EnumMap;
 import java.util.Map;
@@ -43,27 +40,21 @@ public class QrCodeService {
 
     private static final int QR_SIZE = 300;
 
-    private final QrSessionDao qrSessionDao;
     private final TableDao tableDao;
 
-    public QrCodeService(QrSessionDao qrSessionDao, TableDao tableDao) {
-        this.qrSessionDao = qrSessionDao;
+    public QrCodeService(TableDao tableDao) {
         this.tableDao = tableDao;
     }
 
     /**
-     * Generates a new QR session for the given table and returns a Base64 PNG data URI.
+     * Generates (or regenerates) the QR code image for a table and stores it.
      *
-     * <p>Steps:
-     * <ol>
-     *   <li>Generates a unique session token (UUID)</li>
-     *   <li>Creates the customer URL: {@code /customer/menu?token=<token>}</li>
-     *   <li>Encodes the URL into a QR code image</li>
-     *   <li>Persists the QrSession in the database</li>
-     *   <li>Updates the table's qrCodeUrl with the data URI</li>
-     * </ol>
+     * <p>The QR image encodes a <em>permanent</em> scan URL that uses the table's UUID:
+     * {@code /customer/scan?t=<tableId>}. This URL is stable — it never changes even
+     * after checkout or table reset, so the physical QR sticker on the table always
+     * works. Sessions are created lazily the first time a customer hits that endpoint.
      *
-     * @param tableId the UUID of the table to generate a QR for
+     * @param tableId the UUID of the table
      * @return Base64-encoded PNG data URI (starts with {@code data:image/png;base64,})
      */
     @Transactional
@@ -71,20 +62,9 @@ public class QrCodeService {
         RestaurantTable table = tableDao.findById(tableId)
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Table not found: " + tableId));
 
-        String token = UUID.randomUUID().toString().replace("-", "");
-        String customerUrl = baseUrl + "/customer/menu?token=" + token;
-
-        String dataUri = generateQrDataUri(customerUrl);
-
-        // Deactivate all existing sessions for this table (permanent QR — one active session at a time)
-        qrSessionDao.findActiveByTable(table).forEach(s -> {
-            s.setActive(false);
-            qrSessionDao.save(s);
-        });
-
-        // Create new session with no expiry (null = permanent)
-        QrSession session = new QrSession(table, token, null);
-        qrSessionDao.save(session);
+        // Permanent URL — uses table ID, not a session token
+        String scanUrl = baseUrl + "/customer/scan?t=" + tableId;
+        String dataUri = generateQrDataUri(scanUrl);
 
         table.setQrCodeUrl(dataUri);
         tableDao.save(table);
