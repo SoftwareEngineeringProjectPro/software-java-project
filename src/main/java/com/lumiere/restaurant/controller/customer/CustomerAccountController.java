@@ -49,9 +49,13 @@ public class CustomerAccountController {
         CartDto cart = (CartDto) session.getAttribute("cart_" + token);
         int cartCount = cart != null ? cart.getTotalItemCount() : 0;
 
-        var activeOrders = orderDao.findByTable(qrSession.getTable())
+        // Show only orders from the current QR session (not from past sittings at this table).
+        // SERVED and PAID orders are excluded — those are already settled; CANCELLED are excluded too.
+        var activeOrders = orderDao.findBySession(qrSession)
                 .stream()
-                .filter(o -> o.getStatus() != OrderStatus.SERVED && o.getStatus() != OrderStatus.CANCELLED)
+                .filter(o -> o.getStatus() != OrderStatus.SERVED
+                          && o.getStatus() != OrderStatus.PAID
+                          && o.getStatus() != OrderStatus.CANCELLED)
                 .toList();
 
         model.addAttribute("sessionToken", token);
