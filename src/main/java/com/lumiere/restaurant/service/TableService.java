@@ -1,9 +1,11 @@
 package com.lumiere.restaurant.service;
 
 import com.lumiere.restaurant.domain.dao.OrderDao;
+import com.lumiere.restaurant.domain.dao.QrSessionDao;
 import com.lumiere.restaurant.domain.dao.TableDao;
 import com.lumiere.restaurant.domain.entity.Order;
 import com.lumiere.restaurant.domain.entity.OrderItem;
+import com.lumiere.restaurant.domain.entity.QrSession;
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.enums.OrderStatus;
 import com.lumiere.restaurant.domain.enums.TableStatus;
@@ -29,10 +31,12 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
 
     private final TableDao tableDao;
     private final OrderDao orderDao;
+    private final QrSessionDao qrSessionDao;
 
-    public TableService(TableDao tableDao, OrderDao orderDao) {
+    public TableService(TableDao tableDao, OrderDao orderDao, QrSessionDao qrSessionDao) {
         this.tableDao = tableDao;
         this.orderDao = orderDao;
+        this.qrSessionDao = qrSessionDao;
     }
 
     @Override
@@ -89,13 +93,26 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     }
 
     /**
+     * Deactivates all active QR sessions for a table so that subsequent visits
+     * to the table-detail page start with a clean slate.
+     */
+    private void closeActiveSessions(RestaurantTable table) {
+        for (QrSession session : qrSessionDao.findActiveByTable(table)) {
+            session.setActive(false);
+            qrSessionDao.save(session);
+        }
+    }
+
+    /**
      * Forcefully resets a table to EMPTY (admin override — bypasses transition rules).
+     * Also deactivates any open QR sessions so the detail page shows no stale orders.
      */
     @Transactional
     public RestaurantTable resetTable(UUID tableId) {
         RestaurantTable table = findByIdOrThrow(tableId);
         table.setStatus(TableStatus.EMPTY);
         table.setWaiterCalled(false);
+        closeActiveSessions(table);
         return tableDao.save(table);
     }
 
@@ -148,6 +165,7 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
 
         table.setStatus(TableStatus.EMPTY);
         table.setWaiterCalled(false);
+        closeActiveSessions(table);
         tableDao.save(table);
 
         return net;
@@ -181,6 +199,7 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         if (!anyServedRemaining) {
             table.setStatus(TableStatus.EMPTY);
             table.setWaiterCalled(false);
+            closeActiveSessions(table);
             tableDao.save(table);
         }
 
@@ -285,6 +304,7 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         if (!anyServedLeft) {
             table.setStatus(TableStatus.EMPTY);
             table.setWaiterCalled(false);
+            closeActiveSessions(table);
             tableDao.save(table);
         }
 

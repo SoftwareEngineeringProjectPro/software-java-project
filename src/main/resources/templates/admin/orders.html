@@ -43,7 +43,7 @@
             </div>
             <div class="topbar-actions">
                 <!-- Status filter -->
-                <form th:action="@{/admin/orders}" method="get" class="flex gap-2">
+                <form th:action="@{/admin/orders}" method="get" class="flex gap-2" id="filterForm">
                     <select name="status" class="form-control" onchange="this.form.submit()" style="width:auto;">
                         <option value="" th:text="#{order.all.statuses}">All Statuses</option>
                         <option value="PENDING"   th:selected="${statusFilter == 'PENDING'}"   th:text="#{status.pending}">Pending</option>
@@ -53,6 +53,12 @@
                         <option value="CANCELLED" th:selected="${statusFilter == 'CANCELLED'}" th:text="#{status.cancelled}">Cancelled</option>
                     </select>
                 </form>
+                <!-- Auto-refresh countdown button -->
+                <button id="refreshBtn" onclick="manualRefresh()"
+                        style="display:flex;align-items:center;gap:6px;padding:.35rem .75rem;border-radius:8px;border:1px solid rgba(113,91,62,0.3);background:rgba(113,91,62,0.06);color:#715b3e;cursor:pointer;font-size:.8rem;font-weight:600;">
+                    <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
+                    <span id="countdown" style="font-variant-numeric:tabular-nums;">10</span>s
+                </button>
             </div>
         </div>
 
@@ -149,5 +155,20 @@
 
     </main>
 </div>
+
+<script>
+/* ── Auto-refresh every 10 s (preserves current status filter) ── */
+let _count = 10;
+const _cd  = document.getElementById('countdown');
+const _icon = document.getElementById('refreshIcon');
+const _timer = setInterval(() => {
+    _count--;
+    if (_cd)   _cd.textContent = _count;
+    if (_count <= 3 && _icon) _icon.style.animation = 'spin .6s linear infinite';
+    if (_count <= 0) { clearInterval(_timer); location.reload(); }
+}, 1000);
+function manualRefresh() { clearInterval(_timer); location.reload(); }
+</script>
+<style>@keyframes spin{to{transform:rotate(360deg);}}</style>
 </body>
 </html>

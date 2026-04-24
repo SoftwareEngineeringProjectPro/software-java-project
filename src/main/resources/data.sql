@@ -6,6 +6,12 @@
 
 -- NULL waiter_called degerlerini duzelt (eski satırlar icin)
 UPDATE restaurant_tables SET waiter_called = false WHERE waiter_called IS NULL;
+
+-- orders_status_check kısıtını PAID içerecek şekilde güncelle
+-- (PAID sonradan eklenen bir enum değeri olduğu için eski kısıt bunu kapsamıyor)
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_status_check;
+ALTER TABLE orders ADD CONSTRAINT orders_status_check
+  CHECK (status IN ('PENDING','PREPARING','READY','SERVED','PAID','CANCELLED'));
 --   kitchen123 → $2a$10$Ruq8ent5FA2.VW64vBzkne3OivxidAn9WzghhMcxuKS3Ua74w9YMC
 --   waiter123  → $2a$10$4z/65YmvAjhuy1Pn1ZhQceByRB8tlvs3iudUH2SxdFSFlnmYqDgra
 -- ============================================================

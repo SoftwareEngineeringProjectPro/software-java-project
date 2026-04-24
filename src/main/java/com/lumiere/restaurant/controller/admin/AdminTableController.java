@@ -103,13 +103,21 @@ public class AdminTableController {
     public String tables(Model model) {
         List<RestaurantTable> tables = tableService.findAll();
 
-        // Build per-table map of active orders (PENDING / PREPARING / READY only)
+        // Build per-table map — only orders from the CURRENT active QR session
+        // so that orders from previous sessions never bleed through after reset/checkout.
         Map<UUID, List<Order>> tableOrders = new LinkedHashMap<>();
         for (RestaurantTable t : tables) {
-            List<Order> active = orderDao.findByTable(t).stream()
-                    .filter(o -> o.getStatus() != OrderStatus.CANCELLED
-                              && o.getStatus() != OrderStatus.SERVED)
-                    .collect(Collectors.toList());
+            var sessions = qrSessionDao.findActiveByTable(t);
+            List<Order> active;
+            if (sessions.isEmpty()) {
+                active = Collections.emptyList();
+            } else {
+                active = orderDao.findBySession(sessions.get(0)).stream()
+                        .filter(o -> o.getStatus() != OrderStatus.CANCELLED
+                                  && o.getStatus() != OrderStatus.SERVED
+                                  && o.getStatus() != OrderStatus.PAID)
+                        .collect(Collectors.toList());
+            }
             tableOrders.put(t.getId(), active);
         }
 
