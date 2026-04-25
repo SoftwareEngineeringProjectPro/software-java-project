@@ -12,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.lumiere.restaurant.service.CustomerAccountService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -29,13 +30,34 @@ public class AdminTableController {
     private final QrCodeService qrCodeService;
     private final QrSessionDao qrSessionDao;
     private final OrderDao orderDao;
+    private final CustomerAccountService customerAccountService;
 
     public AdminTableController(TableService tableService, QrCodeService qrCodeService,
-                                QrSessionDao qrSessionDao, OrderDao orderDao) {
+                                QrSessionDao qrSessionDao, OrderDao orderDao, CustomerAccountService customerAccountService) {
         this.tableService = tableService;
         this.qrCodeService = qrCodeService;
         this.qrSessionDao = qrSessionDao;
         this.orderDao = orderDao;
+        this.customerAccountService = customerAccountService;
+    }
+
+    @GetMapping("/customer-lookup")
+    @ResponseBody
+    public ResponseEntity<?> lookupCustomer(@RequestParam String query) {
+        try {
+            return customerAccountService.findByEmailOrPhone(query)
+                    .map(acc -> {
+                        Map<String, Object> data = new HashMap<>();
+                        data.put("id", acc.getId());
+                        data.put("name", acc.getName());
+                        data.put("points", acc.getPoints() != null ? acc.getPoints() : 0);
+                        data.put("redeemableAmount", acc.getRedeemableAmount());
+                        return ResponseEntity.ok(data);
+                    })
+                    .orElse(ResponseEntity.notFound().build());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(e.getMessage());
+        }
     }
 
     /** Returns the active QR session token for a table (used by the Link modal). */
@@ -134,9 +156,9 @@ public class AdminTableController {
                               RedirectAttributes ra) {
         try {
             RestaurantTable t = tableService.createTable(tableNumber, name, capacity);
-            ra.addFlashAttribute("successMsg", t.getDisplayName() + " oluşturuldu.");
+            ra.addFlashAttribute("successMsg", t.getDisplayName() + " created.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
         }
         return "redirect:/admin/tables";
     }
@@ -160,9 +182,9 @@ public class AdminTableController {
         try {
             BigDecimal total = tableService.payOrder(orderId);
             ra.addFlashAttribute("successMsg",
-                    "Sipariş ödendi. Tutar: ₺" + total);
+                    "Order paid. Amount: $" + total);
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
         }
         return "redirect:/admin/tables/" + id;
     }
@@ -174,6 +196,7 @@ public class AdminTableController {
     @PostMapping("/{id}/split-pay")
     public String splitPay(@PathVariable UUID id,
                            @RequestParam(defaultValue = "0") BigDecimal discountAmount,
+                           @RequestParam(required = false) UUID customerId,
                            @RequestParam(defaultValue = "cash") String paymentMethod,
                            @RequestParam Map<String, String> allParams,
                            RedirectAttributes ra) {
@@ -192,14 +215,14 @@ public class AdminTableController {
             return "redirect:/admin/tables/" + id;
         }
         try {
-            BigDecimal net = tableService.splitPay(id, itemQtys, discountAmount);
+            BigDecimal net = tableService.splitPay(id, itemQtys, discountAmount, customerId);
             String methodLabel = switch (paymentMethod) {
                 case "card"  -> "Card";
                 case "other" -> "Other";
                 default      -> "Cash";
             };
             ra.addFlashAttribute("successMsg",
-                    "Payment processed (" + methodLabel + "). Amount: ₺" + net);
+                    "Payment processed (" + methodLabel + "). Amount: $" + net);
         } catch (Exception e) {
             ra.addFlashAttribute("errorMsg", "Payment error: " + e.getMessage());
         }
@@ -209,19 +232,20 @@ public class AdminTableController {
     @PostMapping("/{id}/checkout")
     public String checkout(@PathVariable UUID id,
                            @RequestParam(defaultValue = "0") BigDecimal discountAmount,
+                           @RequestParam(required = false) UUID customerId,
                            @RequestParam(defaultValue = "cash") String paymentMethod,
                            RedirectAttributes ra) {
         try {
-            BigDecimal net = tableService.checkout(id, discountAmount);
+            BigDecimal net = tableService.checkout(id, discountAmount, customerId);
             String methodLabel = switch (paymentMethod) {
-                case "card"  -> "Kart";
-                case "other" -> "Diğer";
-                default      -> "Nakit";
+                case "card"  -> "Card";
+                case "other" -> "Other";
+                default      -> "Cash";
             };
             ra.addFlashAttribute("successMsg",
-                    "Ödeme tamamlandı (" + methodLabel + "). Net tutar: ₺" + net + ". Masa sıfırlandı.");
+                    "Payment completed (" + methodLabel + "). Net amount: $" + net + ". Table reset.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Ödeme işlemi başarısız: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Payment failed: " + e.getMessage());
         }
         return "redirect:/admin/tables";
     }
@@ -245,9 +269,9 @@ public class AdminTableController {
                             RedirectAttributes ra) {
         try {
             RestaurantTable t = tableService.updateTable(id, tableNumber, name, capacity);
-            ra.addFlashAttribute("successMsg", t.getDisplayName() + " güncellendi.");
+            ra.addFlashAttribute("successMsg", t.getDisplayName() + " updated.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Güncelleme hatası: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Update error: " + e.getMessage());
         }
         return "redirect:/admin/tables";
     }

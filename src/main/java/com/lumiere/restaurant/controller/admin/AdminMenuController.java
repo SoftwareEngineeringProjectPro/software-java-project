@@ -134,9 +134,9 @@ public class AdminMenuController {
                            RedirectAttributes ra) {
         try {
             menuService.addExtra(itemId, name, description, priceSurcharge);
-            ra.addFlashAttribute("successMsg", "Extra '" + name + "' eklendi.");
+            ra.addFlashAttribute("successMsg", "Extra '" + name + "' added.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
         }
         return "redirect:/admin/menu";
     }
@@ -145,9 +145,9 @@ public class AdminMenuController {
     public String deleteExtra(@PathVariable UUID extraId, RedirectAttributes ra) {
         try {
             menuService.removeExtra(extraId);
-            ra.addFlashAttribute("successMsg", "Extra silindi.");
+            ra.addFlashAttribute("successMsg", "Extra deleted.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
         }
         return "redirect:/admin/menu";
     }

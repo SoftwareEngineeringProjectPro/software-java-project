@@ -1,6 +1,12 @@
 package com.lumiere.restaurant.config;
 
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -10,6 +16,18 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  */
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
+
+    @Override
+    public void extendMessageConverters(List<HttpMessageConverter<?>> converters) {
+        for (HttpMessageConverter<?> c : converters) {
+            if (c instanceof StringHttpMessageConverter stringHttpMessageConverter) {
+                stringHttpMessageConverter.setDefaultCharset(StandardCharsets.UTF_8);
+            }
+            if (c instanceof MappingJackson2HttpMessageConverter jackson) {
+                jackson.setDefaultCharset(StandardCharsets.UTF_8);
+            }
+        }
+    }
 
     // ── Static resources ────────────────────────────────────
 

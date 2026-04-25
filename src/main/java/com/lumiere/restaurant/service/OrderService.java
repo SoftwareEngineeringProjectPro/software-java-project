@@ -106,8 +106,17 @@ public class OrderService extends AbstractCrudService<Order> {
                 throw new IllegalStateException("Item is no longer available: " + menuItem.getName());
             }
 
-            OrderItem orderItem = new OrderItem(order, menuItem, itemDto.getQuantity(), menuItem.getPrice());
-            orderItem.setNotes(itemDto.getNotes());
+            BigDecimal surcharge = itemDto.getExtrasSurcharge() != null
+                    ? itemDto.getExtrasSurcharge() : BigDecimal.ZERO;
+            BigDecimal unitPrice = menuItem.getPrice().add(surcharge);
+            OrderItem orderItem = new OrderItem(order, menuItem, itemDto.getQuantity(), unitPrice);
+            // Store extras as notes so kitchen/waiter can see them
+            String extrasLabel = itemDto.getExtrasLabel();
+            if (extrasLabel != null && !extrasLabel.isBlank()) {
+                orderItem.setNotes("Ekstralar: " + extrasLabel);
+            } else {
+                orderItem.setNotes(itemDto.getNotes());
+            }
             order.addItem(orderItem);
             subtotal = subtotal.add(orderItem.getSubtotal());
         }

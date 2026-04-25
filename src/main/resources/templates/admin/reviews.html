@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="#{page.reviews} + ' — Lumière'">Reviews — Lumière</title>
@@ -25,14 +26,27 @@
             <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
         </nav>
         <div class="sidebar-footer">
-            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
-                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
-            </a>
-            <div class="lm-controls">
+            <div class="lm-controls mb-2">
                 <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
                     <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
                 </button>
             </div>
+            <div class="divider-full"></div>
+            <div class="user-info mt-2 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined" style="color:#C9A84C;">account_circle</span>
+                <div>
+                    <div class="text-sm font-medium text-white" sec:authentication="name">user@email.com</div>
+                    <div class="text-xs" style="color:rgba(255,255,255,0.5);">
+                        <span sec:authorize="hasRole('ADMIN')" th:text="#{nav.admin}">Admin</span>
+                        <span sec:authorize="hasRole('WAITER')" th:text="#{nav.waiter}">Waiter</span>
+                        <span sec:authorize="hasRole('KITCHEN')" th:text="#{nav.kitchen}">Kitchen</span>
+                    </div>
+                </div>
+            </div>
+            <div class="divider-short"></div>
+            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
+                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
+            </a>
         </div>
     </aside>
 
@@ -118,7 +132,7 @@
                 </div>
             </div>
 
-            <div th:if="${#lists.isEmpty(reviews)}" class="text-center py-16 text-gray-400">
+            <div th:if="${#lists.isEmpty(reviews)}" class="text-center text-gray-400 empty-state-frame">
                 <span class="material-symbols-outlined text-5xl block mb-3">star_border</span>
                 <span th:text="#{review.none}">No reviews yet.</span>
             </div>

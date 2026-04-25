@@ -16,6 +16,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 
@@ -73,6 +74,8 @@ public class CartController {
             @RequestParam String token,
             @RequestParam UUID menuItemId,
             @RequestParam(defaultValue = "1") int quantity,
+            @RequestParam(required = false, defaultValue = "") String extrasLabel,
+            @RequestParam(required = false, defaultValue = "0") BigDecimal extrasSurcharge,
             HttpSession session) {
 
         MenuItem item = menuService.findById(menuItemId).orElse(null);
@@ -81,7 +84,7 @@ public class CartController {
         }
 
         CartDto cart = getOrCreateCart(session, token);
-        cart.addItem(item.getId(), item.getName(), item.getPrice(), quantity);
+        cart.addItem(item.getId(), item.getName(), item.getPrice(), quantity, extrasLabel, extrasSurcharge);
         session.setAttribute("cart_" + token, cart);
 
         int itemQty = cart.getCartItems().stream()

@@ -59,7 +59,7 @@ public class CustomerAuthController {
                         RedirectAttributes ra) {
         Optional<CustomerAccount> acc = customerAccountService.login(email, password);
         if (acc.isEmpty()) {
-            ra.addFlashAttribute("errorMsg", "E-posta veya şifre hatalı.");
+            ra.addFlashAttribute("errorMsg", "Invalid email or password.");
             return "redirect:/customer/auth/login?token=" + token;
         }
         session.setAttribute(SESSION_KEY + "_" + token, acc.get().getId());
@@ -85,11 +85,11 @@ public class CustomerAuthController {
                            RedirectAttributes ra) {
         Optional<CustomerAccount> acc = customerAccountService.register(name, email, password, phone);
         if (acc.isEmpty()) {
-            ra.addFlashAttribute("errorMsg", "Bu e-posta adresi zaten kayıtlı.");
+            ra.addFlashAttribute("errorMsg", "This email address is already registered.");
             return "redirect:/customer/auth/register?token=" + token;
         }
         session.setAttribute(SESSION_KEY + "_" + token, acc.get().getId());
-        ra.addFlashAttribute("successMsg", "Hesabınız oluşturuldu! Hoş geldiniz, " + acc.get().getName() + ".");
+        ra.addFlashAttribute("successMsg", "Account created! Welcome, " + acc.get().getName() + ".");
         return "redirect:/customer/account?token=" + token;
     }
 

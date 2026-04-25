@@ -39,9 +39,9 @@ public class AdminStaffController {
                               RedirectAttributes ra) {
         try {
             User u = userService.createUser(name, email, password, role);
-            ra.addFlashAttribute("successMsg", u.getName() + " eklendi.");
+            ra.addFlashAttribute("successMsg", u.getName() + " added.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
         }
         return "redirect:/admin/staff";
     }
@@ -55,9 +55,9 @@ public class AdminStaffController {
                             RedirectAttributes ra) {
         try {
             User u = userService.updateUser(id, name, email, role, newPassword);
-            ra.addFlashAttribute("successMsg", u.getName() + " güncellendi.");
+            ra.addFlashAttribute("successMsg", u.getName() + " updated.");
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Güncelleme hatası: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Update error: " + e.getMessage());
         }
         return "redirect:/admin/staff";
     }
@@ -66,9 +66,9 @@ public class AdminStaffController {
     public String toggleActive(@PathVariable UUID id, RedirectAttributes ra) {
         try {
             User u = userService.toggleActive(id);
-            ra.addFlashAttribute("successMsg", u.getName() + (u.isActive() ? " aktifleştirildi." : " devre dışı bırakıldı."));
+            ra.addFlashAttribute("successMsg", u.getName() + (u.isActive() ? " activated." : " deactivated."));
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Hata: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Error: " + e.getMessage());
         }
         return "redirect:/admin/staff";
     }
@@ -78,10 +78,10 @@ public class AdminStaffController {
         try {
             userService.findById(id).ifPresent(u -> {
                 userService.delete(id);
-                ra.addFlashAttribute("successMsg", u.getName() + " silindi.");
+                ra.addFlashAttribute("successMsg", u.getName() + " deleted.");
             });
         } catch (Exception e) {
-            ra.addFlashAttribute("errorMsg", "Silme hatası: " + e.getMessage());
+            ra.addFlashAttribute("errorMsg", "Delete error: " + e.getMessage());
         }
         return "redirect:/admin/staff";
     }

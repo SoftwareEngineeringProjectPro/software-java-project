@@ -2,11 +2,11 @@ package com.lumiere.restaurant.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
@@ -16,7 +16,6 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class OrderItemDto {
 
     @NotNull(message = "Menu item ID is required")
@@ -27,4 +26,19 @@ public class OrderItemDto {
     private Integer quantity;
 
     private String notes;
+    private String extrasLabel;
+    private BigDecimal extrasSurcharge = BigDecimal.ZERO;
+
+    public OrderItemDto(UUID menuItemId, Integer quantity, String notes) {
+        this.menuItemId = menuItemId;
+        this.quantity = quantity;
+        this.notes = notes;
+    }
+
+    public OrderItemDto(UUID menuItemId, Integer quantity, String notes,
+                        String extrasLabel, BigDecimal extrasSurcharge) {
+        this(menuItemId, quantity, notes);
+        this.extrasLabel = extrasLabel;
+        this.extrasSurcharge = extrasSurcharge != null ? extrasSurcharge : BigDecimal.ZERO;
+    }
 }

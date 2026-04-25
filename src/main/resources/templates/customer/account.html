@@ -51,7 +51,7 @@
     <section class="bg-gold rounded-3xl p-8 text-center text-white shadow-[0_20px_40px_rgba(160,120,48,.3)]">
         <p class="text-xs uppercase tracking-[0.3em] opacity-80 mb-2" th:text="#{account.seated.at}">You are seated at</p>
         <h2 style="font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:800;line-height:1;"
-            th:text="${tableName}">Masa</h2>
+            th:text="${table.displayName}">Table</h2>
         <p class="text-sm opacity-70 mt-2" th:text="${tableCapacity} + ' ' + #{account.seat.table}">4-seat table</p>
         <div class="mt-6 inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1.5 text-xs font-medium">
             <span class="material-symbols-outlined" style="font-size:14px;">verified</span>
@@ -70,7 +70,7 @@
                     <span th:text="${customer.name.substring(0,1).toUpperCase()}">A</span>
                 </div>
                 <div>
-                    <p class="font-semibold text-[#2D2926] text-sm" th:text="${customer.name}">Ad Soyad</p>
+                    <p class="font-semibold text-[#2D2926] text-sm" th:text="${customer.name}">Full Name</p>
                     <p class="text-xs text-[#6b7280]" th:text="${customer.email}">email@example.com</p>
                 </div>
             </div>
@@ -88,10 +88,10 @@
                     <div class="text-right">
                         <p class="text-xs text-[#92400e]" th:text="#{account.discount.value}">Discount Value</p>
                         <p class="text-lg font-bold text-[#854d0e]"
-                           th:text="'₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">₺0.00</p>
+                           th:text="'$' + ${#numbers.formatDecimal(redeemableTL,1,2)}">$0.00</p>
                     </div>
                 </div>
-                <p class="text-[10px] text-[#92400e] mt-2 opacity-70" th:text="#{account.redeem.hint}">100 points = 10 ₺ discount · Earn points with every order</p>
+                <p class="text-[10px] text-[#92400e] mt-2 opacity-70" th:text="#{account.redeem.hint}">100 points = $10 discount · Earn points with every order</p>
             </div>
 
             <!-- Logout -->
@@ -136,7 +136,7 @@
                     <div>
                         <p class="font-semibold text-sm" th:text="'#' + ${order.id.toString().substring(0,8).toUpperCase()}">Order #AB12CD34</p>
                         <p class="text-xs text-[#6b7280]"
-                           th:text="${order.totalAmount != null} ? ('₺' + ${#numbers.formatDecimal(order.totalAmount,1,2)}) : '...'">₺0.00</p>
+                           th:text="${order.totalAmount != null} ? ('$' + ${#numbers.formatDecimal(order.totalAmount,1,2)}) : '...'">$0.00</p>
                     </div>
                 </div>
                 <span class="text-xs font-semibold px-3 py-1 rounded-full"
@@ -150,7 +150,7 @@
 
     <!-- No active orders -->
     <section th:if="${activeOrders.isEmpty()}"
-             class="bg-white rounded-2xl p-6 editorial-shadow text-center text-[#9ca3af]">
+             class="editorial-shadow text-center text-[#9ca3af] empty-state-frame">
         <span class="material-symbols-outlined text-4xl block mb-2">restaurant_menu</span>
         <p class="text-sm" th:text="#{account.no.orders}">No active orders yet.</p>
         <a th:href="@{/customer/menu(token=${sessionToken})}"

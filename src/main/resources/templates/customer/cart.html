@@ -66,7 +66,7 @@
 <main class="pt-24 px-6 max-w-2xl mx-auto">
 
     <!-- Empty Cart State -->
-    <div th:if="${cart == null or cart.cartItems.isEmpty()}" class="flex flex-col items-center justify-center py-24 text-center">
+    <div th:if="${cart == null or cart.cartItems.isEmpty()}" class="text-center empty-state-frame">
         <div class="w-20 h-20 rounded-full bg-surface-container-low flex items-center justify-center mb-6">
             <span class="material-symbols-outlined text-4xl text-[#C9A84C]">shopping_bag</span>
         </div>
@@ -102,8 +102,11 @@
                     <div class="flex justify-between items-start">
                         <div class="pr-2">
                             <h3 class="text-base font-bold text-[#2D2926]" th:text="${item.menuItemName}">Item Name</h3>
+                            <p th:if="${item.extrasLabel != null and !item.extrasLabel.isEmpty()}"
+                               class="text-xs font-medium mt-0.5" style="color:#A07830;"
+                               th:text="'+ ' + ${item.extrasLabel}">+ Ekstra</p>
                             <p class="text-xs text-on-surface-variant mt-1"
-                               th:text="'₺' + ${#numbers.formatDecimal(item.price,1,2)} + ' ' + #{cart.each}">₺0.00 each</p>
+                               th:text="'$' + ${#numbers.formatDecimal(item.effectivePrice,1,2)} + ' ' + #{cart.each}">$0.00 each</p>
                         </div>
                         <span class="font-serif font-bold text-[#A07830] text-lg flex-shrink-0"
                               th:text="'$' + ${#numbers.formatDecimal(item.subtotal,1,2)}">$0.00</span>
@@ -155,12 +158,12 @@
                 <div class="text-right">
                     <p class="text-[10px] text-[#92400e]" th:text="#{cart.points.can.use}">Available to use</p>
                     <p class="text-base font-bold text-[#854d0e]"
-                       th:text="'₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">₺0.00</p>
+                       th:text="'$' + ${#numbers.formatDecimal(redeemableTL,1,2)}">$0.00</p>
                 </div>
             </div>
             <p class="text-[11px] text-[#92400e] mt-2 flex items-center gap-1">
                 <span class="material-symbols-outlined" style="font-size:13px;">info</span>
-                Puanlarınızı kasada ödeme yaparken kullanabilirsiniz.
+                You can use your points at the cashier during payment.
             </p>
         </div>
 
@@ -184,18 +187,18 @@
             <div class="flex justify-between items-center">
                 <span class="text-on-surface-variant font-medium text-sm" th:text="#{cart.subtotal}">Subtotal</span>
                 <span class="text-[#2D2926] font-medium"
-                      th:text="'₺' + ${#numbers.formatDecimal(cart.subtotal,1,2)}">₺0.00</span>
+                      th:text="'$' + ${#numbers.formatDecimal(cart.subtotal,1,2)}">$0.00</span>
             </div>
             <div class="flex justify-between items-center">
                 <span class="text-on-surface-variant font-medium text-sm" th:text="#{cart.vat}">VAT (10%)</span>
                 <span class="text-[#2D2926] font-medium"
-                      th:text="'₺' + ${#numbers.formatDecimal(cart.vatAmount,1,2)}">₺0.00</span>
+                      th:text="'$' + ${#numbers.formatDecimal(cart.vatAmount,1,2)}">$0.00</span>
             </div>
 <div class="pt-4 border-t border-[#d1c4b9]/20 flex justify-between items-end">
                 <span class="font-serif text-xl font-bold text-[#2D2926]" th:text="#{cart.total}">Total</span>
                 <div class="text-right">
                     <p class="font-serif text-3xl font-bold text-[#715b3e]"
-                       th:text="'₺' + ${#numbers.formatDecimal(cart.total,1,2)}">₺0.00</p>
+                       th:text="'$' + ${#numbers.formatDecimal(cart.total,1,2)}">$0.00</p>
                     <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mt-1" th:text="#{cart.est.amount}">Estimated Amount</p>
                 </div>
             </div>
@@ -240,7 +243,7 @@
                 class="w-full py-5 bg-gold-gradient text-white rounded-[24px] flex items-center justify-center font-bold shadow-inner hover:brightness-110 transition-all active:scale-[0.98] duration-200 border-none cursor-pointer text-sm gap-3">
             <span class="material-symbols-outlined">shopping_bag</span>
             <span th:text="#{cart.place.order}">Place Order · Pay at Cashier</span> —
-            <span id="orderTotal" th:text="'₺' + ${#numbers.formatDecimal(cart.total,1,2)}">₺0.00</span>
+            <span id="orderTotal" th:text="'$' + ${#numbers.formatDecimal(cart.total,1,2)}">$0.00</span>
         </button>
     </form>
 </nav>

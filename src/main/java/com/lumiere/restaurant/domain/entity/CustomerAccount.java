@@ -55,10 +55,11 @@ public class CustomerAccount extends BaseEntity {
         }
     }
 
-    /** Returns how much TL discount the customer can get (100 points = 10 TL). */
+    /** Returns how much TL discount the customer can get (10 points = 1 TL). */
     public java.math.BigDecimal getRedeemableAmount() {
-        int redeemable = (points / 100) * 10;
-        return java.math.BigDecimal.valueOf(redeemable);
+        if (points == null || points <= 0) return java.math.BigDecimal.ZERO;
+        return java.math.BigDecimal.valueOf(points)
+                .divide(java.math.BigDecimal.valueOf(10), 2, java.math.RoundingMode.HALF_UP);
     }
 
     /** Deducts points used for a discount. */

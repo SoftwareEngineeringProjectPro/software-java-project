@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="#{page.orders} + ' — Lumière'">Orders — Lumière</title>
@@ -25,14 +26,27 @@
             <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
         </nav>
         <div class="sidebar-footer">
-            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
-                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
-            </a>
-            <div class="lm-controls">
+            <div class="lm-controls mb-2">
                 <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
                     <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
                 </button>
             </div>
+            <div class="divider-full"></div>
+            <div class="user-info mt-2 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined" style="color:#C9A84C;">account_circle</span>
+                <div>
+                    <div class="text-sm font-medium text-white" sec:authentication="name">user@email.com</div>
+                    <div class="text-xs" style="color:rgba(255,255,255,0.5);">
+                        <span sec:authorize="hasRole('ADMIN')" th:text="#{nav.admin}">Admin</span>
+                        <span sec:authorize="hasRole('WAITER')" th:text="#{nav.waiter}">Waiter</span>
+                        <span sec:authorize="hasRole('KITCHEN')" th:text="#{nav.kitchen}">Kitchen</span>
+                    </div>
+                </div>
+            </div>
+            <div class="divider-short"></div>
+            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
+                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
+            </a>
         </div>
     </aside>
 
@@ -58,7 +72,7 @@
                 <button id="refreshBtn" onclick="manualRefresh()"
                         style="display:flex;align-items:center;gap:6px;padding:.35rem .75rem;border-radius:8px;border:1px solid rgba(113,91,62,0.3);background:rgba(113,91,62,0.06);color:#715b3e;cursor:pointer;font-size:.8rem;font-weight:600;">
                     <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
-                    <span id="countdown" style="font-variant-numeric:tabular-nums;">10</span>s
+                    <span id="countdown" style="font-variant-numeric:tabular-nums;">30</span>s
                 </button>
             </div>
         </div>
@@ -82,7 +96,7 @@
             </div>
             <div class="stat-card">
                 <div class="stat-card-icon"><span class="material-symbols-outlined">payments</span></div>
-                <div class="stat-card-value" th:text="'₺' + ${#numbers.formatDecimal(todayRevenue, 1, 2)}">₺0.00</div>
+                <div class="stat-card-value" th:text="'$' + ${#numbers.formatDecimal(todayRevenue, 1, 2)}">$0.00</div>
                 <div class="stat-card-label" th:text="#{dash.today.revenue}">Today's Revenue</div>
             </div>
         </div>
@@ -108,7 +122,7 @@
                         <td class="font-semibold" th:text="${order.table.displayName}">Masa</td>
                         <td th:text="${order.items.size()} + ' ' + #{order.col.items}">0 items</td>
                         <td class="font-semibold text-primary"
-                            th:text="'₺' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : 0, 1, 2)}">₺0.00</td>
+                            th:text="'$' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : 0, 1, 2)}">$0.00</td>
                         <td>
                             <span class="badge"
                                   th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
@@ -148,7 +162,7 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(orders)}">
-                        <td colspan="7" class="text-center py-10 text-gray-400" th:text="#{order.none}">No orders found.</td>
+                        <td colspan="7" class="text-center text-gray-400 empty-state-frame empty-state-frame--table" th:text="#{order.none}">No orders found.</td>
                     </tr>
                 </tbody>
             </table>
@@ -157,18 +171,10 @@
     </main>
 </div>
 
+<script th:src="@{/js/auto-refresh-countdown.js}"></script>
 <script>
-/* ── Auto-refresh every 10 s (preserves current status filter) ── */
-let _count = 10;
-const _cd  = document.getElementById('countdown');
-const _icon = document.getElementById('refreshIcon');
-const _timer = setInterval(() => {
-    _count--;
-    if (_cd)   _cd.textContent = _count;
-    if (_count <= 3 && _icon) _icon.style.animation = 'spin .6s linear infinite';
-    if (_count <= 0) { clearInterval(_timer); location.reload(); }
-}, 1000);
-function manualRefresh() { clearInterval(_timer); location.reload(); }
+LumiereAutoRefresh.start();
+function manualRefresh() { LumiereAutoRefresh.manualReload(); }
 </script>
 <style>@keyframes spin{to{transform:rotate(360deg);}}</style>
 </body>

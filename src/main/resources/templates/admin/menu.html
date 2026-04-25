@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="#{page.menu} + ' — Lumière'">Menu Management — Lumière</title>
@@ -25,14 +26,27 @@
             <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
         </nav>
         <div class="sidebar-footer">
-            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
-                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
-            </a>
-            <div class="lm-controls">
+            <div class="lm-controls mb-2">
                 <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
                     <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
                 </button>
             </div>
+            <div class="divider-full"></div>
+            <div class="user-info mt-2 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined" style="color:#C9A84C;">account_circle</span>
+                <div>
+                    <div class="text-sm font-medium text-white" sec:authentication="name">user@email.com</div>
+                    <div class="text-xs" style="color:rgba(255,255,255,0.5);">
+                        <span sec:authorize="hasRole('ADMIN')" th:text="#{nav.admin}">Admin</span>
+                        <span sec:authorize="hasRole('WAITER')" th:text="#{nav.waiter}">Waiter</span>
+                        <span sec:authorize="hasRole('KITCHEN')" th:text="#{nav.kitchen}">Kitchen</span>
+                    </div>
+                </div>
+            </div>
+            <div class="divider-short"></div>
+            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
+                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
+            </a>
         </div>
     </aside>
 
@@ -156,7 +170,7 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(menuItems)}">
-                        <td colspan="6" class="text-center py-8 text-gray-400">No menu items yet. Add your first item!</td>
+                        <td colspan="6" class="text-center text-gray-400 empty-state-frame empty-state-frame--table">No menu items yet. Add your first item!</td>
                     </tr>
                 </tbody>
             </table>
@@ -272,7 +286,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div class="form-group">
-                        <label class="form-label">Price (₺)</label>
+                        <label class="form-label">Price ($)</label>
                         <input type="number" name="price" id="editPrice" class="form-control" step="0.01" min="0.01" required/>
                     </div>
                     <div class="form-group">
@@ -318,31 +332,31 @@
         <div class="card-body">
             <!-- Existing extras list -->
             <div id="extrasListWrap" class="mb-5">
-                <p class="text-sm text-gray-500 mb-2 font-semibold uppercase tracking-wider">Mevcut Ekstralar</p>
+                <p class="text-sm text-gray-500 mb-2 font-semibold uppercase tracking-wider">Current Extras</p>
                 <div id="extrasList" class="space-y-2">
-                    <p class="text-sm text-gray-400">Yükleniyor...</p>
+                    <p class="text-sm text-gray-400">Loading...</p>
                 </div>
             </div>
             <!-- Add new extra form -->
             <form id="addExtraForm" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <input type="hidden" id="addExtraItemId" name="_dummy" value=""/>
-                <p class="text-sm text-gray-500 mb-3 font-semibold uppercase tracking-wider">Yeni Extra Ekle</p>
+                <p class="text-sm text-gray-500 mb-3 font-semibold uppercase tracking-wider">Add New Extra</p>
                 <div class="form-group">
-                    <label class="form-label">Extra Adı</label>
-                    <input type="text" name="name" class="form-control" placeholder="Örn: Ekstra Peynir" required/>
+                    <label class="form-label">Extra Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Extra Cheese" required/>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Açıklama (opsiyonel)</label>
-                    <input type="text" name="description" class="form-control" placeholder="Kısa açıklama"/>
+                    <label class="form-label">Description (optional)</label>
+                    <input type="text" name="description" class="form-control" placeholder="Short description"/>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Ek Ücret ($)</label>
+                    <label class="form-label">Extra Charge ($)</label>
                     <input type="number" name="priceSurcharge" class="form-control" step="0.01" min="0" placeholder="1.50" required/>
                 </div>
                 <div class="flex gap-3 justify-end">
-                    <button type="button" onclick="closeExtrasModal()" class="btn btn-outline">İptal</button>
-                    <button type="submit" class="btn btn-gold">Extra Ekle</button>
+                    <button type="button" onclick="closeExtrasModal()" class="btn btn-outline">Cancel</button>
+                    <button type="submit" class="btn btn-gold">Add Extra</button>
                 </div>
             </form>
         </div>
@@ -383,7 +397,7 @@ function closeExtrasModal() {
 
 function loadExtras(itemId) {
     const list = document.getElementById('extrasList');
-    list.innerHTML = '<p class="text-sm text-gray-400">Yükleniyor...</p>';
+    list.innerHTML = '<p class="text-sm text-gray-400">Loading...</p>';
 
     const csrf = document.getElementById('csrfMeta');
     const csrfParam = csrf.dataset.param;
@@ -393,7 +407,7 @@ function loadExtras(itemId) {
         .then(r => r.json())
         .then(extras => {
             if (extras.length === 0) {
-                list.innerHTML = '<p class="text-sm text-gray-400 italic">Henüz extra yok.</p>';
+                list.innerHTML = '<p class="text-sm text-gray-400 italic">No extras yet.</p>';
                 return;
             }
             list.innerHTML = extras.map(e => `
@@ -406,7 +420,7 @@ function loadExtras(itemId) {
                         <span class="text-sm font-semibold text-[#A07830]">+$${parseFloat(e.priceSurcharge).toFixed(2)}</span>
                         <form method="post" action="/admin/menu/extras/${e.id}/delete" style="display:inline;">
                             <input type="hidden" name="${csrfParam}" value="${csrfToken}"/>
-                            <button type="submit" class="text-red-400 hover:text-red-600" onclick="return confirm('Silmek istediğinize emin misiniz?')">
+                            <button type="submit" class="text-red-400 hover:text-red-600" onclick="return confirm('Are you sure you want to delete?')">
                                 <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
                             </button>
                         </form>
@@ -415,7 +429,7 @@ function loadExtras(itemId) {
             `).join('');
         })
         .catch(() => {
-            list.innerHTML = '<p class="text-sm text-red-400">Yüklenirken hata oluştu.</p>';
+            list.innerHTML = '<p class="text-sm text-red-400">Error loading extras.</p>';
         });
 }
 

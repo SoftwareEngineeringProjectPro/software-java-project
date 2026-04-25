@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title th:text="${table.displayName} + ' — Lumière'">Masa Detay</title>
+    <title th:text="#{detail.title} + ' — Lumière'">Table Detail — Lumière</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
@@ -15,30 +16,30 @@
         .material-symbols-outlined{font-family:'Material Symbols Outlined';font-style:normal;display:inline-block;vertical-align:middle;white-space:nowrap;}
 
         /* ── Modal ── */
-        .moverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px);}
-        .mbox{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.18);width:100%;max-width:440px;margin:1rem;overflow:hidden;}
-        .mhead{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem 1rem;border-bottom:1px solid #f0ece5;}
+        .moverlay{position:fixed;inset:0;background:rgba(113,91,62,.38);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(2px);}
+        .mbox{background:var(--surface-1);border-radius:18px;box-shadow:var(--shadow-lg);width:100%;max-width:440px;margin:1rem;overflow:hidden;}
+        .mhead{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--surface-border);}
         .mhead h3{font-family:'Playfair Display',serif;color:#715b3e;font-size:1.1rem;margin:0;}
         .mbody{padding:1.5rem;}
-        .mfoot{padding:1rem 1.5rem;border-top:1px solid #f0ece5;display:flex;gap:.75rem;justify-content:flex-end;}
+        .mfoot{padding:1rem 1.5rem;border-top:1px solid var(--surface-border);display:flex;gap:.75rem;justify-content:flex-end;}
 
         /* ── Receipt panel ── */
-        .receipt{background:#fff;border-radius:18px;border:1px solid #e8e3da;box-shadow:0 4px 24px rgba(113,91,62,.1);overflow:hidden;position:sticky;top:1.5rem;}
-        .receipt-header{background:#715b3e;padding:1.25rem 1.5rem;color:#fff;}
+        .receipt{background:var(--surface-1);border-radius:18px;border:1px solid var(--surface-border);box-shadow:var(--shadow-md);overflow:hidden;position:sticky;top:1.5rem;}
+        .receipt-header{background:#715b3e;padding:1.25rem 1.5rem;color:var(--text-on-inverse);}
         .receipt-body{padding:1.25rem 1.5rem;}
         .receipt-row{display:flex;justify-content:space-between;align-items:center;padding:.45rem 0;}
-        .receipt-divider{border:none;border-top:1px dashed #e8e3da;margin:.5rem 0;}
+        .receipt-divider{border:none;border-top:1px dashed var(--surface-border);margin:.5rem 0;}
         .receipt-total-row{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;background:#715b3e;border-radius:12px;margin:.75rem 0;}
 
         /* ── Pay method buttons ── */
-        .pay-btn{flex:1;padding:.65rem .5rem;border-radius:10px;border:2px solid #e8e3da;background:#fff;cursor:pointer;text-align:center;font-size:.8rem;font-weight:600;color:#6b7280;transition:all .15s;}
+        .pay-btn{flex:1;padding:.65rem .5rem;border-radius:10px;border:2px solid var(--surface-border);background:var(--surface-3);cursor:pointer;text-align:center;font-size:.8rem;font-weight:600;color:var(--text-medium-contrast);transition:all .15s;}
         .pay-btn:hover{border-color:#C9A84C;color:#A07830;}
         .pay-btn.selected{border-color:#C9A84C;background:rgba(201,168,76,.08);color:#A07830;}
 
         /* ── Order card ── */
-        .order-card{background:#fff;border-radius:12px;border:1px solid #e8e3da;padding:1.1rem;margin-bottom:.85rem;}
+        .order-card{background:var(--surface-1);border-radius:12px;border:1px solid var(--surface-border);padding:1.1rem;margin-bottom:.85rem;}
         .item-line{display:flex;align-items:center;justify-content:space-between;padding:.3rem 0;font-size:.85rem;}
-        .item-line+.item-line{border-top:1px solid #f5f3ee;}
+        .item-line+.item-line{border-top:1px solid var(--surface-border);}
 
         @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
         .animate-pulse{animation:pulse 1.5s cubic-bezier(.4,0,.6,1) infinite;}
@@ -62,14 +63,27 @@
             <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
         </nav>
         <div class="sidebar-footer">
-            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
-                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
-            </a>
-            <div class="lm-controls">
+            <div class="lm-controls mb-2">
                 <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
                     <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
                 </button>
             </div>
+            <div class="divider-full"></div>
+            <div class="user-info mt-2 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined" style="color:#C9A84C;">account_circle</span>
+                <div>
+                    <div class="text-sm font-medium text-white" sec:authentication="name">user@email.com</div>
+                    <div class="text-xs" style="color:rgba(255,255,255,0.5);">
+                        <span sec:authorize="hasRole('ADMIN')" th:text="#{nav.admin}">Admin</span>
+                        <span sec:authorize="hasRole('WAITER')" th:text="#{nav.waiter}">Waiter</span>
+                        <span sec:authorize="hasRole('KITCHEN')" th:text="#{nav.kitchen}">Kitchen</span>
+                    </div>
+                </div>
+            </div>
+            <div class="divider-short"></div>
+            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
+                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
+            </a>
         </div>
     </aside>
 
@@ -82,27 +96,27 @@
                     <span class="material-symbols-outlined">arrow_back</span>
                 </a>
                 <div>
-                    <h2 th:text="${table.displayName}">Masa</h2>
+                    <h2 th:text="${table.displayName}">Table</h2>
                     <p class="text-sm text-gray-500">
-                        <span th:text="${table.capacity}">4</span> kişilik ·
+                        <span th:text="${table.capacity}">4</span> <span th:text="#{table.seats}">seats</span> ·
                         <span th:text="${table.status.displayName}">Empty</span>
                     </p>
                 </div>
             </div>
             <div class="topbar-actions flex items-center gap-2">
                 <button id="refreshBtn" onclick="manualRefresh()"
-                        class="btn btn-outline btn-sm flex items-center gap-1.5" title="Sayfayı yenile">
+                        class="btn btn-outline btn-sm flex items-center gap-1.5" title="Refresh page">
                     <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
-                    <span id="countdown" class="text-xs font-semibold tabular-nums" style="color:#715b3e;">10</span>
+                    <span id="countdown" class="text-xs font-semibold tabular-nums" style="color:#715b3e;">30</span>
                 </button>
                 <button onclick="openModal('qrM')" class="btn btn-outline btn-sm">
                     <span class="material-symbols-outlined">qr_code</span>QR
                 </button>
                 <button onclick="openModal('editM')" class="btn btn-outline btn-sm">
-                    <span class="material-symbols-outlined">edit</span>Düzenle
+                    <span class="material-symbols-outlined">edit</span><span th:text="#{common.edit}">Edit</span>
                 </button>
                 <button onclick="openModal('delM')" class="btn btn-sm" style="background:#fee2e2;color:#b91a24;border:1px solid #fca5a5;">
-                    <span class="material-symbols-outlined">delete</span>Sil
+                    <span class="material-symbols-outlined">delete</span><span th:text="#{common.delete}">Delete</span>
                 </button>
             </div>
         </div>
@@ -124,7 +138,7 @@
                 <!-- Table status pills -->
                 <div class="flex flex-wrap gap-3 mb-5">
                     <div class="card" style="padding:.85rem 1.1rem;flex:1;min-width:140px;">
-                        <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium">Durum</p>
+                        <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium" th:text="#{order.col.status}">Status</p>
                         <span class="badge"
                               th:classappend="'badge-' + ${table.status.name().toLowerCase()}"
                               th:text="${table.status.displayName}">Empty</span>
@@ -132,34 +146,34 @@
                              class="flex items-center gap-1.5 mt-2 px-2 py-1 rounded-lg"
                              style="background:#fff7ed;border:1px solid #fed7aa;">
                             <span class="material-symbols-outlined animate-pulse" style="font-size:14px;color:#f97316;">notifications_active</span>
-                            <span class="text-xs font-semibold" style="color:#9a3412;">Garson Çağrıldı</span>
+                            <span class="text-xs font-semibold" style="color:#9a3412;" th:text="#{detail.waiter.called}">Waiter Called</span>
                             <form th:action="@{/admin/tables/{id}/dismiss-waiter(id=${table.id})}" method="post" class="ml-auto">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                                <button type="submit" class="text-xs underline" style="color:#f97316;background:none;border:none;cursor:pointer;">Tamam</button>
+                                <button type="submit" class="text-xs underline" style="color:#f97316;background:none;border:none;cursor:pointer;" th:text="#{table.dismiss}">Dismiss</button>
                             </form>
                         </div>
                     </div>
                     <div class="card" style="padding:.85rem 1.1rem;flex:1;min-width:140px;">
-                        <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium">Kapasite</p>
+                        <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium" th:text="#{table.capacity.label}">Capacity</p>
                         <div class="flex items-center gap-1.5">
                             <span class="material-symbols-outlined" style="color:#715b3e;font-size:18px;">chair</span>
-                            <span class="font-bold text-lg" style="color:#715b3e;" th:text="${table.capacity} + ' kişi'">4 kişi</span>
+                            <span class="font-bold text-lg" style="color:#715b3e;" th:text="${table.capacity} + ' ' + #{detail.people.count(0)}">4 people</span>
                         </div>
                     </div>
                     <div class="card" style="padding:.85rem 1.1rem;flex:1;min-width:140px;">
-                        <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium">Aktif Sipariş</p>
+                        <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium" th:text="#{detail.active.orders}">Active Order</p>
                         <div class="flex items-center gap-1.5">
                             <span class="material-symbols-outlined" style="color:#715b3e;font-size:18px;">receipt_long</span>
                             <span class="font-bold text-lg" style="color:#715b3e;" th:text="${activeOrders.size()}">0</span>
                         </div>
                     </div>
                     <div class="card" style="padding:.85rem 1.1rem;flex:1;min-width:140px;">
-                        <p class="text-xs text-gray-400 mb-2 uppercase tracking-wide font-medium">Masa Sıfırla</p>
+                        <p class="text-xs text-gray-400 mb-2 uppercase tracking-wide font-medium" th:text="#{detail.reset.table}">Reset Table</p>
                         <form th:action="@{/admin/tables/{id}/reset(id=${table.id})}" method="post">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <button type="submit" class="btn btn-outline btn-sm w-100 justify-center"
-                                    onclick="return confirm('Masa EMPTY\'e sıfırlansın mı?')">
-                                <span class="material-symbols-outlined" style="font-size:14px;">refresh</span>Sıfırla
+                                    th:onclick="return confirm([[#{detail.reset.confirm}]])">
+                                <span class="material-symbols-outlined" style="font-size:14px;">refresh</span><span th:text="#{table.reset}">Reset</span>
                             </button>
                         </form>
                     </div>
@@ -168,14 +182,14 @@
                 <!-- Active orders -->
                 <h3 class="font-serif text-base mb-3" style="color:#715b3e;">
                     <span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle;margin-right:5px;">pending_actions</span>
-                    Aktif Siparişler
+                    <span th:text="#{detail.active.orders.title}">Active Orders</span>
                     <span th:if="${!activeOrders.isEmpty()}" class="ml-1 text-xs font-sans font-semibold px-2 py-0.5 rounded-full"
                           style="background:#fef3c7;color:#92400e;" th:text="${activeOrders.size()}">0</span>
                 </h3>
 
-                <div th:if="${activeOrders.isEmpty()}" class="card text-center py-8 text-gray-400 mb-4">
+                <div th:if="${activeOrders.isEmpty()}" class="card text-center text-gray-400 mb-4 empty-state-frame">
                     <span class="material-symbols-outlined text-4xl block mb-2">inbox</span>
-                    <p class="text-sm">Bu masada aktif sipariş yok.</p>
+                    <p class="text-sm" th:text="#{detail.no.active.msg}">No active orders at this table.</p>
                 </div>
 
                 <div th:each="order : ${activeOrders}" class="order-card">
@@ -186,13 +200,13 @@
                     <div th:each="item : ${order.items}" class="item-line">
                         <div class="flex items-center gap-2 text-gray-700">
                             <span class="text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
-                                  style="background:#f5f3ee;color:#715b3e;" th:text="${item.quantity}">1</span>
+                                  style="background:var(--surface-3);color:#715b3e;" th:text="${item.quantity}">1</span>
                             <span th:text="${item.menuItem.name}">Ürün</span>
                         </div>
-                        <span class="text-gray-500 text-xs" th:text="'₺' + ${#numbers.formatDecimal(item.subtotal,1,2)}">₺0</span>
+                        <span class="text-gray-500 text-xs" th:text="'$' + ${#numbers.formatDecimal(item.subtotal,1,2)}">$0</span>
                     </div>
                     <div th:if="${order.notes != null and !#strings.isEmpty(order.notes)}"
-                         class="text-xs text-gray-400 mt-2 px-2 py-1.5 rounded-lg" style="background:#f5f3ee;">
+                         class="text-xs text-gray-400 mt-2 px-2 py-1.5 rounded-lg" style="background:var(--surface-3);">
                         <span class="material-symbols-outlined" style="font-size:12px;">notes</span>
                         <span th:text="${order.notes}"></span>
                     </div>
@@ -201,23 +215,23 @@
                 <!-- History -->
                 <h3 class="font-serif text-base mb-3 mt-5" style="color:#715b3e;">
                     <span class="material-symbols-outlined" style="font-size:18px;vertical-align:middle;margin-right:5px;">history</span>
-                    Ödenen / İptal Siparişler
+                    <span th:text="#{detail.history.title}">Paid / Cancelled Orders</span>
                 </h3>
 
-                <div th:if="${orderHistory.isEmpty()}" class="card text-center py-6 text-gray-400">
+                <div th:if="${orderHistory.isEmpty()}" class="card text-center text-gray-400 empty-state-frame">
                     <span class="material-symbols-outlined text-3xl block mb-1">history_toggle_off</span>
-                    <p class="text-sm">Henüz geçmiş sipariş yok.</p>
+                    <p class="text-sm" th:text="#{detail.no.history.msg}">No order history yet.</p>
                 </div>
 
-                <div th:each="order : ${orderHistory}" class="order-card" style="background:#fafaf9;">
+                <div th:each="order : ${orderHistory}" class="order-card" style="background:var(--surface-2);">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="badge" th:classappend="${order.status.badgeCss}" th:text="${order.status.displayName}">Served</span>
-                            <span class="text-xs text-gray-400" th:text="${#lists.size(order.items)} + ' ürün'">0 ürün</span>
+                            <span class="text-xs text-gray-400" th:text="#{detail.items.count(${#lists.size(order.items)})}">0 items</span>
                         </div>
                         <div class="text-right">
                             <span class="font-semibold text-sm" style="color:#715b3e;"
-                                  th:text="'₺' + ${#numbers.formatDecimal(order.totalAmount ?: 0, 1, 2)}">₺0</span>
+                                  th:text="'$' + ${#numbers.formatDecimal(order.totalAmount ?: 0, 1, 2)}">$0</span>
                             <p class="text-xs text-gray-400" th:text="${#temporals.format(order.createdAt,'dd MMM HH:mm')}">--</p>
                         </div>
                     </div>
@@ -235,13 +249,13 @@
                               th:text="${#temporals.format(#temporals.createNow(),'dd MMM yyyy')}">--</span>
                     </div>
                     <p class="text-sm font-semibold" style="color:rgba(255,255,255,.9);"
-                       th:text="${table.displayName} + ' — Hesap'">Masa Hesabı</p>
+                       th:text="#{detail.account.title}">Table Account</p>
                 </div>
 
                 <div class="receipt-body">
 
                     <!-- Empty state -->
-                    <div th:if="${billOrders.isEmpty()}" class="text-center py-8 text-gray-400">
+                    <div th:if="${billOrders.isEmpty()}" class="text-center text-gray-400 empty-state-frame">
                         <span class="material-symbols-outlined text-4xl block mb-2">receipt</span>
                         <p class="text-sm">No orders awaiting payment.</p>
                     </div>
@@ -255,6 +269,7 @@
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <input type="hidden" name="discountAmount" id="discountAmountField" value="0"/>
                             <input type="hidden" name="paymentMethod" id="paymentMethodField" value="cash"/>
+                            <input type="hidden" name="customerId" id="customerIdField"/>
 
                             <!-- Item list grouped by order -->
                             <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">
@@ -268,10 +283,10 @@
 
                             <div th:each="order, iterStat : ${billOrders}"
                                  class="mb-3 rounded-xl border overflow-hidden"
-                                 style="border-color:#e8e3da;">
+                                 style="border-color:var(--surface-border);">
                                 <!-- Order sub-header -->
                                 <div class="flex items-center justify-between px-3 py-1.5"
-                                     style="background:#f5f3ee;">
+                                     style="background:var(--surface-3);">
                                     <span class="text-xs font-semibold" style="color:#715b3e;">
                                         Order <span th:text="${iterStat.count}">1</span>
                                     </span>
@@ -288,8 +303,8 @@
                                             <span class="font-semibold text-gray-700"
                                                   th:text="${item.menuItem.name}">Item</span>
                                             <span class="text-gray-400 ml-1"
-                                                  th:text="'(' + ${item.quantity} + ' × ₺' + ${#numbers.formatDecimal(item.unitPrice,1,2)} + ')'">
-                                                (1 × ₺0)
+                                                  th:text="'(' + ${item.quantity} + ' × $' + ${#numbers.formatDecimal(item.unitPrice,1,2)} + ')'">
+                                                (1 × $0)
                                             </span>
                                         </div>
                                         <!-- Qty-to-pay input -->
@@ -316,24 +331,47 @@
                             <!-- Running subtotal / VAT / selected total -->
                             <div class="receipt-row text-sm">
                                 <span class="text-gray-500">Selected subtotal</span>
-                                <span id="selectedSubtotal" class="font-medium" style="color:#374151;">₺0.00</span>
+                                <span id="selectedSubtotal" class="font-medium" style="color:#374151;">$0.00</span>
                             </div>
-                            <div class="receipt-row text-sm mb-1">
+                             <div class="receipt-row text-sm mb-1">
                                 <span class="text-gray-500">VAT (10%)</span>
-                                <span id="selectedVat" class="font-medium" style="color:#374151;">₺0.00</span>
+                                <span id="selectedVat" class="font-medium" style="color:#374151;">$0.00</span>
+                            </div>
+
+                            <!-- Customer Lookup Section -->
+                            <div class="mb-4 mt-3 pt-3 border-t" style="border-color:var(--surface-border);">
+                                <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-2">Customer / Points Lookup</p>
+                                <div class="flex gap-2">
+                                    <input type="text" id="customerSearchInput" placeholder="Email or Phone" 
+                                           class="form-control" style="font-size: .8rem; flex: 1; padding: .4rem .6rem;"/>
+                                    <button type="button" onclick="lookupCustomer()" class="btn btn-outline" 
+                                            style="padding: .4rem .8rem; font-size: .8rem; min-height: 0;">
+                                        <span class="material-symbols-outlined" style="font-size: 16px;">search</span>
+                                    </button>
+                                </div>
+                                <div id="customerInfo" class="hidden mt-2 p-2 rounded-lg" style="background:var(--surface-3); border:1px solid var(--surface-border);">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-xs font-bold text-gray-700 cust-name">--</span>
+                                        <span class="text-xs font-semibold" style="color: #C9A84C;"><span class="cust-points">0</span> Points</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-xs text-gray-500">Discount Value: $<span class="cust-tl">0.00</span></span>
+                                        <button type="button" onclick="applyCustomerPoints()" class="text-xs font-bold underline" style="color: #715b3e; background: none; border: none; cursor: pointer;">Use Points</button>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Discount -->
                             <div class="mb-3 mt-2">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-sm text-gray-500">Discount</span>
-                                    <div class="flex rounded-lg overflow-hidden border" style="border-color:#e8e3da;">
+                                    <div class="flex rounded-lg overflow-hidden border" style="border-color:var(--surface-border);">
                                         <button type="button" id="btnPct" onclick="setDiscountMode('pct')"
                                                 class="px-2.5 py-1 text-xs font-semibold transition-all"
-                                                style="background:#f5f3ee;color:#715b3e;">%</button>
+                                                style="background:var(--surface-3);color:#715b3e;">%</button>
                                         <button type="button" id="btnAmt" onclick="setDiscountMode('amt')"
                                                 class="px-2.5 py-1 text-xs font-semibold transition-all"
-                                                style="background:#fff;color:#9ca3af;">₺</button>
+                                                style="background:var(--surface-1);color:#9ca3af;">$</button>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-2">
@@ -346,14 +384,14 @@
                                 </div>
                                 <div class="flex items-center justify-between mt-1.5">
                                     <span class="text-xs text-gray-400">Discount amount</span>
-                                    <span class="text-xs font-medium text-red-500" id="discountDisplay">−₺0.00</span>
+                                    <span class="text-xs font-medium text-red-500" id="discountDisplay">-$0.00</span>
                                 </div>
                             </div>
 
                             <!-- Net to charge -->
                             <div class="receipt-total-row">
                                 <span class="text-sm font-semibold" style="color:rgba(255,255,255,.8);">Amount to Charge</span>
-                                <span class="text-2xl font-bold" style="color:#C9A84C;" id="netTotal">₺0.00</span>
+                                <span class="text-2xl font-bold" style="color:#C9A84C;" id="netTotal">$0.00</span>
                             </div>
 
                             <!-- Payment method -->
@@ -386,6 +424,7 @@
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                             <input type="hidden" name="discountAmount" id="checkoutDiscountField" value="0"/>
                             <input type="hidden" name="paymentMethod" id="checkoutMethodField" value="cash"/>
+                            <input type="hidden" name="customerId" id="checkoutCustomerIdField"/>
                             <button type="submit"
                                     onclick="return submitCheckout()"
                                     class="btn btn-gold w-100 justify-center"
@@ -408,7 +447,7 @@
     <div class="mbox">
         <div class="mhead">
             <h3><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">qr_code</span>
-                QR Kod — <span th:text="${table.displayName}">Masa</span></h3>
+                <span th:text="#{table.qr.title}">QR Code</span> — <span th:text="${table.displayName}">Table</span></h3>
             <button onclick="closeModal('qrM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
         </div>
         <div class="mbody text-center">
@@ -417,19 +456,19 @@
             <div th:if="${table.qrCodeUrl == null}"
                  class="flex flex-col items-center justify-center w-52 h-52 mx-auto mb-3 rounded-2xl border-2 border-dashed border-gray-200 text-gray-400">
                 <span class="material-symbols-outlined text-5xl mb-2">qr_code</span>
-                <p class="text-sm">Henüz QR kod yok</p>
+                <p class="text-sm" th:text="#{table.qr.no}">No QR code yet</p>
             </div>
-            <p class="text-sm text-gray-500">Müşteriler menüye erişmek için tarar.</p>
+            <p class="text-sm text-gray-500" th:text="#{detail.qr.desc}">Customers scan to access the menu.</p>
             <form id="qrF" th:action="@{/admin/tables/{id}/qr(id=${table.id})}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             </form>
         </div>
         <div class="mfoot">
-            <button onclick="closeModal('qrM')" class="btn btn-outline">Kapat</button>
-            <button type="submit" form="qrF" class="btn btn-gold">
-                <span class="material-symbols-outlined">refresh</span>
-                <span th:text="${table.qrCodeUrl != null ? 'Yeniden Oluştur' : 'QR Oluştur'}">Oluştur</span>
-            </button>
+                <button onclick="closeModal('qrM')" class="btn btn-outline" th:text="#{common.close}">Close</button>
+                <button type="submit" form="qrF" class="btn btn-gold">
+                    <span class="material-symbols-outlined">refresh</span>
+                    <span th:text="${table.qrCodeUrl != null ? #{table.qr.regenerate} : #{table.qr.generate}}">Generate</span>
+                </button>
         </div>
     </div>
 </div>
@@ -439,33 +478,33 @@
     <div class="mbox">
         <div class="mhead">
             <h3><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">edit</span>
-                Düzenle — <span th:text="${table.displayName}">Masa</span></h3>
+                <span th:text="#{common.edit}">Edit</span> — <span th:text="${table.displayName}">Table</span></h3>
             <button onclick="closeModal('editM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
         </div>
         <div class="mbody">
             <form id="editF" th:action="@{/admin/tables/{id}/edit(id=${table.id})}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <div class="form-group">
-                    <label class="form-label">Masa Adı</label>
+                    <label class="form-label" th:text="#{table.name.label}">Table Name</label>
                     <input type="text" name="name" class="form-control" maxlength="60"
-                           th:value="${table.name}" placeholder="örn. Teras 1, VIP 2"/>
-                    <p class="text-xs text-gray-400 mt-1">Boş bırakılırsa "Masa X" olarak görünür.</p>
+                           th:value="${table.name}" th:placeholder="#{detail.edit.placeholder}"/>
+                    <p class="text-xs text-gray-400 mt-1" th:text="#{detail.edit.desc}">Leave blank to use "Table X".</p>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Masa Numarası <span class="text-gray-400 font-normal">(dahili sıralama)</span></label>
+                    <label class="form-label"><span th:text="#{table.number.label}">Table Number</span> <span class="text-gray-400 font-normal" th:text="'(' + #{detail.edit.internal} + ')'">(internal ordering)</span></label>
                     <input type="number" name="tableNumber" class="form-control" min="1"
                            th:value="${table.tableNumber}" required/>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Kapasite</label>
+                    <label class="form-label" th:text="#{table.capacity.label}">Capacity</label>
                     <input type="number" name="capacity" class="form-control" min="1" max="30"
                            th:value="${table.capacity}"/>
                 </div>
             </form>
         </div>
         <div class="mfoot">
-            <button onclick="closeModal('editM')" class="btn btn-outline">İptal</button>
-            <button type="submit" form="editF" class="btn btn-gold"><span class="material-symbols-outlined">save</span>Kaydet</button>
+            <button onclick="closeModal('editM')" class="btn btn-outline" th:text="#{common.cancel}">Cancel</button>
+            <button type="submit" form="editF" class="btn btn-gold"><span class="material-symbols-outlined">save</span><span th:text="#{common.save}">Save</span></button>
         </div>
     </div>
 </div>
@@ -474,22 +513,22 @@
 <div id="delM" class="moverlay hidden" onclick="bgClose(event,'delM')">
     <div class="mbox">
         <div class="mhead">
-            <h3 style="color:#b91a24;"><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">warning</span>Masayı Sil</h3>
+            <h3 style="color:#b91a24;"><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">warning</span><span th:text="#{detail.delete.title}">Delete Table</span></h3>
             <button onclick="closeModal('delM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
         </div>
         <div class="mbody text-center py-4">
             <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background:#fee2e2;">
                 <span class="material-symbols-outlined text-3xl" style="color:#b91a24;">delete_forever</span>
             </div>
-            <h4 class="font-serif text-lg mb-2" th:text="${table.displayName} + ' silinsin mi?'">Masa silinsin mi?</h4>
-            <p class="text-sm text-gray-500">Bu işlem geri alınamaz. Tüm QR oturumları kaldırılır.</p>
+            <h4 class="font-serif text-lg mb-2" th:text="'Delete ' + ${table.displayName} + '?'">Delete Table?</h4>
+            <p class="text-sm text-gray-500">This action cannot be undone. All QR sessions will be removed.</p>
             <form id="delF" th:action="@{/admin/tables/{id}/delete(id=${table.id})}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             </form>
         </div>
         <div class="mfoot">
-            <button onclick="closeModal('delM')" class="btn btn-outline">İptal</button>
-            <button type="submit" form="delF" class="btn btn-danger"><span class="material-symbols-outlined">delete</span>Evet, Sil</button>
+            <button onclick="closeModal('delM')" class="btn btn-outline" th:text="#{common.cancel}">Cancel</button>
+            <button type="submit" form="delF" class="btn btn-danger"><span class="material-symbols-outlined">delete</span><span th:text="#{detail.delete.btn}">Yes, Delete</span></button>
         </div>
     </div>
 </div>
@@ -505,10 +544,10 @@ let discountMode = 'pct';
 
 function setDiscountMode(mode){
     discountMode = mode;
-    document.getElementById('discountUnit').textContent = mode === 'pct' ? '%' : '₺';
-    document.getElementById('btnPct').style.background = mode === 'pct' ? '#f5f3ee' : '#fff';
+    document.getElementById('discountUnit').textContent = mode === 'pct' ? '%' : '$';
+    document.getElementById('btnPct').style.background = mode === 'pct' ? 'var(--surface-3)' : 'var(--surface-1)';
     document.getElementById('btnPct').style.color      = mode === 'pct' ? '#715b3e' : '#9ca3af';
-    document.getElementById('btnAmt').style.background = mode === 'amt' ? '#f5f3ee' : '#fff';
+    document.getElementById('btnAmt').style.background = mode === 'amt' ? 'var(--surface-3)' : 'var(--surface-1)';
     document.getElementById('btnAmt').style.color      = mode === 'amt' ? '#715b3e' : '#9ca3af';
     document.getElementById('discountInput').value = 0;
     recalc();
@@ -543,10 +582,10 @@ function recalc(){
     const netEl   = document.getElementById('netTotal');
     const discEl  = document.getElementById('discountDisplay');
     const fieldEl = document.getElementById('discountAmountField');
-    if(subEl)   subEl.textContent   = '₺' + selectedSub.toFixed(2);
-    if(vatEl)   vatEl.textContent   = '₺' + vat.toFixed(2);
-    if(netEl)   netEl.textContent   = '₺' + net.toFixed(2);
-    if(discEl)  discEl.textContent  = '−₺' + discountAmt.toFixed(2);
+    if(subEl)   subEl.textContent   = '$' + selectedSub.toFixed(2);
+    if(vatEl)   vatEl.textContent   = '$' + vat.toFixed(2);
+    if(netEl)   netEl.textContent   = '$' + net.toFixed(2);
+    if(discEl)  discEl.textContent  = '-$' + discountAmt.toFixed(2);
     if(fieldEl) fieldEl.value       = discountAmt.toFixed(2);
 
     // Sync discount + method to the checkout form too
@@ -577,30 +616,110 @@ function selectPay(m){
 
 /* ── Confirm split pay ── */
 function confirmSplitPay(){
-    const net = document.getElementById('netTotal')?.textContent || '₺0.00';
-    if(net === '₺0.00'){
-        alert('Please enter a quantity greater than 0 for at least one item.');
+    if(sub === '$0.00'){
+        alert([[#{detail.min.amount.error}]]);
         return false;
     }
-    return confirm('Charge ' + net + ' (' + payMethod + ') for the selected items?');
+    const net = document.getElementById('netTotal')?.textContent || '$0.00';
+    return confirm('Process ' + net + ' for selected items? (' + payMethod + ')');
 }
 
 /* ── Confirm pay-all checkout ── */
 function submitCheckout(){
-    const net = document.getElementById('netTotal')?.textContent || '₺0.00';
+    const net = document.getElementById('netTotal')?.textContent || '$0.00';
     return confirm('Mark ALL items as paid and close the table?\n\nTotal: ' + net + '\nMethod: ' + payMethod);
+}
+
+/* ── Customer Lookup Logic ── */
+async function lookupCustomer() {
+    const query = document.getElementById('customerSearchInput').value;
+    if(!query) return;
+    
+    try {
+        const res = await fetch(`/admin/tables/customer-lookup?query=${encodeURIComponent(query)}`);
+        if(res.ok) {
+            const data = await res.json();
+            const info = document.getElementById('customerInfo');
+            info.querySelector('.cust-name').textContent = data.name;
+            info.querySelector('.cust-points').textContent = data.points;
+            info.querySelector('.cust-tl').textContent = data.redeemableAmount.toFixed(2);
+            info.dataset.id = data.id;
+            info.dataset.tl = data.redeemableAmount;
+            info.classList.remove('hidden');
+        } else if(res.status === 404) {
+            alert([[#{detail.no.customer}]] + ': ' + query);
+            document.getElementById('customerInfo').classList.add('hidden');
+        } else {
+            const errText = await res.text();
+            alert([[#{detail.query.error}]] + ' (' + res.status + '): ' + errText);
+            document.getElementById('customerInfo').classList.add('hidden');
+        }
+    } catch (e) {
+        console.error(e);
+        alert([[#{detail.conn.error}]] + ': ' + e.message);
+    }
+}
+
+function applyCustomerPoints() {
+    const info = document.getElementById('customerInfo');
+    const balance = parseFloat(info.dataset.tl);
+    const id = info.dataset.id;
+    
+    if (isNaN(balance) || balance <= 0) {
+        alert('No available points.');
+        return;
+    }
+
+    // Calculate current gross selection total
+    let sub = 0;
+    document.querySelectorAll('.qty-input').forEach(input => {
+        sub += (parseInt(input.value) || 0) * (parseFloat(input.dataset.unitPrice) || 0);
+    });
+    const gross = sub * 1.10; // 10% VAT
+
+    // Set discount mode to Amount (₺)
+    setDiscountMode('amt');
+    
+    // Set discount value - Capped to the total amount of selected items
+    const discInput = document.getElementById('discountInput');
+    const appliedDiscount = Math.min(balance, gross);
+    discInput.value = appliedDiscount.toFixed(2);
+    
+    // Set hidden customer ID fields
+    document.getElementById('customerIdField').value = id;
+    document.getElementById('checkoutCustomerIdField').value = id;
+    
+    recalc();
 }
 
 /* ── Payment state persistence across auto-refresh ── */
 const _stateKey = 'lumiere_pay_' + window.location.pathname;
 
 function saveState(){
-    const state = { qtys: {}, discount: '', discountMode, payMethod };
+    const state = { qtys: {}, discount: '', discountMode, payMethod, customerId: '', customerInfo: null };
     document.querySelectorAll('.qty-input').forEach(input => {
         if(input.value && input.value !== '0') state.qtys[input.name] = input.value;
     });
     const discEl = document.getElementById('discountInput');
     if(discEl) state.discount = discEl.value;
+    
+    const searchInput = document.getElementById('customerSearchInput');
+    if(searchInput) state.searchQuery = searchInput.value;
+    
+    const custId = document.getElementById('customerIdField').value;
+    if(custId) {
+        state.customerId = custId;
+        const info = document.getElementById('customerInfo');
+        if(!info.classList.contains('hidden')) {
+            state.customerInfo = {
+                name: info.querySelector('.cust-name').textContent,
+                points: info.querySelector('.cust-points').textContent,
+                tl: info.querySelector('.cust-tl').textContent,
+                id: info.dataset.id,
+                redeemAmount: info.dataset.tl
+            };
+        }
+    }
     sessionStorage.setItem(_stateKey, JSON.stringify(state));
 }
 
@@ -625,24 +744,37 @@ function restoreState(){
         if(discEl && state.discount) discEl.value = state.discount;
         // Restore payment method
         if(state.payMethod) selectPay(state.payMethod);
+        
+        // Restore search query
+        const searchInput = document.getElementById('customerSearchInput');
+        if(searchInput && state.searchQuery) searchInput.value = state.searchQuery;
+
+        // Restore Customer
+        if(state.customerId) {
+            document.getElementById('customerIdField').value = state.customerId;
+            document.getElementById('checkoutCustomerIdField').value = state.customerId;
+            if(state.customerInfo) {
+                const info = document.getElementById('customerInfo');
+                info.querySelector('.cust-name').textContent = state.customerInfo.name;
+                info.querySelector('.cust-points').textContent = state.customerInfo.points;
+                info.querySelector('.cust-tl').textContent = state.customerInfo.tl;
+                info.dataset.id = state.customerInfo.id;
+                info.dataset.tl = state.customerInfo.redeemAmount;
+                info.classList.remove('hidden');
+            }
+        }
+
         recalc();
     } catch(e){}
 }
 
-/* ── Auto-refresh every 10 s ── */
-let _count = 10;
-const _cd   = document.getElementById('countdown');
-const _icon = document.getElementById('refreshIcon');
-const _timer = setInterval(() => {
-    _count--;
-    if(_cd)   _cd.textContent = _count;
-    if(_count <= 3 && _icon) _icon.style.animation = 'spin .6s linear infinite';
-    if(_count <= 0){ clearInterval(_timer); saveState(); location.reload(); }
-}, 1000);
-function manualRefresh(){ clearInterval(_timer); saveState(); location.reload(); }
-
 // Restore on load
 restoreState();
+</script>
+<script th:src="@{/js/auto-refresh-countdown.js}"></script>
+<script>
+LumiereAutoRefresh.start({ beforeReload: saveState });
+function manualRefresh() { LumiereAutoRefresh.manualReload({ beforeReload: saveState }); }
 </script>
 </body>
 </html>

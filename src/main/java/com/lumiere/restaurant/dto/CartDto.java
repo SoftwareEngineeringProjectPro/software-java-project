@@ -28,22 +28,29 @@ public class CartDto {
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
     /**
-     * Adds or increments an item in the cart.
-     * If the item already exists, its quantity is increased.
-     *
-     * @param menuItemId   UUID of the menu item
-     * @param menuItemName display name (for cart display)
-     * @param price        unit price
-     * @param quantity     amount to add
+     * Adds or increments an item in the cart (no extras variant).
      */
     public void addItem(UUID menuItemId, String menuItemName, BigDecimal price, int quantity) {
+        addItem(menuItemId, menuItemName, price, quantity, "", BigDecimal.ZERO);
+    }
+
+    /**
+     * Adds or increments an item in the cart with optional extras.
+     * If the same menuItemId already exists, quantity is incremented and extras are updated.
+     */
+    public void addItem(UUID menuItemId, String menuItemName, BigDecimal price, int quantity,
+                        String extrasLabel, BigDecimal extrasSurcharge) {
+        String label = extrasLabel != null ? extrasLabel : "";
+        BigDecimal surcharge = extrasSurcharge != null ? extrasSurcharge : BigDecimal.ZERO;
         for (CartItemDto existing : items) {
             if (existing.getMenuItemId().equals(menuItemId)) {
                 existing.setQuantity(existing.getQuantity() + quantity);
+                existing.setExtrasLabel(label);
+                existing.setExtrasSurcharge(surcharge);
                 return;
             }
         }
-        items.add(new CartItemDto(menuItemId, menuItemName, price, quantity));
+        items.add(new CartItemDto(menuItemId, menuItemName, price, quantity, label, surcharge));
     }
 
     /**
@@ -115,7 +122,12 @@ public class CartDto {
     public List<OrderItemDto> getItems() {
         List<OrderItemDto> orderItems = new ArrayList<>();
         for (CartItemDto cartItem : items) {
-            orderItems.add(new OrderItemDto(cartItem.getMenuItemId(), cartItem.getQuantity(), null));
+            orderItems.add(new OrderItemDto(
+                    cartItem.getMenuItemId(),
+                    cartItem.getQuantity(),
+                    null,
+                    cartItem.getExtrasLabel(),
+                    cartItem.getExtrasSurcharge()));
         }
         return orderItems;
     }
@@ -140,6 +152,8 @@ public class CartDto {
         private BigDecimal price;
         private Integer quantity;
         private String imageUrl;
+        private String extrasLabel = "";
+        private BigDecimal extrasSurcharge = BigDecimal.ZERO;
 
         public CartItemDto(UUID menuItemId, String menuItemName, BigDecimal price, int quantity) {
             this.menuItemId = menuItemId;
@@ -148,9 +162,22 @@ public class CartDto {
             this.quantity = quantity;
         }
 
+        public CartItemDto(UUID menuItemId, String menuItemName, BigDecimal price, int quantity,
+                           String extrasLabel, BigDecimal extrasSurcharge) {
+            this(menuItemId, menuItemName, price, quantity);
+            this.extrasLabel = extrasLabel != null ? extrasLabel : "";
+            this.extrasSurcharge = extrasSurcharge != null ? extrasSurcharge : BigDecimal.ZERO;
+        }
+
+        /** Effective unit price including any extras surcharge. */
+        public BigDecimal getEffectivePrice() {
+            BigDecimal surcharge = extrasSurcharge != null ? extrasSurcharge : BigDecimal.ZERO;
+            return (price != null ? price : BigDecimal.ZERO).add(surcharge);
+        }
+
         public BigDecimal getSubtotal() {
-            if (price == null || quantity == null) return BigDecimal.ZERO;
-            return price.multiply(BigDecimal.valueOf(quantity)).setScale(2, RoundingMode.HALF_UP);
+            if (quantity == null) return BigDecimal.ZERO;
+            return getEffectivePrice().multiply(BigDecimal.valueOf(quantity)).setScale(2, RoundingMode.HALF_UP);
         }
     }
 }

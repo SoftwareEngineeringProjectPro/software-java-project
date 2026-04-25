@@ -59,24 +59,29 @@
             </a>
         </nav>
         <div class="sidebar-footer">
-            <div class="flex items-center gap-2 mb-3">
+            <div class="lm-controls mb-2">
+                <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
+                    <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
+                </button>
+            </div>
+            <div class="divider-full"></div>
+            <div class="user-info mt-2 mb-2 flex items-center gap-2">
                 <span class="material-symbols-outlined" style="color:#C9A84C;">account_circle</span>
                 <div>
                     <div class="text-sm font-medium text-white" sec:authentication="name">Admin</div>
-                    <div class="text-xs" style="color:rgba(255,255,255,0.5);" th:text="#{nav.admin}">Administrator</div>
+                    <div class="text-xs" style="color:rgba(255,255,255,0.5);">
+                        <span sec:authorize="hasRole('ADMIN')" th:text="#{nav.admin}">Admin</span>
+                        <span sec:authorize="hasRole('WAITER')" th:text="#{nav.waiter}">Waiter</span>
+                        <span sec:authorize="hasRole('KITCHEN')" th:text="#{nav.kitchen}">Kitchen</span>
+                    </div>
                 </div>
             </div>
+            <div class="divider-short"></div>
             <a th:href="@{/logout}" class="btn w-100 justify-center"
                style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
                 <span class="material-symbols-outlined">logout</span>
                 <span th:text="#{nav.signout}">Sign Out</span>
             </a>
-            <!-- Theme control -->
-            <div class="lm-controls">
-                <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
-                    <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
-                </button>
-            </div>
         </div>
     </aside>
 
@@ -87,7 +92,7 @@
         <div class="topbar">
             <div>
                 <h2 th:text="#{page.dashboard}">Dashboard</h2>
-                <p class="text-sm" style="color:var(--text-secondary);" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, MMMM d yyyy')}">Today</p>
+                <p class="text-sm" style="color:var(--text-secondary);" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, MMMM d yyyy', new java.util.Locale('en'))}">Today</p>
             </div>
             <div class="topbar-actions">
                 <a th:href="@{/admin/orders}" class="btn btn-outline">
@@ -113,7 +118,7 @@
                 <div class="stat-card-icon">
                     <span class="material-symbols-outlined">payments</span>
                 </div>
-                <div class="stat-card-value" th:text="'₺' + ${#numbers.formatDecimal(stats.todayRevenue, 1, 2)}">₺0.00</div>
+                <div class="stat-card-value" th:text="'$' + ${#numbers.formatDecimal(stats.todayRevenue, 1, 2)}">$0.00</div>
                 <div class="stat-card-label" th:text="#{dash.today.revenue}">Today's Revenue</div>
             </div>
             <div class="stat-card">
@@ -161,7 +166,7 @@
                 </div>
                 <div class="card-body" style="padding:0;">
                     <div th:if="${#lists.isEmpty(activeOrders)}"
-                         class="text-center py-8 text-muted">
+                         class="text-center text-muted empty-state-frame">
                         <span class="material-symbols-outlined text-4xl block mb-2">receipt_long</span>
                         <span th:text="#{dash.no.active.orders}">No active orders</span>
                     </div>
@@ -182,7 +187,7 @@
                                           th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
                                           th:text="${order.status.displayName}">Pending</span>
                                 </td>
-                                <td th:text="'₺' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₺0.00</td>
+                                <td th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">$0.00</td>
                                 <td class="text-muted text-sm"
                                     th:text="${order.createdAtLocal != null ? #temporals.format(order.createdAtLocal, 'HH:mm') : '--:--'}">00:00</td>
                             </tr>
@@ -233,7 +238,7 @@
         data: {
             labels: labels,
             datasets: [{
-                label: 'Revenue (₺)',
+                label: 'Revenue ($)',
                 data: revenues,
                 backgroundColor: 'rgba(201,168,76,0.7)',
                 borderColor: '#A07830',
@@ -247,8 +252,8 @@
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: { color: 'rgba(0,0,0,0.05)' },
-                    ticks: { callback: v => '₺' + v }
+                    grid: { color: 'rgba(113, 91, 62, 0.06)' },
+                    ticks: { callback: v => '$' + v }
                 },
                 x: { grid: { display: false } }
             }

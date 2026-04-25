@@ -32,11 +32,13 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     private final TableDao tableDao;
     private final OrderDao orderDao;
     private final QrSessionDao qrSessionDao;
+    private final CustomerAccountService customerAccountService;
 
-    public TableService(TableDao tableDao, OrderDao orderDao, QrSessionDao qrSessionDao) {
+    public TableService(TableDao tableDao, OrderDao orderDao, QrSessionDao qrSessionDao, CustomerAccountService customerAccountService) {
         this.tableDao = tableDao;
         this.orderDao = orderDao;
         this.qrSessionDao = qrSessionDao;
+        this.customerAccountService = customerAccountService;
     }
 
     @Override
@@ -161,7 +163,7 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
      * @return the net amount charged (gross − discount, minimum 0)
      */
     @Transactional
-    public BigDecimal checkout(UUID tableId, BigDecimal discountAmount) {
+    public BigDecimal checkout(UUID tableId, BigDecimal discountAmount, UUID customerId) {
         RestaurantTable table = findByIdOrThrow(tableId);
 
         List<Order> orders = orderDao.findByTable(table);
@@ -176,6 +178,10 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
 
         BigDecimal discount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
         BigDecimal net = gross.subtract(discount).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+
+        if (customerId != null && discount.compareTo(BigDecimal.ZERO) > 0) {
+            customerAccountService.redeemPoints(customerId, discount);
+        }
 
         table.setStatus(TableStatus.EMPTY);
         table.setWaiterCalled(false);
@@ -198,7 +204,7 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
                 .orElseThrow(() -> new jakarta.persistence.EntityNotFoundException("Order not found: " + orderId));
 
         if (order.getStatus() != OrderStatus.SERVED) {
-            throw new IllegalStateException("Sadece servis edilmiş siparişler ödenebilir.");
+            throw new IllegalStateException("Only served orders can be paid.");
         }
 
         order.setStatus(OrderStatus.PAID);
@@ -237,7 +243,7 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
      * @return net amount charged for this split payment
      */
     @Transactional
-    public BigDecimal splitPay(UUID tableId, Map<UUID, Integer> itemPayQtys, BigDecimal discountAmount) {
+    public BigDecimal splitPay(UUID tableId, Map<UUID, Integer> itemPayQtys, BigDecimal discountAmount, UUID customerId) {
         RestaurantTable table = findByIdOrThrow(tableId);
 
         // Load all SERVED orders for this table (LEFT JOIN FETCH o.items included)
@@ -310,6 +316,10 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
                 affectedOrder.setTotalAmount(remSub.add(remVat).setScale(2, RoundingMode.HALF_UP));
                 orderDao.save(affectedOrder);
             }
+        }
+
+        if (customerId != null && discount.compareTo(BigDecimal.ZERO) > 0) {
+            customerAccountService.redeemPoints(customerId, discount);
         }
 
         // Reset table if no SERVED orders with items remain
