@@ -32,7 +32,7 @@ import java.util.UUID;
 @Service
 public class QrCodeService {
 
-    @Value("${app.base-url:http://localhost:8080}")
+    @Value("${app.base-url}")
     private String baseUrl;
 
     @Value("${app.qr.session-expiry-hours:24}")
