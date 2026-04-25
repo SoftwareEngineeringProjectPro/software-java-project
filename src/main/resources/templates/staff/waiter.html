@@ -98,7 +98,7 @@
                                     <li th:each="item : ${order.items}" class="text-sm">
                                         <div class="flex items-center gap-1">
                                             <span class="font-bold" style="color:#715b3e;" th:text="${item.quantity} + 'x'">1x</span>
-                                            <span th:text="${item.menuItem.name}">Item</span>
+                                            <span th:text="${item.menuItem != null ? item.menuItem.name : '(Deleted)'}">Item</span>
                                         </div>
                                         <span th:if="${item.notes != null and !item.notes.isEmpty()}"
                                               class="block text-xs font-semibold" style="color:#b45309;"
@@ -114,7 +114,7 @@
                                     <input type="hidden" name="status" value="SERVED"/>
                                     <div class="space-y-1 mb-2">
                                         <div th:each="item : ${order.items}" class="flex items-center justify-between gap-2 text-xs">
-                                            <span th:text="${item.menuItem.name}" style="color:#333;">Item</span>
+                                            <span th:text="${item.menuItem != null ? item.menuItem.name : '(Deleted)'}" style="color:#333;">Item</span>
                                             <div class="flex items-center gap-1 flex-shrink-0">
                                                 <span style="color:#999;" th:text="'/' + ${item.quantity}">/ 5</span>
                                                 <input type="number"

@@ -6,6 +6,7 @@ import com.lumiere.restaurant.domain.dao.MenuItemExtraDao;
 import com.lumiere.restaurant.domain.entity.Category;
 import com.lumiere.restaurant.domain.entity.MenuItem;
 import com.lumiere.restaurant.domain.entity.MenuItemExtra;
+import com.lumiere.restaurant.domain.repository.OrderItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,11 +22,14 @@ public class MenuService extends AbstractCrudService<MenuItem> {
     private final MenuItemDao menuItemDao;
     private final CategoryDao categoryDao;
     private final MenuItemExtraDao menuItemExtraDao;
+    private final OrderItemRepository orderItemRepository;
 
-    public MenuService(MenuItemDao menuItemDao, CategoryDao categoryDao, MenuItemExtraDao menuItemExtraDao) {
+    public MenuService(MenuItemDao menuItemDao, CategoryDao categoryDao,
+                       MenuItemExtraDao menuItemExtraDao, OrderItemRepository orderItemRepository) {
         this.menuItemDao = menuItemDao;
         this.categoryDao = categoryDao;
         this.menuItemExtraDao = menuItemExtraDao;
+        this.orderItemRepository = orderItemRepository;
     }
 
     @Override
@@ -47,6 +51,15 @@ public class MenuService extends AbstractCrudService<MenuItem> {
     @Override
     @Transactional
     public void delete(UUID id) {
+        findByIdOrThrow(id);
+        // Directly update DB via native SQL — bypasses JPA NOT NULL check
+        orderItemRepository.nullifyMenuItemReferences(id);
+        // Delete extras
+        MenuItem item = menuItemDao.findById(id).orElseThrow();
+        List<MenuItemExtra> extras = menuItemExtraDao.findByMenuItem(item);
+        for (MenuItemExtra extra : extras) {
+            menuItemExtraDao.delete(extra.getId());
+        }
         menuItemDao.delete(id);
     }
 

@@ -32,10 +32,13 @@ public class CustomerAuthController {
     // ── LOGIN ────────────────────────────────────────────────────────────────
 
     @GetMapping("/login")
-    public String loginPage(@RequestParam String token,
+    public String loginPage(@RequestParam(required = false) String token,
                             @RequestParam(required = false) String redirect,
                             HttpSession session,
                             Model model) {
+        if (token == null || token.isBlank()) {
+            return "customer/invalid-session";
+        }
         // Do NOT auto-redirect when already logged in — other customers at the same
         // table must be able to switch to their own account on the same device.
         // Instead, pass the currently-signed-in customer so the template can show
@@ -70,7 +73,10 @@ public class CustomerAuthController {
     // ── REGISTER ─────────────────────────────────────────────────────────────
 
     @GetMapping("/register")
-    public String registerPage(@RequestParam String token, Model model) {
+    public String registerPage(@RequestParam(required = false) String token, Model model) {
+        if (token == null || token.isBlank()) {
+            return "customer/invalid-session";
+        }
         model.addAttribute("sessionToken", token);
         return "customer/register";
     }

@@ -36,9 +36,13 @@ public class CustomerAccountController {
     }
 
     @GetMapping("/account")
-    public String account(@RequestParam String token,
+    public String account(@RequestParam(required = false) String token,
                           HttpSession session,
                           Model model) {
+
+        if (token == null || token.isBlank()) {
+            return "customer/invalid-session";
+        }
 
         QrSession qrSession = qrSessionDao.findActiveByToken(token)
                 .filter(QrSession::isValid)

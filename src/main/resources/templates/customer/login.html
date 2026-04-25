@@ -44,7 +44,7 @@
          class="mb-4 rounded-2xl p-4 flex items-center gap-3 border border-[#fde68a]"
          style="background:#fef9c3;">
         <div class="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold text-sm bg-gold">
-            <span th:text="${currentCustomer.name.substring(0,1).toUpperCase()}">A</span>
+            <span th:text="${(currentCustomer != null and currentCustomer.name != null and not #strings.isEmpty(#strings.trim(currentCustomer.name))) ? #strings.toUpperCase(#strings.substring(#strings.trim(currentCustomer.name),0,1)) : '?'}">A</span>
         </div>
         <div class="flex-1 min-w-0">
             <p class="text-xs font-semibold text-[#92400e]">Currently signed in as</p>

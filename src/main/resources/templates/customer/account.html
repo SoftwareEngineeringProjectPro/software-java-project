@@ -51,7 +51,7 @@
     <section class="bg-gold rounded-3xl p-8 text-center text-white shadow-[0_20px_40px_rgba(160,120,48,.3)]">
         <p class="text-xs uppercase tracking-[0.3em] opacity-80 mb-2" th:text="#{account.seated.at}">You are seated at</p>
         <h2 style="font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:800;line-height:1;"
-            th:text="${table.displayName}">Table</h2>
+            th:text="${tableName}">Table</h2>
         <p class="text-sm opacity-70 mt-2" th:text="${tableCapacity} + ' ' + #{account.seat.table}">4-seat table</p>
         <div class="mt-6 inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-1.5 text-xs font-medium">
             <span class="material-symbols-outlined" style="font-size:14px;">verified</span>
@@ -67,7 +67,7 @@
             <!-- Avatar + Name -->
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-full bg-gold flex items-center justify-center text-white font-bold text-lg">
-                    <span th:text="${customer.name.substring(0,1).toUpperCase()}">A</span>
+                    <span th:text="${(customer != null and customer.name != null and not #strings.isEmpty(#strings.trim(customer.name))) ? #strings.toUpperCase(#strings.substring(#strings.trim(customer.name),0,1)) : '?'}">A</span>
                 </div>
                 <div>
                     <p class="font-semibold text-[#2D2926] text-sm" th:text="${customer.name}">Full Name</p>

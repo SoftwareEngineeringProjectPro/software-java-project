@@ -92,9 +92,13 @@
             <div th:each="item : ${cart.cartItems}"
                  class="bg-surface-container-lowest rounded-xl p-4 flex gap-5 shadow-[0_10px_30px_rgba(45,41,38,0.03)]">
 
-                <!-- Image placeholder -->
+                <!-- Product image -->
                 <div class="relative w-24 h-24 flex-shrink-0 overflow-hidden rounded-xl bg-surface-container-low flex items-center justify-center">
-                    <span class="material-symbols-outlined text-3xl text-[#C9A84C]">restaurant</span>
+                    <img th:if="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                         th:src="${item.imageUrl}" alt=""
+                         class="w-full h-full object-cover rounded-xl"/>
+                    <span th:unless="${item.imageUrl != null and !#strings.isEmpty(item.imageUrl)}"
+                          class="material-symbols-outlined text-3xl text-[#C9A84C]">restaurant</span>
                 </div>
 
                 <!-- Info + Qty -->

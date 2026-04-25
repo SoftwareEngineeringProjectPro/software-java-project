@@ -82,7 +82,10 @@
       "Bash(cmd /c \"cd /d \\\\\"C:\\\\Users\\\\asus\\\\Desktop\\\\Restaurant QR Order Automation System\\\\\" && mvn compile 2>&1\")",
       "Bash(cmd /c \"cd /d \\\\\"C:\\\\Users\\\\asus\\\\Desktop\\\\Restaurant QR Order Automation System\\\\\" && mvn compile > C:\\\\Users\\\\asus\\\\Desktop\\\\compile_output.txt 2>&1 && echo SUCCESS || echo FAILED\")",
       "Bash(where mvn *)",
-      "Bash(mvn --version)"
+      "Bash(mvn --version)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)"
     ]
   }
 }

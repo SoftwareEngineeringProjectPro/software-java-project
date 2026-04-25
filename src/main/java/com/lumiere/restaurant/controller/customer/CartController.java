@@ -85,6 +85,10 @@ public class CartController {
 
         CartDto cart = getOrCreateCart(session, token);
         cart.addItem(item.getId(), item.getName(), item.getPrice(), quantity, extrasLabel, extrasSurcharge);
+        cart.getCartItems().stream()
+                .filter(ci -> ci.getMenuItemId().equals(item.getId()))
+                .findFirst()
+                .ifPresent(ci -> ci.setImageUrl(item.getImageUrl()));
         session.setAttribute("cart_" + token, cart);
 
         int itemQty = cart.getCartItems().stream()

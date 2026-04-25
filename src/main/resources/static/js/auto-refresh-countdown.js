@@ -48,9 +48,14 @@
                     clearRefreshInterval();
                     detachVisibilityListener();
                     if (typeof options.beforeReload === 'function') {
-                        options.beforeReload();
+                        try {
+                            options.beforeReload();
+                        } catch (e) {
+                            console.error("beforeReload error:", e);
+                        }
                     }
-                    location.reload();
+                    console.log("Triggering auto-refresh...");
+                    window.location.reload();
                 }
             }
 
@@ -83,9 +88,13 @@
             clearRefreshInterval();
             detachVisibilityListener();
             if (typeof options.beforeReload === 'function') {
-                options.beforeReload();
+                try {
+                    options.beforeReload();
+                } catch (e) {
+                    console.error("beforeReload error:", e);
+                }
             }
-            location.reload();
+            window.location.reload();
         }
     };
 })();

@@ -24,7 +24,42 @@
         .mfoot{padding:1rem 1.5rem;border-top:1px solid var(--surface-border);display:flex;gap:.75rem;justify-content:flex-end;}
 
         /* ── Receipt panel ── */
-        .receipt{background:var(--surface-1);border-radius:18px;border:1px solid var(--surface-border);box-shadow:var(--shadow-md);overflow:hidden;position:sticky;top:1.5rem;}
+        /* ── Topbar fixes ── */
+        .topbar {
+            position: sticky !important;
+            top: 0;
+            z-index: 2000 !important; /* Higher than sidebar and modals */
+            background: var(--bg-surface-page);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--surface-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto !important;
+        }
+        .topbar-actions {
+            pointer-events: auto !important;
+            z-index: 2001 !important;
+        }
+        .topbar-actions button {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            position: relative;
+            z-index: 2002 !important;
+        }
+
+        .receipt {
+            position: sticky;
+            top: 1.5rem;
+            background: var(--surface-1);
+            border-radius: 18px;
+            border: 1px solid var(--surface-border);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            z-index: 40;
+        }
+
         .receipt-header{background:#715b3e;padding:1.25rem 1.5rem;color:var(--text-on-inverse);}
         .receipt-body{padding:1.25rem 1.5rem;}
         .receipt-row{display:flex;justify-content:space-between;align-items:center;padding:.45rem 0;}
@@ -44,6 +79,8 @@
         @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
         .animate-pulse{animation:pulse 1.5s cubic-bezier(.4,0,.6,1) infinite;}
         @keyframes spin{to{transform:rotate(360deg);}}
+        /* guarantee modals are hidden regardless of Tailwind CDN cascade order */
+        .moverlay.hidden { display: none !important; }
     </style>
 </head>
 <body>
@@ -104,19 +141,11 @@
                 </div>
             </div>
             <div class="topbar-actions flex items-center gap-2">
+                <!-- Auto-refresh countdown -->
                 <button id="refreshBtn" onclick="manualRefresh()"
                         class="btn btn-outline btn-sm flex items-center gap-1.5" title="Refresh page">
                     <span class="material-symbols-outlined" id="refreshIcon" style="font-size:16px;">refresh</span>
                     <span id="countdown" class="text-xs font-semibold tabular-nums" style="color:#715b3e;">30</span>
-                </button>
-                <button onclick="openModal('qrM')" class="btn btn-outline btn-sm">
-                    <span class="material-symbols-outlined">qr_code</span>QR
-                </button>
-                <button onclick="openModal('editM')" class="btn btn-outline btn-sm">
-                    <span class="material-symbols-outlined">edit</span><span th:text="#{common.edit}">Edit</span>
-                </button>
-                <button onclick="openModal('delM')" class="btn btn-sm" style="background:#fee2e2;color:#b91a24;border:1px solid #fca5a5;">
-                    <span class="material-symbols-outlined">delete</span><span th:text="#{common.delete}">Delete</span>
                 </button>
             </div>
         </div>
@@ -140,8 +169,8 @@
                     <div class="card" style="padding:.85rem 1.1rem;flex:1;min-width:140px;">
                         <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium" th:text="#{order.col.status}">Status</p>
                         <span class="badge"
-                              th:classappend="'badge-' + ${table.status.name().toLowerCase()}"
-                              th:text="${table.status.displayName}">Empty</span>
+                              th:classappend="${table.status != null} ? 'badge-' + ${table.status.name().toLowerCase()} : 'badge-empty'"
+                              th:text="${table.status != null ? table.status.displayName : 'Empty'}">Empty</span>
                         <div th:if="${table.waiterCalled}"
                              class="flex items-center gap-1.5 mt-2 px-2 py-1 rounded-lg"
                              style="background:#fff7ed;border:1px solid #fed7aa;">
@@ -157,7 +186,8 @@
                         <p class="text-xs text-gray-400 mb-1 uppercase tracking-wide font-medium" th:text="#{table.capacity.label}">Capacity</p>
                         <div class="flex items-center gap-1.5">
                             <span class="material-symbols-outlined" style="color:#715b3e;font-size:18px;">chair</span>
-                            <span class="font-bold text-lg" style="color:#715b3e;" th:text="${table.capacity} + ' ' + #{detail.people.count(0)}">4 people</span>
+                            <span class="font-bold text-lg" style="color:#715b3e;" 
+                                  th:text="${table.capacity != null} ? #{detail.capacity(${table.capacity})} : #{detail.capacity(4)}">4-seat table</span>
                         </div>
                     </div>
                     <div class="card" style="padding:.85rem 1.1rem;flex:1;min-width:140px;">
@@ -194,21 +224,63 @@
 
                 <div th:each="order : ${activeOrders}" class="order-card">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="badge" th:classappend="${order.status.badgeCss}" th:text="${order.status.displayName}">Pending</span>
-                        <span class="text-xs text-gray-400" th:text="${#temporals.format(order.createdAt,'dd MMM HH:mm')}">--</span>
+                        <span class="badge" th:classappend="${order.status != null ? order.status.badgeCss : ''}" th:text="${order.status != null ? order.status.displayName : 'Pending'}">Pending</span>
+                        <span class="text-xs text-gray-400" th:text="${order.createdAt != null ? #temporals.format(order.createdAt,'dd MMM HH:mm') : '--'}">--</span>
                     </div>
                     <div th:each="item : ${order.items}" class="item-line">
                         <div class="flex items-center gap-2 text-gray-700">
                             <span class="text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0"
-                                  style="background:var(--surface-3);color:#715b3e;" th:text="${item.quantity}">1</span>
-                            <span th:text="${item.menuItem.name}">Ürün</span>
+                                  style="background:var(--surface-3);color:#715b3e;" th:text="${item.quantity != null ? item.quantity : 1}">1</span>
+                            <span th:text="${item.menuItem != null ? item.menuItem.name : '(Deleted)'}">Ürün</span>
                         </div>
-                        <span class="text-gray-500 text-xs" th:text="'$' + ${#numbers.formatDecimal(item.subtotal,1,2)}">$0</span>
+                        <span class="text-gray-500 text-xs" th:text="'$' + ${#numbers.formatDecimal(item.getSubtotal(), 1, 2)}">$0</span>
                     </div>
                     <div th:if="${order.notes != null and !#strings.isEmpty(order.notes)}"
                          class="text-xs text-gray-400 mt-2 px-2 py-1.5 rounded-lg" style="background:var(--surface-3);">
                         <span class="material-symbols-outlined" style="font-size:12px;">notes</span>
                         <span th:text="${order.notes}"></span>
+                    </div>
+
+                    <!-- Action buttons based on status -->
+                    <div class="flex gap-1.5 mt-3 pt-3 border-t border-gray-100">
+                        <!-- PENDING -> Start (Preparing) -->
+                        <form th:if="${order.status.name() == 'PENDING'}"
+                              th:action="@{/admin/tables/{id}/orders/{orderId}/status(id=${table.id},orderId=${order.id})}"
+                              method="post" class="flex-1">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="status" value="PREPARING"/>
+                            <button type="submit" class="btn btn-outline btn-xs w-full py-2 text-xs" style="height:32px;font-size:11px;" th:text="#{order.action.start}">Start</button>
+                        </form>
+
+                        <!-- PREPARING -> Ready -->
+                        <form th:if="${order.status.name() == 'PREPARING'}"
+                              th:action="@{/admin/tables/{id}/orders/{orderId}/status(id=${table.id},orderId=${order.id})}"
+                              method="post" class="flex-1">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="status" value="READY"/>
+                            <button type="submit" class="btn btn-outline btn-xs w-full py-2 text-xs" style="height:32px;font-size:11px;" th:text="#{order.action.ready}">Ready</button>
+                        </form>
+
+                        <!-- READY -> Served -->
+                        <form th:if="${order.status.name() == 'READY'}"
+                              th:action="@{/admin/tables/{id}/orders/{orderId}/status(id=${table.id},orderId=${order.id})}"
+                              method="post" class="flex-1">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="status" value="SERVED"/>
+                            <button type="submit" class="btn btn-gold btn-xs w-full py-2 text-xs" style="height:32px;font-size:11px;" th:text="#{order.action.served}">Served</button>
+                        </form>
+
+                        <!-- PENDING/PREPARING -> Cancel -->
+                        <form th:if="${order.status.name() == 'PENDING' or order.status.name() == 'PREPARING'}"
+                              th:action="@{/admin/tables/{id}/orders/{orderId}/status(id=${table.id},orderId=${order.id})}"
+                              method="post" class="flex-shrink-0">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <input type="hidden" name="status" value="CANCELLED"/>
+                            <button type="submit" class="btn btn-danger btn-xs py-2 px-3 text-xs" style="height:32px;"
+                                    th:attr="onclick='return confirm(\'' + #{order.cancel.confirm} + '\')'">
+                                <span class="material-symbols-outlined" style="font-size:16px;">close</span>
+                            </button>
+                        </form>
                     </div>
                 </div>
 
@@ -272,11 +344,10 @@
                             <input type="hidden" name="customerId" id="customerIdField"/>
 
                             <!-- Item list grouped by order -->
-                            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">
-                                Items Awaiting Payment
+                            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3" style="display:flex;align-items:center;justify-content:space-between;">
+                                <span>Items Awaiting Payment</span>
                                 <button type="button" onclick="selectAll()"
-                                        class="ml-2 text-xs font-semibold underline"
-                                        style="color:#C9A84C;background:none;border:none;cursor:pointer;">
+                                        style="color:#C9A84C;background:none;border:1px solid #C9A84C;border-radius:6px;cursor:pointer;font-size:.72rem;font-weight:600;padding:.2rem .55rem;line-height:1.4;">
                                     Select All
                                 </button>
                             </p>
@@ -301,7 +372,7 @@
                                         <!-- Item info -->
                                         <div style="flex:1;min-width:0;">
                                             <span class="font-semibold text-gray-700"
-                                                  th:text="${item.menuItem.name}">Item</span>
+                                                  th:text="${item.menuItem != null ? item.menuItem.name : '(Deleted)'}">Item</span>
                                             <span class="text-gray-400 ml-1"
                                                   th:text="'(' + ${item.quantity} + ' × $' + ${#numbers.formatDecimal(item.unitPrice,1,2)} + ')'">
                                                 (1 × $0)
@@ -436,108 +507,13 @@
 
                     </div><!-- /billOrders not empty -->
                 </div><!-- /receipt-body -->
-            </div><!-- /right column -->
+            </div><!-- /right column (receipt) -->
 
         </div><!-- /grid -->
     </main>
 </div>
 
-<!-- ══ MODAL: QR ══ -->
-<div id="qrM" class="moverlay hidden" onclick="bgClose(event,'qrM')">
-    <div class="mbox">
-        <div class="mhead">
-            <h3><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">qr_code</span>
-                <span th:text="#{table.qr.title}">QR Code</span> — <span th:text="${table.displayName}">Table</span></h3>
-            <button onclick="closeModal('qrM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
-        </div>
-        <div class="mbody text-center">
-            <img th:if="${table.qrCodeUrl != null}" th:src="${table.qrCodeUrl}"
-                 alt="QR" class="w-52 h-52 rounded-2xl border border-gray-100 shadow-md mx-auto mb-3"/>
-            <div th:if="${table.qrCodeUrl == null}"
-                 class="flex flex-col items-center justify-center w-52 h-52 mx-auto mb-3 rounded-2xl border-2 border-dashed border-gray-200 text-gray-400">
-                <span class="material-symbols-outlined text-5xl mb-2">qr_code</span>
-                <p class="text-sm" th:text="#{table.qr.no}">No QR code yet</p>
-            </div>
-            <p class="text-sm text-gray-500" th:text="#{detail.qr.desc}">Customers scan to access the menu.</p>
-            <form id="qrF" th:action="@{/admin/tables/{id}/qr(id=${table.id})}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            </form>
-        </div>
-        <div class="mfoot">
-                <button onclick="closeModal('qrM')" class="btn btn-outline" th:text="#{common.close}">Close</button>
-                <button type="submit" form="qrF" class="btn btn-gold">
-                    <span class="material-symbols-outlined">refresh</span>
-                    <span th:text="${table.qrCodeUrl != null ? #{table.qr.regenerate} : #{table.qr.generate}}">Generate</span>
-                </button>
-        </div>
-    </div>
-</div>
-
-<!-- ══ MODAL: EDIT ══ -->
-<div id="editM" class="moverlay hidden" onclick="bgClose(event,'editM')">
-    <div class="mbox">
-        <div class="mhead">
-            <h3><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">edit</span>
-                <span th:text="#{common.edit}">Edit</span> — <span th:text="${table.displayName}">Table</span></h3>
-            <button onclick="closeModal('editM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
-        </div>
-        <div class="mbody">
-            <form id="editF" th:action="@{/admin/tables/{id}/edit(id=${table.id})}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <div class="form-group">
-                    <label class="form-label" th:text="#{table.name.label}">Table Name</label>
-                    <input type="text" name="name" class="form-control" maxlength="60"
-                           th:value="${table.name}" th:placeholder="#{detail.edit.placeholder}"/>
-                    <p class="text-xs text-gray-400 mt-1" th:text="#{detail.edit.desc}">Leave blank to use "Table X".</p>
-                </div>
-                <div class="form-group">
-                    <label class="form-label"><span th:text="#{table.number.label}">Table Number</span> <span class="text-gray-400 font-normal" th:text="'(' + #{detail.edit.internal} + ')'">(internal ordering)</span></label>
-                    <input type="number" name="tableNumber" class="form-control" min="1"
-                           th:value="${table.tableNumber}" required/>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" th:text="#{table.capacity.label}">Capacity</label>
-                    <input type="number" name="capacity" class="form-control" min="1" max="30"
-                           th:value="${table.capacity}"/>
-                </div>
-            </form>
-        </div>
-        <div class="mfoot">
-            <button onclick="closeModal('editM')" class="btn btn-outline" th:text="#{common.cancel}">Cancel</button>
-            <button type="submit" form="editF" class="btn btn-gold"><span class="material-symbols-outlined">save</span><span th:text="#{common.save}">Save</span></button>
-        </div>
-    </div>
-</div>
-
-<!-- ══ MODAL: DELETE ══ -->
-<div id="delM" class="moverlay hidden" onclick="bgClose(event,'delM')">
-    <div class="mbox">
-        <div class="mhead">
-            <h3 style="color:#b91a24;"><span class="material-symbols-outlined" style="font-size:18px;margin-right:6px;">warning</span><span th:text="#{detail.delete.title}">Delete Table</span></h3>
-            <button onclick="closeModal('delM')" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
-        </div>
-        <div class="mbody text-center py-4">
-            <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background:#fee2e2;">
-                <span class="material-symbols-outlined text-3xl" style="color:#b91a24;">delete_forever</span>
-            </div>
-            <h4 class="font-serif text-lg mb-2" th:text="'Delete ' + ${table.displayName} + '?'">Delete Table?</h4>
-            <p class="text-sm text-gray-500">This action cannot be undone. All QR sessions will be removed.</p>
-            <form id="delF" th:action="@{/admin/tables/{id}/delete(id=${table.id})}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            </form>
-        </div>
-        <div class="mfoot">
-            <button onclick="closeModal('delM')" class="btn btn-outline" th:text="#{common.cancel}">Cancel</button>
-            <button type="submit" form="delF" class="btn btn-danger"><span class="material-symbols-outlined">delete</span><span th:text="#{detail.delete.btn}">Yes, Delete</span></button>
-        </div>
-    </div>
-</div>
-
 <script>
-/* ── Modals ── */
-function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
-function bgClose(e,id){ if(e.target===document.getElementById(id)) closeModal(id); }
 
 /* ── Discount mode ── */
 let discountMode = 'pct';
@@ -579,11 +555,14 @@ function recalc(){
     // Update display
     const subEl   = document.getElementById('selectedSubtotal');
     const vatEl   = document.getElementById('selectedVat');
+    const grossEl = document.getElementById('grossTotalDisplay');
     const netEl   = document.getElementById('netTotal');
     const discEl  = document.getElementById('discountDisplay');
     const fieldEl = document.getElementById('discountAmountField');
+
     if(subEl)   subEl.textContent   = '$' + selectedSub.toFixed(2);
     if(vatEl)   vatEl.textContent   = '$' + vat.toFixed(2);
+    if(grossEl) grossEl.textContent = '$' + gross.toFixed(2);
     if(netEl)   netEl.textContent   = '$' + net.toFixed(2);
     if(discEl)  discEl.textContent  = '-$' + discountAmt.toFixed(2);
     if(fieldEl) fieldEl.value       = discountAmt.toFixed(2);
@@ -593,13 +572,6 @@ function recalc(){
     if(cdField) cdField.value = discountAmt.toFixed(2);
 }
 
-/* ── Select All — fill every qty input to its max ── */
-function selectAll(){
-    document.querySelectorAll('.qty-input').forEach(input => {
-        input.value = input.max || 0;
-    });
-    recalc();
-}
 
 /* ── Payment method ── */
 let payMethod = 'cash';
@@ -609,15 +581,17 @@ function selectPay(m){
         const b = document.getElementById('pm-' + k);
         if(b) b.classList.toggle('selected', k === m);
     });
-    document.getElementById('paymentMethodField').value  = m;
+    const pmField = document.getElementById('paymentMethodField');
+    if(pmField) pmField.value = m;
     const cmField = document.getElementById('checkoutMethodField');
     if(cmField) cmField.value = m;
 }
 
 /* ── Confirm split pay ── */
 function confirmSplitPay(){
+    const sub = document.getElementById('selectedSubtotal')?.textContent || '$0.00';
     if(sub === '$0.00'){
-        alert([[#{detail.min.amount.error}]]);
+        alert('Please select at least one item.');
         return false;
     }
     const net = document.getElementById('netTotal')?.textContent || '$0.00';
@@ -647,16 +621,16 @@ async function lookupCustomer() {
             info.dataset.tl = data.redeemableAmount;
             info.classList.remove('hidden');
         } else if(res.status === 404) {
-            alert([[#{detail.no.customer}]] + ': ' + query);
+            alert('Customer not found: ' + query);
             document.getElementById('customerInfo').classList.add('hidden');
         } else {
             const errText = await res.text();
-            alert([[#{detail.query.error}]] + ' (' + res.status + '): ' + errText);
+            alert('Query error (' + res.status + '): ' + errText);
             document.getElementById('customerInfo').classList.add('hidden');
         }
     } catch (e) {
         console.error(e);
-        alert([[#{detail.conn.error}]] + ': ' + e.message);
+        alert('Connection error: ' + e.message);
     }
 }
 
@@ -696,31 +670,41 @@ function applyCustomerPoints() {
 const _stateKey = 'lumiere_pay_' + window.location.pathname;
 
 function saveState(){
-    const state = { qtys: {}, discount: '', discountMode, payMethod, customerId: '', customerInfo: null };
-    document.querySelectorAll('.qty-input').forEach(input => {
-        if(input.value && input.value !== '0') state.qtys[input.name] = input.value;
-    });
-    const discEl = document.getElementById('discountInput');
-    if(discEl) state.discount = discEl.value;
-    
-    const searchInput = document.getElementById('customerSearchInput');
-    if(searchInput) state.searchQuery = searchInput.value;
-    
-    const custId = document.getElementById('customerIdField').value;
-    if(custId) {
-        state.customerId = custId;
-        const info = document.getElementById('customerInfo');
-        if(!info.classList.contains('hidden')) {
-            state.customerInfo = {
-                name: info.querySelector('.cust-name').textContent,
-                points: info.querySelector('.cust-points').textContent,
-                tl: info.querySelector('.cust-tl').textContent,
-                id: info.dataset.id,
-                redeemAmount: info.dataset.tl
-            };
+    try {
+        const state = { qtys: {}, discount: '', discountMode, payMethod, customerId: '', customerInfo: null };
+        document.querySelectorAll('.qty-input').forEach(input => {
+            if(input.value && input.value !== '0') state.qtys[input.name] = input.value;
+        });
+        const discEl = document.getElementById('discountInput');
+        if(discEl) state.discount = discEl.value;
+        
+        const searchInput = document.getElementById('customerSearchInput');
+        if(searchInput) state.searchQuery = searchInput.value;
+        
+        const custIdEl = document.getElementById('customerIdField');
+        const custId = custIdEl ? custIdEl.value : '';
+        if(custId) {
+            state.customerId = custId;
+            const info = document.getElementById('customerInfo');
+            if(info && !info.classList.contains('hidden')) {
+                const nameEl = info.querySelector('.cust-name');
+                const pointsEl = info.querySelector('.cust-points');
+                const tlEl = info.querySelector('.cust-tl');
+                if (nameEl && pointsEl && tlEl) {
+                    state.customerInfo = {
+                        name: nameEl.textContent,
+                        points: pointsEl.textContent,
+                        tl: tlEl.textContent,
+                        id: info.dataset.id,
+                        redeemAmount: info.dataset.tl
+                    };
+                }
+            }
         }
+        sessionStorage.setItem(_stateKey, JSON.stringify(state));
+    } catch(e) {
+        console.error("saveState error:", e);
     }
-    sessionStorage.setItem(_stateKey, JSON.stringify(state));
 }
 
 function restoreState(){
@@ -765,16 +749,40 @@ function restoreState(){
         }
 
         recalc();
-    } catch(e){}
+    } catch(e) {
+        console.error("restoreState error:", e);
+    }
 }
 
-// Restore on load
-restoreState();
+function manualRefresh() {
+    if(window.LumiereAutoRefresh) {
+        window.LumiereAutoRefresh.manualReload({ beforeReload: saveState });
+    } else {
+        window.location.reload();
+    }
+}
+
+/* ── Select All — fill every qty input to its max ── */
+function selectAll(){
+    document.querySelectorAll('.qty-input').forEach(input => {
+        input.value = input.max || 0;
+    });
+    recalc();
+}
+
+/* ── Final Wiring ── */
+document.addEventListener('DOMContentLoaded', () => {
+    console.log("Table Detail JS Initializing...");
+    
+    // Initial state restore
+    restoreState();
+
+    // Start auto-refresh if script loaded
+    if(window.LumiereAutoRefresh) {
+        window.LumiereAutoRefresh.start({ beforeReload: saveState });
+    }
+});
 </script>
 <script th:src="@{/js/auto-refresh-countdown.js}"></script>
-<script>
-LumiereAutoRefresh.start({ beforeReload: saveState });
-function manualRefresh() { LumiereAutoRefresh.manualReload({ beforeReload: saveState }); }
-</script>
 </body>
 </html>

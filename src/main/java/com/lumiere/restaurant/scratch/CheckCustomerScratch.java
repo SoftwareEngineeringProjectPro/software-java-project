@@ -2,9 +2,15 @@ package com.lumiere.restaurant.scratch;
 
 import com.lumiere.restaurant.service.CustomerAccountService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+/**
+ * Local/debug only. Not registered when {@code spring.profiles.active} does not include {@code dev}
+ * (production uses {@code prod} by default — see application.properties).
+ */
 @Component
+@Profile("dev")
 public class CheckCustomerScratch implements CommandLineRunner {
     private final CustomerAccountService service;
 

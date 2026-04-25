@@ -120,6 +120,21 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     }
 
     /**
+     * Clears in-flight kitchen/waiter pipeline orders for this table (admin override).
+     * {@link OrderStatus#canTransitionTo} does not allow READY → CANCELLED; this matches
+     * the force-reset semantics of {@link #resetTable(UUID)}.
+     */
+    private void cancelInFlightOrdersForTable(RestaurantTable table) {
+        for (Order o : orderDao.findByTable(table)) {
+            OrderStatus s = o.getStatus();
+            if (s == OrderStatus.PENDING || s == OrderStatus.PREPARING || s == OrderStatus.READY) {
+                o.setStatus(OrderStatus.CANCELLED);
+                orderDao.save(o);
+            }
+        }
+    }
+
+    /**
      * Forcefully resets a table to EMPTY (admin override — bypasses transition rules).
      * Also deactivates any open QR sessions so the detail page shows no stale orders.
      */
@@ -128,6 +143,7 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         RestaurantTable table = findByIdOrThrow(tableId);
         table.setStatus(TableStatus.EMPTY);
         table.setWaiterCalled(false);
+        cancelInFlightOrdersForTable(table);
         closeActiveSessions(table);
         return tableDao.save(table);
     }

@@ -41,15 +41,51 @@
             vertical-align: middle;
         }
         .bg-gold-gradient { background: linear-gradient(135deg, #C9A84C 0%, #A07830 100%); }
-        body { background-color: #fbf9f4; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-soft, #fbf9f4); font-family: 'Inter', sans-serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Category bar scrollbar */
+        #catBar {
+            scrollbar-width: thin;
+            scrollbar-color: #715b3e transparent;
+            padding-bottom: 6px;
+        }
+        #catBar::-webkit-scrollbar { height: 3px; }
+        #catBar::-webkit-scrollbar-track { background: transparent; }
+        #catBar::-webkit-scrollbar-thumb {
+            background: #715b3e;
+            border-radius: 99px;
+        }
+
+        /* Category bar wrapper: theme-aware */
+        #catBarWrapper {
+            background: rgba(251,249,244,0.95);
+        }
+        html[data-theme="dark"] #catBarWrapper {
+            background: rgba(22,19,17,0.97);
+        }
+        html[data-theme="dark"] .cat-fade-left {
+            background: linear-gradient(to right, #161311, transparent) !important;
+        }
+        html[data-theme="dark"] .cat-fade-right {
+            background: linear-gradient(to left, #161311, transparent) !important;
+        }
+
+        /* Header: theme-aware */
+        #mainHeader {
+            background: rgba(251,249,244,0.85);
+            backdrop-filter: blur(20px);
+        }
+        html[data-theme="dark"] #mainHeader {
+            background: rgba(22,19,17,0.90);
+        }
     </style>
 </head>
 <body class="text-on-surface min-h-screen pb-32">
 
 <!-- Fixed Header -->
-<header class="fixed top-0 w-full z-50 bg-[#fbf9f4]/80 backdrop-blur-xl">
+<header class="fixed top-0 w-full z-50" id="mainHeader">
     <div class="flex justify-between items-center px-6 py-4 w-full max-w-2xl mx-auto">
         <div class="flex items-center gap-3">
             <span class="material-symbols-outlined text-[#715b3e]">restaurant</span>
@@ -81,7 +117,32 @@
     </div>
 </header>
 
-<main class="pt-24 pb-36 max-w-2xl mx-auto px-6">
+<!-- Sticky Category Bar -->
+<div class="fixed w-full z-40 border-b border-[#d1c4b9]/30" id="catBarWrapper" style="top:64px;backdrop-filter:blur(20px);">
+    <div class="max-w-2xl mx-auto px-4 py-2.5 relative">
+        <!-- Fade left -->
+        <div class="cat-fade-left pointer-events-none absolute left-0 top-0 h-full w-8 z-10"
+             style="background:linear-gradient(to right, rgba(251,249,244,1), transparent);"></div>
+        <!-- Fade right -->
+        <div class="cat-fade-right pointer-events-none absolute right-0 top-0 h-full w-8 z-10"
+             style="background:linear-gradient(to left, rgba(251,249,244,1), transparent);"></div>
+        <div id="catBar" class="flex gap-2 overflow-x-scroll cursor-grab active:cursor-grabbing select-none">
+            <a th:href="@{/customer/menu(token=${sessionToken})}"
+               class="whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all no-underline flex-shrink-0"
+               th:classappend="${selectedCategory == null} ? 'bg-[#715b3e] text-white shadow-md' : 'bg-surface-container-high text-on-surface-variant'"
+               th:text="#{menu.cat.all}">All
+            </a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/customer/menu(token=${sessionToken},category=${cat.id})}"
+               class="whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider transition-all no-underline flex-shrink-0"
+               th:classappend="${selectedCategory != null and selectedCategory == cat.id} ? 'bg-[#715b3e] text-white shadow-md' : 'bg-surface-container-high text-on-surface-variant'"
+               th:text="${cat.name}">Category
+            </a>
+        </div>
+    </div>
+</div>
+
+<main class="pt-36 pb-36 max-w-2xl mx-auto px-6">
 
     <!-- Search Bar -->
     <div class="mb-6">
@@ -96,20 +157,6 @@
         </form>
     </div>
 
-    <!-- Category Filters — drag-scrollable bar -->
-    <div id="catBar" class="flex gap-3 overflow-x-scroll pb-4 no-scrollbar mb-2 cursor-grab active:cursor-grabbing select-none">
-        <a th:href="@{/customer/menu(token=${sessionToken})}"
-           class="whitespace-nowrap px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all no-underline flex-shrink-0"
-           th:classappend="${selectedCategory == null} ? 'bg-[#715b3e] text-white shadow-md' : 'bg-surface-container-high text-on-surface-variant'"
-           th:text="#{menu.cat.all}">All
-        </a>
-        <a th:each="cat : ${categories}"
-           th:href="@{/customer/menu(token=${sessionToken},category=${cat.id})}"
-           class="whitespace-nowrap px-5 py-2 rounded-full text-xs font-medium uppercase tracking-wider transition-all no-underline flex-shrink-0"
-           th:classappend="${selectedCategory != null and selectedCategory == cat.id} ? 'bg-[#715b3e] text-white shadow-md' : 'bg-surface-container-high text-on-surface-variant'"
-           th:text="${cat.name}">Category
-        </a>
-    </div>
 
     <!-- Menu Items -->
     <section class="space-y-8">
