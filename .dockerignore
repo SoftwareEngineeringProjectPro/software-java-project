@@ -1,0 +1,17 @@
+.git
+.github
+.mvn
+.idea
+.vscode
+**/.DS_Store
+**/Thumbs.db
+*.iml
+*.ipr
+*.iws
+**/*.log
+**/logs
+target
+.claude
+UI_References
+template.txt
+test-output
