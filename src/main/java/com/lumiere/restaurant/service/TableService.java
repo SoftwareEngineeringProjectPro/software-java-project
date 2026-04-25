@@ -58,6 +58,20 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     @Override
     @Transactional
     public void delete(UUID id) {
+        RestaurantTable table = findByIdOrThrow(id);
+        
+        // Cascade delete child orders to avoid foreign key violation
+        List<Order> orders = orderDao.findByTable(table);
+        for (Order o : orders) {
+            orderDao.delete(o.getId());
+        }
+
+        // Cascade delete qr sessions
+        List<QrSession> sessions = qrSessionDao.findByTable(table);
+        for (QrSession s : sessions) {
+            qrSessionDao.delete(s.getId());
+        }
+
         tableDao.delete(id);
     }
 
@@ -242,7 +256,8 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         // New order to hold the quantities being paid now
         // NOTE: We keep PENDING on INSERT to satisfy the DB check constraint,
         // then update to PAID after the row exists.
-        Order paidOrder = new Order(table, null);
+        QrSession session = servedOrders.isEmpty() ? null : servedOrders.get(0).getSession();
+        Order paidOrder = new Order(table, session);
         BigDecimal paidSubtotal = BigDecimal.ZERO;
         Set<Order> affectedOrders = new LinkedHashSet<>();
 
@@ -286,16 +301,15 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         // Update each affected original order's status and recalculated total
         for (Order affectedOrder : affectedOrders) {
             if (affectedOrder.getItems().isEmpty()) {
-                affectedOrder.setStatus(OrderStatus.PAID);
-                affectedOrder.setTotalAmount(BigDecimal.ZERO);
+                orderDao.delete(affectedOrder.getId());
             } else {
                 BigDecimal remSub = affectedOrder.getItems().stream()
                         .map(OrderItem::getSubtotal)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
                 BigDecimal remVat = remSub.multiply(VAT_RATE).setScale(2, RoundingMode.HALF_UP);
                 affectedOrder.setTotalAmount(remSub.add(remVat).setScale(2, RoundingMode.HALF_UP));
+                orderDao.save(affectedOrder);
             }
-            orderDao.save(affectedOrder);
         }
 
         // Reset table if no SERVED orders with items remain

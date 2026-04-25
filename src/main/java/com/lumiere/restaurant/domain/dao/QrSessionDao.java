@@ -22,5 +22,7 @@ public interface QrSessionDao {
 
     List<QrSession> findActiveByTable(RestaurantTable table);
 
+    List<QrSession> findByTable(RestaurantTable table);
+
     void delete(UUID id);
 }

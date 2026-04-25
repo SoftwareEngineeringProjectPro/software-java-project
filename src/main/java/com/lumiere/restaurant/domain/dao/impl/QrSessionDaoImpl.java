@@ -48,6 +48,11 @@ public class QrSessionDaoImpl implements QrSessionDao {
     }
 
     @Override
+    public List<QrSession> findByTable(RestaurantTable table) {
+        return qrSessionRepository.findByTable(table);
+    }
+
+    @Override
     public void delete(UUID id) {
         qrSessionRepository.deleteById(id);
     }

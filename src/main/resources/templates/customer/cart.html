@@ -140,19 +140,17 @@
             </h4>
             <textarea id="orderNotes"
                       class="w-full bg-surface-container-lowest border-none rounded-xl p-4 text-sm focus:ring-1 focus:ring-[#A07830] shadow-[0_4px_20px_rgba(45,41,38,0.02)] min-h-[100px] placeholder:text-on-surface-variant placeholder:opacity-50 text-on-surface resize-none outline-none"
-                      th:placeholder="#{cart.note.placeholder}">Any special requests for the kitchen?</textarea>
+                      th:placeholder="#{cart.note.placeholder}"></textarea>
         </div>
 
-        <!-- Loyalty Points Redemption -->
+        <!-- Loyalty Points Info (informational only — redemption at cashier) -->
         <div th:if="${customerPoints != null and customerPoints > 0}" class="mb-6 rounded-2xl p-4"
              style="background:linear-gradient(135deg,#fef9c3,#fef3c7);border:1px solid #fde68a;">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[#854d0e]" style="font-size:20px;">stars</span>
-                    <div>
-                        <p class="text-xs font-semibold text-[#92400e]" th:text="#{cart.points.yours}">Your Loyalty Points</p>
-                        <p class="text-lg font-bold text-[#854d0e]" th:text="${customerPoints}">0</p>
-                    </div>
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#854d0e]" style="font-size:20px;">stars</span>
+                <div class="flex-1">
+                    <p class="text-xs font-semibold text-[#92400e]" th:text="#{cart.points.yours}">Your Loyalty Points</p>
+                    <p class="text-lg font-bold text-[#854d0e]" th:text="${customerPoints}">0</p>
                 </div>
                 <div class="text-right">
                     <p class="text-[10px] text-[#92400e]" th:text="#{cart.points.can.use}">Available to use</p>
@@ -160,12 +158,10 @@
                        th:text="'₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">₺0.00</p>
                 </div>
             </div>
-            <label class="flex items-center gap-3 cursor-pointer select-none">
-                <input type="checkbox" id="redeemCheck" name="redeemPoints" value="true"
-                       class="w-4 h-4 rounded accent-[#A07830] cursor-pointer"/>
-                <span class="text-xs font-medium text-[#92400e]"
-                      th:text="#{cart.points.use('₺' + ${#numbers.formatDecimal(redeemableTL,1,2)})}">Use my points — apply ₺0.00 discount</span>
-            </label>
+            <p class="text-[11px] text-[#92400e] mt-2 flex items-center gap-1">
+                <span class="material-symbols-outlined" style="font-size:13px;">info</span>
+                Puanlarınızı kasada ödeme yaparken kullanabilirsiniz.
+            </p>
         </div>
 
         <!-- Not logged in: points prompt -->
@@ -195,13 +191,7 @@
                 <span class="text-[#2D2926] font-medium"
                       th:text="'₺' + ${#numbers.formatDecimal(cart.vatAmount,1,2)}">₺0.00</span>
             </div>
-            <div th:if="${customerPoints != null and customerPoints > 0}"
-                 id="discountRow" class="flex justify-between items-center hidden">
-                <span class="text-green-700 font-medium text-sm" th:text="#{cart.discount}">Points Discount</span>
-                <span class="text-green-700 font-medium"
-                      th:text="'−₺' + ${#numbers.formatDecimal(redeemableTL,1,2)}">−₺0.00</span>
-            </div>
-            <div class="pt-4 border-t border-[#d1c4b9]/20 flex justify-between items-end">
+<div class="pt-4 border-t border-[#d1c4b9]/20 flex justify-between items-end">
                 <span class="font-serif text-xl font-bold text-[#2D2926]" th:text="#{cart.total}">Total</span>
                 <div class="text-right">
                     <p class="font-serif text-3xl font-bold text-[#715b3e]"
@@ -245,8 +235,7 @@
     <form th:action="@{/customer/order/place}" method="post" id="orderForm">
         <input type="hidden" name="token" th:value="${sessionToken}"/>
         <input type="hidden" name="notes" id="notesHidden"/>
-        <input type="hidden" name="redeemPoints" id="redeemHidden" value="false"/>
-        <button type="submit"
+<button type="submit"
                 onclick="document.getElementById('notesHidden').value = document.getElementById('orderNotes').value"
                 class="w-full py-5 bg-gold-gradient text-white rounded-[24px] flex items-center justify-center font-bold shadow-inner hover:brightness-110 transition-all active:scale-[0.98] duration-200 border-none cursor-pointer text-sm gap-3">
             <span class="material-symbols-outlined">shopping_bag</span>
@@ -256,30 +245,6 @@
     </form>
 </nav>
 
-<script th:inline="javascript">
-    const baseTotal = /*[[${cart.total}]]*/ 0;
-    const discount  = /*[[${redeemableTL != null ? redeemableTL : 0}]]*/ 0;
-
-    const redeemCheck = document.getElementById('redeemCheck');
-    const redeemHidden = document.getElementById('redeemHidden');
-    const discountRow = document.getElementById('discountRow');
-    const orderTotalEl = document.getElementById('orderTotal');
-
-    if (redeemCheck) {
-        redeemCheck.addEventListener('change', function () {
-            if (this.checked) {
-                redeemHidden.value = 'true';
-                if (discountRow) discountRow.classList.remove('hidden');
-                const net = Math.max(0, baseTotal - discount);
-                if (orderTotalEl) orderTotalEl.textContent = '₺' + net.toFixed(2);
-            } else {
-                redeemHidden.value = 'false';
-                if (discountRow) discountRow.classList.add('hidden');
-                if (orderTotalEl) orderTotalEl.textContent = '₺' + baseTotal.toFixed(2);
-            }
-        });
-    }
-</script>
 
 <!-- Bottom Nav (when cart is empty) -->
 <nav th:if="${cart == null or cart.cartItems.isEmpty()}"

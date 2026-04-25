@@ -132,7 +132,6 @@ public class CartController {
     @PostMapping("/order/place")
     public String placeOrder(@RequestParam String token,
                              @RequestParam(required = false) String notes,
-                             @RequestParam(required = false, defaultValue = "false") boolean redeemPoints,
                              HttpSession session,
                              RedirectAttributes ra) {
         CartDto cart = getOrCreateCart(session, token);
@@ -141,27 +140,18 @@ public class CartController {
             return "redirect:/customer/cart?token=" + token;
         }
 
-        // Apply loyalty points discount if requested
         UUID custId = (UUID) session.getAttribute(CustomerAuthController.SESSION_KEY + "_" + token);
-        java.math.BigDecimal appliedDiscount = java.math.BigDecimal.ZERO;
-        if (redeemPoints && custId != null) {
-            appliedDiscount = customerAccountService.redeemPoints(custId, cart.getTotal());
-            cart.setDiscountAmount(appliedDiscount);
-        }
 
         try {
             var order = orderService.placeOrder(token, cart, notes);
             session.removeAttribute("cart_" + token);
             session.setAttribute("lastOrderId_" + token, order.getId());
 
-            // Award loyalty points on net amount if customer is logged in
+            // Award loyalty points if customer is logged in
             if (custId != null && order.getTotalAmount() != null) {
                 customerAccountService.awardPoints(custId, order.getTotalAmount());
                 int earned = order.getTotalAmount().intValue();
                 if (earned > 0) ra.addFlashAttribute("pointsEarned", earned);
-            }
-            if (appliedDiscount.compareTo(java.math.BigDecimal.ZERO) > 0) {
-                ra.addFlashAttribute("discountApplied", appliedDiscount);
             }
 
             return "redirect:/customer/review?token=" + token;

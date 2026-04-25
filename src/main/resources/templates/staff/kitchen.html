@@ -117,17 +117,23 @@
                     <span class="timer-val" th:attr="data-created=${order.createdAt}">0m</span>
                 </span>
             </div>
-            <ul class="mb-3">
-                <li th:each="item : ${order.items}" class="flex justify-between py-1 text-sm border-b border-gray-200">
-                    <span style="color:#333;">
-                        <span class="font-bold" style="color:#715b3e;" th:text="${item.quantity} + 'x'">1x</span>
-                        <span th:text="${item.menuItem.name}">Item</span>
-                    </span>
-                </li>
-            </ul>
-            <form th:action="@{/api/kitchen/orders/{id}/status(id=${order.id})}" method="post">
+            <form th:action="@{/api/kitchen/orders/{id}/partial-status(id=${order.id})}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <input type="hidden" name="status" value="READY"/>
+                <ul class="mb-3">
+                    <li th:each="item : ${order.items}" class="flex items-center justify-between gap-2 py-1.5 text-sm border-b border-gray-200">
+                        <span style="color:#333;" th:text="${item.menuItem.name}">Item</span>
+                        <div class="flex items-center gap-1 flex-shrink-0">
+                            <span class="text-xs" style="color:#999;" th:text="'/' + ${item.quantity}">/ 5</span>
+                            <input type="number"
+                                   th:name="'qty_' + ${item.id}"
+                                   th:value="${item.quantity}"
+                                   th:max="${item.quantity}"
+                                   min="0"
+                                   style="width:48px;padding:2px 6px;border:1px solid #d1c4b9;border-radius:6px;font-weight:700;color:#715b3e;text-align:center;font-size:.85rem;"/>
+                        </div>
+                    </li>
+                </ul>
                 <button type="submit" class="btn w-100 justify-center" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:600;">
                     <span class="material-symbols-outlined">done_all</span><span th:text="#{kitchen.mark.ready}">Mark Ready</span>
                 </button>

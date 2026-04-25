@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="#{nav.staff} + ' — Lumière'">Staff — Lumière</title>
+    <script th:src="@{/js/theme.js}"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{primary:'#715b3e',gold:{DEFAULT:'#C9A84C',dark:'#A07830'},cream:'#fbf9f4'},fontFamily:{serif:['Playfair Display','serif'],sans:['Inter','sans-serif']}}}}</script>
+    <link rel="stylesheet" th:href="@{/css/lumiere.css}"/>
+</head>
+<body>
+<div class="layout-admin">
+    <aside class="sidebar">
+        <div class="sidebar-logo"><h1>Lumière</h1><p th:text="#{app.tagline}">Restaurant Management</p></div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}"><span class="material-symbols-outlined">dashboard</span><span th:text="#{nav.dashboard}">Dashboard</span></a>
+            <a th:href="@{/admin/tables}"><span class="material-symbols-outlined">table_restaurant</span><span th:text="#{nav.tables}">Tables</span></a>
+            <a th:href="@{/admin/menu}"><span class="material-symbols-outlined">menu_book</span><span th:text="#{nav.menu}">Menu</span></a>
+            <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span><span th:text="#{nav.orders}">Orders</span></a>
+            <a th:href="@{/admin/reviews}"><span class="material-symbols-outlined">star</span><span th:text="#{nav.reviews}">Reviews</span></a>
+            <a th:href="@{/admin/staff}" class="active"><span class="material-symbols-outlined">badge</span><span th:text="#{nav.staff}">Staff</span></a>
+            <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span><span th:text="#{nav.kitchen}">Kitchen</span></a>
+            <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <a th:href="@{/logout}" class="btn w-100 justify-center" style="color:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.2);background:transparent;">
+                <span class="material-symbols-outlined">logout</span><span th:text="#{nav.signout}">Sign Out</span>
+            </a>
+            <div class="lm-controls">
+                <button onclick="toggleTheme()" class="lm-theme-btn" data-theme-title th:title="#{widget.theme.toggle}">
+                    <span class="material-symbols-outlined" data-theme-icon style="font-size:15px;">dark_mode</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h2 th:text="#{nav.staff}">Staff</h2>
+                <p class="text-sm text-gray-500">Personel hesaplarını yönetin</p>
+            </div>
+            <div class="topbar-actions">
+                <button onclick="document.getElementById('addModal').classList.remove('hidden')" class="btn btn-gold">
+                    <span class="material-symbols-outlined">person_add</span>
+                    Personel Ekle
+                </button>
+            </div>
+        </div>
+
+        <!-- Flash messages -->
+        <div th:if="${successMsg}" class="alert alert-success mb-4">
+            <span class="material-symbols-outlined">check_circle</span>
+            <span th:text="${successMsg}"></span>
+        </div>
+        <div th:if="${errorMsg}" class="alert alert-error mb-4">
+            <span class="material-symbols-outlined">error</span>
+            <span th:text="${errorMsg}"></span>
+        </div>
+
+        <!-- Staff Table -->
+        <div class="card">
+            <div class="card-header">
+                <h3>Personel Listesi</h3>
+                <span class="badge badge-preparing" th:text="${users.size()} + ' personel'">0 personel</span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>E-posta</th>
+                        <th>Rol</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td class="font-semibold" th:text="${user.name}">Ad</td>
+                        <td class="text-gray-500" th:text="${user.email}">email</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${user.role.name() == 'ADMIN'} ? 'badge-paid' : (${user.role.name() == 'KITCHEN'} ? 'badge-preparing' : 'badge-ready')"
+                                  th:text="${user.role.name()}">ROLE</span>
+                        </td>
+                        <td>
+                            <span th:if="${user.active}" class="badge badge-empty">Aktif</span>
+                            <span th:unless="${user.active}" class="badge badge-cancelled">Pasif</span>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <!-- Edit button -->
+                                <button class="btn btn-outline btn-sm"
+                                        th:onclick="|openEdit('${user.id}','${user.name}','${user.email}','${user.role.name()}')|">
+                                    <span class="material-symbols-outlined" style="font-size:15px;">edit</span>
+                                </button>
+                                <!-- Toggle active -->
+                                <form th:action="@{/admin/staff/{id}/toggle(id=${user.id})}" method="post" style="display:inline;">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-outline btn-sm"
+                                            th:title="${user.active} ? 'Devre dışı bırak' : 'Aktifleştir'">
+                                        <span class="material-symbols-outlined" style="font-size:15px;"
+                                              th:text="${user.active} ? 'toggle_on' : 'toggle_off'">toggle_on</span>
+                                    </button>
+                                </form>
+                                <!-- Delete -->
+                                <form th:action="@{/admin/staff/{id}/delete(id=${user.id})}" method="post" style="display:inline;"
+                                      onsubmit="return confirm('Bu personeli silmek istediğinize emin misiniz?')">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#ef4444;border-color:#fecaca;">
+                                        <span class="material-symbols-outlined" style="font-size:15px;">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="5" class="text-center py-8 text-gray-400">Kayıtlı personel yok.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- Add Staff Modal -->
+<div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,.45);">
+    <div class="card" style="width:100%;max-width:460px;">
+        <div class="card-header">
+            <h3><span class="material-symbols-outlined">person_add</span> Personel Ekle</h3>
+            <button onclick="document.getElementById('addModal').classList.add('hidden')" class="btn btn-outline btn-sm">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/staff}" method="post" class="space-y-4">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div>
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" name="name" class="form-input" required placeholder="Ahmet Yılmaz"/>
+                </div>
+                <div>
+                    <label class="form-label">E-posta</label>
+                    <input type="email" name="email" class="form-input" required placeholder="ahmet@lumiere.com"/>
+                </div>
+                <div>
+                    <label class="form-label">Şifre</label>
+                    <input type="password" name="password" class="form-input" required placeholder="En az 6 karakter"/>
+                </div>
+                <div>
+                    <label class="form-label">Rol</label>
+                    <select name="role" class="form-input">
+                        <option th:each="role : ${roles}" th:value="${role.name()}" th:text="${role.name()}">ROLE</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 justify-end pt-2">
+                    <button type="button" onclick="document.getElementById('addModal').classList.add('hidden')" class="btn btn-outline">İptal</button>
+                    <button type="submit" class="btn btn-gold">Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,.45);">
+    <div class="card" style="width:100%;max-width:460px;">
+        <div class="card-header">
+            <h3><span class="material-symbols-outlined">edit</span> Personeli Düzenle</h3>
+            <button onclick="document.getElementById('editModal').classList.add('hidden')" class="btn btn-outline btn-sm">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="card-body">
+            <form id="editForm" method="post" class="space-y-4">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div>
+                    <label class="form-label">Ad Soyad</label>
+                    <input type="text" id="editName" name="name" class="form-input" required/>
+                </div>
+                <div>
+                    <label class="form-label">E-posta</label>
+                    <input type="email" id="editEmail" name="email" class="form-input" required/>
+                </div>
+                <div>
+                    <label class="form-label">Yeni Şifre <span class="text-gray-400 font-normal">(boş bırakırsanız değişmez)</span></label>
+                    <input type="password" name="newPassword" class="form-input" placeholder="Değiştirmek için girin"/>
+                </div>
+                <div>
+                    <label class="form-label">Rol</label>
+                    <select id="editRole" name="role" class="form-input">
+                        <option th:each="role : ${roles}" th:value="${role.name()}" th:text="${role.name()}">ROLE</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 justify-end pt-2">
+                    <button type="button" onclick="document.getElementById('editModal').classList.add('hidden')" class="btn btn-outline">İptal</button>
+                    <button type="submit" class="btn btn-gold">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openEdit(id, name, email, role) {
+    document.getElementById('editName').value = name;
+    document.getElementById('editEmail').value = email;
+    document.getElementById('editRole').value = role;
+    document.getElementById('editForm').action = '/admin/staff/' + id + '/edit';
+    document.getElementById('editModal').classList.remove('hidden');
+}
+</script>
+</body>
+</html>

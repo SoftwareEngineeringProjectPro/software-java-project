@@ -20,6 +20,7 @@
             <a th:href="@{/admin/menu}" class="active"><span class="material-symbols-outlined">menu_book</span><span th:text="#{nav.menu}">Menu</span></a>
             <a th:href="@{/admin/orders}"><span class="material-symbols-outlined">receipt_long</span><span th:text="#{nav.orders}">Orders</span></a>
             <a th:href="@{/admin/reviews}"><span class="material-symbols-outlined">star</span><span th:text="#{nav.reviews}">Reviews</span></a>
+            <a th:href="@{/admin/staff}"><span class="material-symbols-outlined">badge</span><span th:text="#{nav.staff}">Staff</span></a>
             <a th:href="@{/staff/kitchen}"><span class="material-symbols-outlined">cooking</span><span th:text="#{nav.kitchen}">Kitchen</span></a>
             <a th:href="@{/staff/waiter}"><span class="material-symbols-outlined">restaurant_menu</span><span th:text="#{nav.waiter}">Waiter Panel</span></a>
         </nav>
@@ -324,6 +325,7 @@
             </div>
             <!-- Add new extra form -->
             <form id="addExtraForm" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <input type="hidden" id="addExtraItemId" name="_dummy" value=""/>
                 <p class="text-sm text-gray-500 mb-3 font-semibold uppercase tracking-wider">Yeni Extra Ekle</p>
                 <div class="form-group">

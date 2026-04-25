@@ -75,8 +75,8 @@ public class AdminTableController {
                 .collect(Collectors.toList());
 
         List<Order> orderHistory = sessionOrders.stream()
-                .filter(o -> o.getStatus() == OrderStatus.PAID
-                          || o.getStatus() == OrderStatus.CANCELLED)
+                .filter(o -> (o.getStatus() == OrderStatus.PAID || o.getStatus() == OrderStatus.CANCELLED)
+                          && !o.getItems().isEmpty())
                 .collect(Collectors.toList());
 
         // Bill panel: only SERVED (delivered but not yet paid) orders — current session only

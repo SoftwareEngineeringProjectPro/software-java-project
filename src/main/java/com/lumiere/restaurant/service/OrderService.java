@@ -15,9 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Business service for order lifecycle management.
@@ -160,6 +159,83 @@ public class OrderService extends AbstractCrudService<Order> {
         }
 
         return orderDao.save(order);
+    }
+
+    /**
+     * Partially advances selected quantities of order items to {@code targetStatus}.
+     *
+     * <p>For each item, the requested qty advances to {@code targetStatus}.
+     * Any remaining qty is kept in a split order that retains the original status
+     * (so a PREPARING order never shows back up as PENDING after a partial advance).
+     * If all items are fully selected, the whole order advances without splitting.
+     *
+     * @param orderId      the order to advance
+     * @param itemQtys     map of OrderItem UUID → quantity to advance now
+     * @param targetStatus PREPARING or READY or SERVED
+     */
+    @Transactional
+    public Order partialStatusChange(UUID orderId, Map<UUID, Integer> itemQtys, OrderStatus targetStatus) {
+        Order order = findByIdOrThrow(orderId);
+        OrderStatus originalStatus = order.getStatus();
+
+        // Clamp requested qty to actual item qty; filter out zeros
+        Map<UUID, Integer> clamped = new HashMap<>();
+        for (OrderItem item : order.getItems()) {
+            int requested = itemQtys.getOrDefault(item.getId(), 0);
+            if (requested > 0) clamped.put(item.getId(), Math.min(requested, item.getQuantity()));
+        }
+
+        if (clamped.isEmpty()) return order;
+
+        // Check if everything is fully covered → simple whole-order advance
+        boolean allFull = order.getItems().stream()
+                .allMatch(i -> clamped.getOrDefault(i.getId(), 0) >= i.getQuantity());
+        if (allFull) {
+            return updateStatus(orderId, targetStatus);
+        }
+
+        // Build a split order for the items/quantities that are NOT advancing
+        Order splitOrder = new Order(order.getTable(), order.getSession());
+        splitOrder.setNotes(order.getNotes());
+
+        for (OrderItem item : new ArrayList<>(order.getItems())) {
+            int qtyAdvance = clamped.getOrDefault(item.getId(), 0);
+            int qtyRemain  = item.getQuantity() - qtyAdvance;
+
+            if (qtyAdvance == 0) {
+                // Entire item moves to the split (stays at original status)
+                order.getItems().remove(item);
+                OrderItem copy = new OrderItem(splitOrder, item.getMenuItem(),
+                        item.getQuantity(), item.getUnitPrice());
+                copy.setNotes(item.getNotes());
+                splitOrder.addItem(copy);
+            } else if (qtyRemain > 0) {
+                // Reduce the original item to only the advancing qty
+                item.setQuantity(qtyAdvance);
+                // Put the remainder in the split order
+                OrderItem copy = new OrderItem(splitOrder, item.getMenuItem(),
+                        qtyRemain, item.getUnitPrice());
+                copy.setNotes(item.getNotes());
+                splitOrder.addItem(copy);
+            }
+            // qtyRemain == 0 → item fully advances, nothing to split
+        }
+
+        // Persist split order (INSERT as PENDING, then set to original status)
+        BigDecimal splitSub = splitOrder.getItems().stream()
+                .map(OrderItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        splitOrder.setTotalAmount(splitSub.add(splitSub.multiply(VAT_RATE)).setScale(2, RoundingMode.HALF_UP));
+        orderDao.save(splitOrder);
+        splitOrder.setStatus(originalStatus); // keep PREPARING, not PENDING
+        orderDao.save(splitOrder);
+
+        // Recalculate total on the advancing portion
+        BigDecimal origSub = order.getItems().stream()
+                .map(OrderItem::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        order.setTotalAmount(origSub.add(origSub.multiply(VAT_RATE)).setScale(2, RoundingMode.HALF_UP));
+        orderDao.save(order);
+
+        return updateStatus(orderId, targetStatus);
     }
 
     public List<Order> findByStatus(OrderStatus status) {

@@ -6,6 +6,7 @@ import com.lumiere.restaurant.service.TableService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
@@ -29,5 +30,14 @@ public class WaiterController {
         model.addAttribute("readyOrders",  orderService.findByStatus(OrderStatus.READY));
         model.addAttribute("activeOrders", orderService.findActiveOrders());
         return "staff/waiter";
+    }
+
+    @PostMapping("/tables/{id}/dismiss-waiter")
+    public String dismissWaiter(@org.springframework.web.bind.annotation.PathVariable java.util.UUID id) {
+        tableService.findById(id).ifPresent(t -> {
+            t.setWaiterCalled(false);
+            tableService.save(t);
+        });
+        return "redirect:/staff/waiter";
     }
 }

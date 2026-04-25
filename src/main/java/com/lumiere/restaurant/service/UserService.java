@@ -100,4 +100,30 @@ public class UserService extends AbstractCrudService<User> {
     public Optional<User> findByEmail(String email) {
         return userDao.findByEmail(email);
     }
+
+    /**
+     * Updates a staff user's profile. Optionally resets the password if {@code newPassword} is non-blank.
+     */
+    @Transactional
+    public User updateUser(UUID userId, String name, String email, UserRole role, String newPassword) {
+        User user = findByIdOrThrow(userId);
+        if (!user.getEmail().equalsIgnoreCase(email) && userDao.existsByEmail(email)) {
+            throw new IllegalArgumentException("Email already in use: " + email);
+        }
+        user.setName(name);
+        user.setEmail(email);
+        user.setRole(role);
+        if (newPassword != null && !newPassword.isBlank()) {
+            user.setPasswordHash(passwordEncoder.encode(newPassword));
+        }
+        return userDao.save(user);
+    }
+
+    /** Toggles the active flag for a user. */
+    @Transactional
+    public User toggleActive(UUID userId) {
+        User user = findByIdOrThrow(userId);
+        user.setActive(!user.isActive());
+        return userDao.save(user);
+    }
 }

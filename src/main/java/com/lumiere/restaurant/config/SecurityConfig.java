@@ -8,6 +8,9 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -92,6 +95,23 @@ public class SecurityConfig {
             )
             .sessionManagement(session -> session
                 .maximumSessions(1)
+            )
+            .exceptionHandling(ex -> ex
+                .accessDeniedHandler((request, response, denied) -> {
+                    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                    String redirect = "/login";
+                    if (auth != null) {
+                        for (GrantedAuthority authority : auth.getAuthorities()) {
+                            if ("ROLE_KITCHEN".equals(authority.getAuthority())) {
+                                redirect = "/staff/kitchen"; break;
+                            }
+                            if ("ROLE_WAITER".equals(authority.getAuthority())) {
+                                redirect = "/staff/waiter"; break;
+                            }
+                        }
+                    }
+                    response.sendRedirect(request.getContextPath() + redirect);
+                })
             );
 
         return http.build();

@@ -9,6 +9,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -51,6 +53,48 @@ public class KitchenApiController {
         }
 
         // Default redirect based on role
+        if (auth != null && auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_KITCHEN"))) {
+            return "redirect:/staff/kitchen";
+        }
+        return "redirect:/staff/waiter";
+    }
+
+    /**
+     * Partially advances selected items of an order to the target status.
+     * Reads all request params named {@code item_{uuid}} to determine which items to advance.
+     */
+    @PostMapping("/orders/{id}/partial-status")
+    public String partialStatus(@PathVariable UUID id,
+                                @RequestParam String status,
+                                @RequestParam Map<String, String> allParams,
+                                HttpServletRequest request,
+                                RedirectAttributes ra,
+                                Authentication auth) {
+        Map<UUID, Integer> itemQtys = new HashMap<>();
+        for (Map.Entry<String, String> e : allParams.entrySet()) {
+            if (e.getKey().startsWith("qty_")) {
+                try {
+                    UUID itemId = UUID.fromString(e.getKey().substring(4));
+                    int qty = Integer.parseInt(e.getValue());
+                    if (qty > 0) itemQtys.put(itemId, qty);
+                } catch (Exception ignored) {}
+            }
+        }
+        if (itemQtys.isEmpty()) {
+            ra.addFlashAttribute("errorMsg", "Please select at least one item.");
+        } else {
+            try {
+                orderService.partialStatusChange(id, itemQtys, OrderStatus.valueOf(status));
+                ra.addFlashAttribute("successMsg", "Order updated to " + status + ".");
+            } catch (IllegalStateException e) {
+                ra.addFlashAttribute("errorMsg", e.getMessage());
+            }
+        }
+
+        String referer = request.getHeader("Referer");
+        if (referer != null && (referer.contains("/staff/kitchen") || referer.contains("/staff/waiter"))) {
+            return "redirect:" + referer;
+        }
         if (auth != null && auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_KITCHEN"))) {
             return "redirect:/staff/kitchen";
         }

@@ -24,6 +24,8 @@ public interface QrSessionRepository extends JpaRepository<QrSession, UUID> {
 
     List<QrSession> findByTableAndActiveTrue(RestaurantTable table);
 
+    List<QrSession> findByTable(RestaurantTable table);
+
     @Modifying
     @Query("UPDATE QrSession s SET s.active = false WHERE s.table = :table")
     void deactivateByTable(@Param("table") RestaurantTable table);
