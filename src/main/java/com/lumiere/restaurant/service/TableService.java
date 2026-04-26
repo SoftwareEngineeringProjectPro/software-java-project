@@ -324,7 +324,9 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
         // Update each affected original order's status and recalculated total
         for (Order affectedOrder : affectedOrders) {
             if (affectedOrder.getItems().isEmpty()) {
-                orderDao.delete(affectedOrder.getId());
+                affectedOrder.setStatus(OrderStatus.PAID);
+                affectedOrder.setTotalAmount(BigDecimal.ZERO);
+                orderDao.save(affectedOrder);
             } else {
                 BigDecimal remSub = affectedOrder.getItems().stream()
                         .map(OrderItem::getSubtotal)
