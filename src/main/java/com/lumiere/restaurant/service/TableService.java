@@ -228,11 +228,12 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
 
         BigDecimal total = order.getTotalAmount() != null ? order.getTotalAmount() : BigDecimal.ZERO;
 
-        // If no SERVED orders remain for this table → reset table to EMPTY
+        // Reset table only when no active orders remain (PENDING/PREPARING/READY/SERVED)
         RestaurantTable table = order.getTable();
-        boolean anyServedRemaining = orderDao.findByTable(table).stream()
-                .anyMatch(o -> o.getStatus() == OrderStatus.SERVED);
-        if (!anyServedRemaining) {
+        boolean anyActiveRemaining = orderDao.findByTable(table).stream()
+                .anyMatch(o -> o.getStatus() != OrderStatus.CANCELLED
+                             && o.getStatus() != OrderStatus.PAID);
+        if (!anyActiveRemaining) {
             table.setStatus(TableStatus.EMPTY);
             table.setWaiterCalled(false);
             closeActiveSessions(table);
@@ -338,10 +339,11 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
             customerAccountService.redeemPoints(customerId, discount);
         }
 
-        // Reset table if no SERVED orders with items remain
-        boolean anyServedLeft = servedOrders.stream()
-                .anyMatch(o -> o.getStatus() == OrderStatus.SERVED && !o.getItems().isEmpty());
-        if (!anyServedLeft) {
+        // Reset table only when no active orders remain (PENDING/PREPARING/READY/SERVED)
+        boolean anyActiveLeft = orderDao.findByTable(table).stream()
+                .anyMatch(o -> o.getStatus() != OrderStatus.CANCELLED
+                            && o.getStatus() != OrderStatus.PAID);
+        if (!anyActiveLeft) {
             table.setStatus(TableStatus.EMPTY);
             table.setWaiterCalled(false);
             closeActiveSessions(table);
