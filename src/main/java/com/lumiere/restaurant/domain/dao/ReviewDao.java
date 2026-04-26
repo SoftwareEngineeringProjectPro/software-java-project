@@ -1,5 +1,7 @@
 package com.lumiere.restaurant.domain.dao;
 
+import com.lumiere.restaurant.domain.entity.Order;
+import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.entity.Review;
 
 import java.util.List;
@@ -24,4 +26,8 @@ public interface ReviewDao {
     long countUnanswered();
 
     void delete(UUID id);
+
+    List<Review> findByOrder(Order order);
+
+    List<Review> findByTable(RestaurantTable table);
 }

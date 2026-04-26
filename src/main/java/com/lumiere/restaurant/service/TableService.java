@@ -2,11 +2,13 @@ package com.lumiere.restaurant.service;
 
 import com.lumiere.restaurant.domain.dao.OrderDao;
 import com.lumiere.restaurant.domain.dao.QrSessionDao;
+import com.lumiere.restaurant.domain.dao.ReviewDao;
 import com.lumiere.restaurant.domain.dao.TableDao;
 import com.lumiere.restaurant.domain.entity.Order;
 import com.lumiere.restaurant.domain.entity.OrderItem;
 import com.lumiere.restaurant.domain.entity.QrSession;
 import com.lumiere.restaurant.domain.entity.RestaurantTable;
+import com.lumiere.restaurant.domain.entity.Review;
 import com.lumiere.restaurant.domain.enums.OrderStatus;
 import com.lumiere.restaurant.domain.enums.TableStatus;
 import org.springframework.stereotype.Service;
@@ -33,12 +35,16 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     private final OrderDao orderDao;
     private final QrSessionDao qrSessionDao;
     private final CustomerAccountService customerAccountService;
+    private final ReviewDao reviewDao;
 
-    public TableService(TableDao tableDao, OrderDao orderDao, QrSessionDao qrSessionDao, CustomerAccountService customerAccountService) {
+    public TableService(TableDao tableDao, OrderDao orderDao, QrSessionDao qrSessionDao,
+                        CustomerAccountService customerAccountService,
+                        ReviewDao reviewDao) {
         this.tableDao = tableDao;
         this.orderDao = orderDao;
         this.qrSessionDao = qrSessionDao;
         this.customerAccountService = customerAccountService;
+        this.reviewDao = reviewDao;
     }
 
     @Override
@@ -61,14 +67,24 @@ public class TableService extends AbstractCrudService<RestaurantTable> {
     @Transactional
     public void delete(UUID id) {
         RestaurantTable table = findByIdOrThrow(id);
-        
-        // Cascade delete child orders to avoid foreign key violation
+
+        // Detach any reviews that reference this table directly
+        for (Review r : reviewDao.findByTable(table)) {
+            r.setTable(null);
+            reviewDao.save(r);
+        }
+
+        // Before deleting each order, detach reviews that reference it (FK safety)
         List<Order> orders = orderDao.findByTable(table);
         for (Order o : orders) {
+            for (Review r : reviewDao.findByOrder(o)) {
+                r.setOrder(null);
+                reviewDao.save(r);
+            }
             orderDao.delete(o.getId());
         }
 
-        // Cascade delete qr sessions
+        // Delete QR sessions
         List<QrSession> sessions = qrSessionDao.findByTable(table);
         for (QrSession s : sessions) {
             qrSessionDao.delete(s.getId());

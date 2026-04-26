@@ -1,6 +1,8 @@
 package com.lumiere.restaurant.domain.dao.impl;
 
 import com.lumiere.restaurant.domain.dao.ReviewDao;
+import com.lumiere.restaurant.domain.entity.Order;
+import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.entity.Review;
 import com.lumiere.restaurant.domain.repository.ReviewRepository;
 import org.springframework.stereotype.Component;
@@ -55,5 +57,15 @@ public class ReviewDaoImpl implements ReviewDao {
     @Override
     public void delete(UUID id) {
         reviewRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Review> findByOrder(Order order) {
+        return reviewRepository.findByOrder(order);
+    }
+
+    @Override
+    public List<Review> findByTable(RestaurantTable table) {
+        return reviewRepository.findByTable(table);
     }
 }

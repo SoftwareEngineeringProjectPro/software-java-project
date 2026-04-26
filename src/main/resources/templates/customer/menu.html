@@ -354,13 +354,13 @@
         if (qty > 0) {
             // ── Stepper: − qty + ──────────────────────────────────────────────
             container.innerHTML = `
-                <div class="flex items-center bg-[#715b3e] rounded-full overflow-hidden shadow-md" style="height:38px;">
+                <div class="flex items-center rounded-full overflow-hidden shadow-md" style="height:38px;background:#D4AF37;">
                     <button class="decrease-btn flex items-center justify-center text-white text-xl font-light border-none cursor-pointer active:scale-90 transition-transform"
-                            style="width:38px;height:38px;background:rgba(113,91,62,0.15);flex-shrink:0;"
+                            style="width:38px;height:38px;background:rgba(0,0,0,0.12);flex-shrink:0;"
                             aria-label="Decrease">−</button>
                     <span class="qty-num text-white text-sm font-bold text-center" style="min-width:28px;">${qty}</span>
                     <button class="increase-btn flex items-center justify-center text-white border-none cursor-pointer active:scale-90 transition-transform"
-                            style="width:38px;height:38px;background:#C9A84C;flex-shrink:0;"
+                            style="width:38px;height:38px;background:transparent;flex-shrink:0;"
                             aria-label="Increase">
                         <span class="material-symbols-outlined" style="font-size:18px;">add</span>
                     </button>

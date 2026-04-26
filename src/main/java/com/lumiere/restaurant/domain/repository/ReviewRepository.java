@@ -1,5 +1,7 @@
 package com.lumiere.restaurant.domain.repository;
 
+import com.lumiere.restaurant.domain.entity.Order;
+import com.lumiere.restaurant.domain.entity.RestaurantTable;
 import com.lumiere.restaurant.domain.entity.Review;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -23,4 +25,8 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
 
     @Query("SELECT COUNT(r) FROM Review r WHERE r.adminResponse IS NULL AND r.flagged = false")
     long countUnanswered();
+
+    List<Review> findByOrder(Order order);
+
+    List<Review> findByTable(RestaurantTable table);
 }
